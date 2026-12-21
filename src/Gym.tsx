@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { base, db, refresh, remove, save, today, useRows, useSetting, type Session, type GymSet } from './data'
 import { Card, Chart, Delete, Empty, Field } from './ui'
 import { oneRM } from './logic'
 import { RestTimer } from './timers'
-export default function Gym() {
+export default function Gym({quick='',tick=0}:{quick?:string;tick?:number}) {
   const exercises=useRows('exercises'), sessions=useRows('gymSessions'), sets=useRows('gymSets'), unit=useSetting('unit','kg'), defaultRest=Number(useSetting('rest','90'))
   const [draft,setDraft]=useState<Session|null>(null),[rows,setRows]=useState<GymSet[]>([]),[search,setSearch]=useState(''),[part,setPart]=useState('가슴'),[detail,setDetail]=useState(''),[period,setPeriod]=useState('90'),[message,setMessage]=useState('')
+  useEffect(()=>{if(quick==='헬스')setDraft(d=>d??({...base(),date:today(),startedAt:new Date().toISOString(),endedAt:'',memo:''}))},[quick,tick])
   const factor=unit==='lb'?2.2046226218:1
   const edit=(s:Session)=>{setDraft({...s});setRows(sets.filter(r=>r.sessionId===s.id).sort((a,b)=>a.order-b.order));setMessage('')}
   const addSet=(exerciseId:string)=>{if(!draft)return;setRows(r=>[...r,{...base(),sessionId:draft.id,exerciseId,order:r.length,weightKg:0,reps:0,done:false,durationMin:0,distanceKm:0}])}

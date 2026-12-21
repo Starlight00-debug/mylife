@@ -9,6 +9,7 @@ const required: Record<Name, Record<string,'string'|'number'|'boolean'|'object'>
 export function parseBackup(text: string): Backup {
   const b=JSON.parse(text)
   if(b.app!=='mylife'||![1,2].includes(b.schemaVersion)||!b.tables) throw new Error('지원하지 않는 mylife 백업입니다.')
+  if(b.schemaVersion===1){for(const n of ['golfProblems','golfSolutions','golfPracticeItems'])b.tables[n]??=[];delete b.tables.golfRounds}
   for(const name of names) { if(!Array.isArray(b.tables[name])) throw new Error(`${name} 테이블이 없습니다.`); const ids=new Set(); for(const row of b.tables[name]) {
     if(!row || typeof row.id!=='string'||ids.has(row.id)||typeof row.createdAt!=='string') throw new Error(`${name}: 잘못된 레코드입니다.`); ids.add(row.id)
     if(b.schemaVersion===1) { row.deletedAt ??= null; row.updatedAt ??= row.createdAt; if(name==='exercises') row.restSec ??=90 }

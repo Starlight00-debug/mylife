@@ -1,0 +1,113 @@
+{
+  "head": "9f687c4eb1071bfdaa649e787b3e0a0bd6f99a01",
+  "allReachableCommits": 8,
+  "historyBlobsScanned": 123,
+  "trackedFilesScanned": 49,
+  "buildFilesScanned": 10,
+  "processClientIdPresent": false,
+  "patternFindings": [
+    {
+      "scope": "history-blob",
+      "path": "package-lock.json",
+      "object": "4bedaffe184f6213c2801d7324be107843081e1b",
+      "category": "email-in-file",
+      "count": 1,
+      "classification": "Reviewed public third-party npm deprecation contact, not private owner data"
+    },
+    {
+      "scope": "history-blob",
+      "path": "package-lock.json",
+      "object": "debd10c9173d570b13c06b6659a026fab3c6d679",
+      "category": "email-in-file",
+      "count": 1,
+      "classification": "Reviewed public third-party npm deprecation contact, not private owner data"
+    },
+    {
+      "scope": "history-blob",
+      "path": "package-lock.json",
+      "object": "78c0a9e11e94072dc9ca92f93fa7e5b9b63285e3",
+      "category": "email-in-file",
+      "count": 1,
+      "classification": "Reviewed public third-party npm deprecation contact, not private owner data"
+    },
+    {
+      "scope": "tracked-working-file",
+      "path": "package-lock.json",
+      "category": "email-in-file",
+      "count": 1,
+      "classification": "Reviewed public third-party npm deprecation contact, not private owner data"
+    }
+  ],
+  "metadataFindings": [
+    {
+      "commit": "9f687c4eb1071bfdaa649e787b3e0a0bd6f99a01",
+      "roles": [
+        "author",
+        "committer"
+      ],
+      "category": "personal-email",
+      "value": "[REDACTED]"
+    },
+    {
+      "commit": "b07b9252c3785478e3b97656a725edbb9b61b914",
+      "roles": [
+        "author",
+        "committer"
+      ],
+      "category": "personal-email",
+      "value": "[REDACTED]"
+    },
+    {
+      "commit": "184b31901773c9e3311ebd0f6702a2f99117f3dd",
+      "roles": [
+        "author",
+        "committer"
+      ],
+      "category": "personal-email",
+      "value": "[REDACTED]"
+    },
+    {
+      "commit": "5fb4bcc6804b77cc3107887889bb48a4a138d17a",
+      "roles": [
+        "author",
+        "committer"
+      ],
+      "category": "personal-email",
+      "value": "[REDACTED]"
+    },
+    {
+      "commit": "9d8cef472f32627111ba7f7d4727c9149bcdd6b0",
+      "roles": [
+        "author",
+        "committer"
+      ],
+      "category": "personal-email",
+      "value": "[REDACTED]"
+    },
+    {
+      "commit": "0169db9e324cbd2e0c71da7caab8373e0b8f87e0",
+      "roles": [
+        "author",
+        "committer"
+      ],
+      "category": "personal-email",
+      "value": "[REDACTED]"
+    },
+    {
+      "commit": "985e73be88696915c313de83b4262b0f43477542",
+      "roles": [
+        "author",
+        "committer"
+      ],
+      "category": "personal-email",
+      "value": "[REDACTED]"
+    }
+  ],
+  "decision": "Original private metadata retained locally; publish only a separately sanitized main as explicitly authorized.",
+  "limitations": [
+    "Pattern scan is not a proof of absence of every possible secret.",
+    "Screenshot contents reviewed as generated synthetic test fixtures, not user records.",
+    "No Git history rewriting or GitHub repository mutation performed."
+  ],
+  "continuation": "GitHub API user id/login verified; original refs preserved; public-copy audit required before any push."
+}

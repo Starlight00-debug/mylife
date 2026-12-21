@@ -1,7 +1,7 @@
 import { chromium, webkit } from "@playwright/test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-const baseURL = process.env.PREVIEW_URL ?? "http://127.0.0.1:4173";
+const baseURL = process.env.PREVIEW_URL ?? "http://127.0.0.1:4173/mylife/";
 await fs.mkdir("docs/screenshots", { recursive: true });
 const results = {
   runAt: new Date().toISOString(),

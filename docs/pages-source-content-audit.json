@@ -1,0 +1,14 @@
+{
+  "head": "9f687c4eb1071bfdaa649e787b3e0a0bd6f99a01",
+  "commitsScanned": 8,
+  "historyBlobsScanned": 123,
+  "trackedFilesScanned": 57,
+  "buildFilesScanned": 10,
+  "findings": [],
+  "reviewedPublicDependencyContacts": 4,
+  "passed": true,
+  "limitations": [
+    "Pattern matching is not proof that every possible secret is absent.",
+    "Generated example screenshots and source fixtures were reviewed separately."
+  ]
+}

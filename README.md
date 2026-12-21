@@ -10,7 +10,7 @@ npm.cmd run build
 npm.cmd run preview -- --host 127.0.0.1
 ```
 
-미리보기: http://127.0.0.1:4173. PowerShell 실행 정책이 npm.ps1을 차단하는 환경이므로 npm.cmd를 사용합니다. 운영 서버 코드는 없으며 `dist`만 정적으로 호스팅합니다.
+미리보기: http://127.0.0.1:4173/mylife/. PowerShell 실행 정책이 npm.ps1을 차단하는 환경이므로 npm.cmd를 사용합니다. 운영 서버 코드는 없으며 `dist`만 정적으로 호스팅합니다.
 
 브라우저 회귀 검증 (preview를 다른 터미널에서 켠 뒤):
 
@@ -27,8 +27,10 @@ Google Drive 사용은 오너의 OAuth 웹 클라이언트와 승인된 JavaScri
 
 스마트싱스에서 장면을 만들고 아이폰 단축어에서 연결하세요. 앱 버튼의 단축어 이름과 실제 단축어 이름을 일치시켜야 합니다. 기기 상태 조회와 Apps Script는 구현하지 않았습니다.
 
-아이폰 설치는 오너가 선택한 HTTPS 호스팅에서 Safari 공유 → 홈 화면에 추가로 진행합니다. 이 작업에서는 외부 배포를 하지 않았습니다. 실제 아이폰 설치·Google 인증·장면 실행 확인은 [검증 보고](docs/verification.md)의 오너 확인 항목을 따릅니다.
+아이폰 설치는 오너가 선택한 HTTPS 호스팅에서 Safari 공유 → 홈 화면에 추가로 진행합니다. 오너가 GitHub Pages 배포를 승인했습니다. 배포와 공개 이력 관리 방법은 [배포 보고서](docs/pages-deployment.md)를 확인하세요. 실제 아이폰 설치·Google 인증·장면 실행 확인은 [검증 보고](docs/verification.md)의 오너 확인 항목을 따릅니다.
 
 - [결정 기록](docs/decisions.md)
 - [Google Drive 앱 데이터 공식 문서](https://developers.google.com/workspace/drive/api/guides/appdata)
 - [Vite PWA 서비스워커 공식 문서](https://vite-pwa-org.netlify.app/guide/service-worker-strategies-and-behaviors)
+
+공개 예정 주소: https://starlight00-debug.github.io/mylife/ · OAuth 승인 JavaScript 출처: https://starlight00-debug.github.io. 현재 배포는 Google 클라이언트 ID를 비워 두므로 JSON 백업을 사용합니다.

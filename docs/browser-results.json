@@ -1,6 +1,6 @@
 {
-  "runAt": "2026-12-21T04:33:26.862Z",
-  "url": "http://127.0.0.1:4173",
+  "runAt": "2026-12-21T05:31:34.647Z",
+  "url": "http://127.0.0.1:4173/mylife/",
   "viewport": {
     "width": 390,
     "height": 844
@@ -24,25 +24,26 @@
       "name": "mylife · 나를 위한 작은 기록들",
       "short_name": "mylife",
       "description": "운동과 피아노, 나의 일상을 기록하는 개인 다이어리",
-      "start_url": "./",
+      "start_url": "/mylife/",
       "display": "standalone",
       "background_color": "#f7f8f4",
       "theme_color": "#315e48",
       "lang": "ko",
-      "scope": "./",
+      "scope": "/mylife/",
+      "id": "/mylife/",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "/mylife/icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         },
         {
-          "src": "icon-512.png",
+          "src": "/mylife/icon-512.png",
           "sizes": "512x512",
           "type": "image/png"
         },
         {
-          "src": "icon-512.png",
+          "src": "/mylife/icon-512.png",
           "sizes": "512x512",
           "type": "image/png",
           "purpose": "maskable"
@@ -51,22 +52,22 @@
     },
     "sw": true,
     "cacheKeys": [
-      "workbox-precache-v2-http://127.0.0.1:4173/"
+      "workbox-precache-v2-http://127.0.0.1:4173/mylife/"
     ],
     "secure": true,
     "icons": [
       {
-        "src": "icon-192.png",
+        "src": "/mylife/icon-192.png",
         "width": 192,
         "height": 192
       },
       {
-        "src": "icon-512.png",
+        "src": "/mylife/icon-512.png",
         "width": 512,
         "height": 512
       },
       {
-        "src": "icon-512.png",
+        "src": "/mylife/icon-512.png",
         "width": 512,
         "height": 512
       }

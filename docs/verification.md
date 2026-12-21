@@ -1,5 +1,7 @@
 # 구현 및 검증 보고 · QA 수정 회차 0
 
+> 이 문서는 초기 로컬 구현 시점의 기록입니다. 이후 승인된 공개 배포는 [GitHub Pages 배포 보고](pages-deployment.md)를 확인하세요.
+
 작업 위치는 `C:/Claudework/mylife`만 사용했다. 새 Git 저장소의 브랜치는 `main`이며 Orca 프로젝트도 folder에서 git으로 등록 전환했다. 원격 저장소·외부 배포·PR은 만들지 않았다. MRP는 수정하지 않았다.
 
 기준 문서 전체를 읽고 구현했다.

@@ -1,0 +1,480 @@
+{
+  "url": "https://starlight00-debug.github.io/mylife/",
+  "startedAt": "2026-12-21T07:14:23.882Z",
+  "checks": [
+    "Existing live v2/four-tab PWA loaded with synthetic gym, piano, golf and device data",
+    "Updated SW waits while the existing page stays open; no forced loss of unsaved input",
+    "After closing the old client, three-tab v3 activates and removes old JS from precache",
+    "All gym, piano, golf, timestamps, IDs and other preferences survive; only obsolete data is removed",
+    "Updated installed profile reopens offline and preserves both migrated and newly saved records after reload"
+  ],
+  "errors": [],
+  "before": {
+    "version": 20,
+    "tables": {
+      "deviceButtons": [
+        {
+          "id": "0e2d787b-5e3a-4581-91dc-261af40f9758",
+          "createdAt": "2026-12-21T07:14:27.627Z",
+          "updatedAt": "2026-12-21T07:14:27.627Z",
+          "deletedAt": null,
+          "label": "TV 켜기",
+          "shortcutName": "TV 켜기",
+          "order": 3,
+          "icon": "▣",
+          "group": "TV"
+        },
+        {
+          "id": "0ee37dad-3b7b-4dc1-896f-29e82dca59e8",
+          "createdAt": "2026-12-21T07:14:27.628Z",
+          "updatedAt": "2026-12-21T07:14:27.628Z",
+          "deletedAt": null,
+          "label": "TV 끄기",
+          "shortcutName": "TV 끄기",
+          "order": 4,
+          "icon": "▣",
+          "group": "TV"
+        },
+        {
+          "id": "3eb10c90-cc0d-424b-a160-a07bbecc7f6d",
+          "createdAt": "2026-12-21T07:14:27.618Z",
+          "updatedAt": "2026-12-21T07:14:27.618Z",
+          "deletedAt": null,
+          "label": "청소 시작",
+          "shortcutName": "청소 시작",
+          "order": 0,
+          "icon": "◉",
+          "group": "청소기"
+        },
+        {
+          "id": "53f6be19-c942-48f8-bace-50606527b7c4",
+          "createdAt": "2026-12-21T07:14:27.625Z",
+          "updatedAt": "2026-12-21T07:14:27.625Z",
+          "deletedAt": null,
+          "label": "청소 정지",
+          "shortcutName": "청소 정지",
+          "order": 1,
+          "icon": "◉",
+          "group": "청소기"
+        },
+        {
+          "id": "5d95b5bd-1be8-42a1-84df-65af540cf49f",
+          "createdAt": "2026-12-21T07:14:27.626Z",
+          "updatedAt": "2026-12-21T07:14:27.626Z",
+          "deletedAt": null,
+          "label": "충전대 복귀",
+          "shortcutName": "충전대 복귀",
+          "order": 2,
+          "icon": "◉",
+          "group": "청소기"
+        },
+        {
+          "id": "8a9efdb1-e43f-4376-85cf-d232fa001ad3",
+          "createdAt": "2026-12-21T07:14:27.629Z",
+          "updatedAt": "2026-12-21T07:14:27.629Z",
+          "deletedAt": null,
+          "label": "볼륨 올리기",
+          "shortcutName": "볼륨 올리기",
+          "order": 5,
+          "icon": "▣",
+          "group": "TV"
+        },
+        {
+          "id": "ae4da65d-14f9-4fc6-ace5-7860f8328adb",
+          "createdAt": "2026-12-21T07:14:27.629Z",
+          "updatedAt": "2026-12-21T07:14:27.629Z",
+          "deletedAt": null,
+          "label": "볼륨 내리기",
+          "shortcutName": "볼륨 내리기",
+          "order": 6,
+          "icon": "▣",
+          "group": "TV"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "21db1d5b-3b9e-4020-892d-3343a30a14f6",
+          "createdAt": "2026-12-21T07:14:27.615Z",
+          "updatedAt": "2026-12-21T07:14:27.615Z",
+          "deletedAt": null,
+          "name": "스쿼트",
+          "bodyPart": "하체",
+          "kind": "strength",
+          "restSec": 90
+        },
+        {
+          "id": "28fbc7df-0cc1-47d9-95d9-bc81f8254ba1",
+          "createdAt": "2026-12-21T07:14:27.601Z",
+          "updatedAt": "2026-12-21T07:14:27.601Z",
+          "deletedAt": null,
+          "name": "벤치프레스",
+          "bodyPart": "가슴",
+          "kind": "strength",
+          "restSec": 90
+        },
+        {
+          "id": "64fe44f9-af4a-455f-9a18-b7f65d4da9a3",
+          "createdAt": "2026-12-21T07:14:27.617Z",
+          "updatedAt": "2026-12-21T07:14:27.617Z",
+          "deletedAt": null,
+          "name": "러닝",
+          "bodyPart": "유산소",
+          "kind": "cardio",
+          "restSec": 90
+        },
+        {
+          "id": "81ea393b-7245-48d8-893c-5ffd1f4187c0",
+          "createdAt": "2026-12-21T07:14:27.617Z",
+          "updatedAt": "2026-12-21T07:14:27.617Z",
+          "deletedAt": null,
+          "name": "랫 풀다운",
+          "bodyPart": "등",
+          "kind": "strength",
+          "restSec": 90
+        },
+        {
+          "id": "af6dd2f0-c069-4bce-9520-18a0a84bb031",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "name": "업데이트 검증 운동",
+          "bodyPart": "하체",
+          "kind": "strength",
+          "restSec": 90
+        }
+      ],
+      "golfPracticeItems": [
+        {
+          "id": "8cb66ff9-1b2e-4e02-b683-7bcc71b627cb",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "practiceId": "2f440ef8-412c-4534-91f6-1cd1bcf1b38e",
+          "problemId": "1aad6ceb-21d8-47ec-93ef-e3d8d92a91c0",
+          "solutionId": "fff2d920-7feb-456b-8d1d-4ab6bdfbf9b9",
+          "result": "better",
+          "memo": "보존"
+        }
+      ],
+      "golfPractices": [
+        {
+          "id": "2f440ef8-412c-4534-91f6-1cd1bcf1b38e",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "date": "2026-12-21",
+          "place": "연습장",
+          "minutes": 25,
+          "balls": [],
+          "memo": "업데이트 보존 예시"
+        }
+      ],
+      "golfProblems": [
+        {
+          "id": "1aad6ceb-21d8-47ec-93ef-e3d8d92a91c0",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "title": "업데이트 검증 문제",
+          "category": "아이언",
+          "symptom": "예시",
+          "status": "open",
+          "openedAt": "2026-12-21",
+          "solvedAt": null
+        }
+      ],
+      "golfSolutions": [
+        {
+          "id": "fff2d920-7feb-456b-8d1d-4ab6bdfbf9b9",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "problemId": "1aad6ceb-21d8-47ec-93ef-e3d8d92a91c0",
+          "content": "업데이트 검증 해결책",
+          "source": "예시",
+          "effect": "good"
+        }
+      ],
+      "gymSessions": [
+        {
+          "id": "be1f4e8d-8798-4b2c-91bf-97dfa04c7c96",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "date": "2026-12-21",
+          "startedAt": "2026-12-21T07:14:29.140Z",
+          "endedAt": "",
+          "memo": "업데이트 보존 예시"
+        }
+      ],
+      "gymSets": [
+        {
+          "id": "6436d66d-ab0f-4240-a19a-1a357dc8b715",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "sessionId": "be1f4e8d-8798-4b2c-91bf-97dfa04c7c96",
+          "exerciseId": "af6dd2f0-c069-4bce-9520-18a0a84bb031",
+          "order": 0,
+          "weightKg": 60,
+          "reps": 10,
+          "done": true,
+          "durationMin": 0,
+          "distanceKm": 0
+        }
+      ],
+      "pianoPieces": [
+        {
+          "id": "9e5d4961-f3ce-450a-ba84-94a000725942",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "title": "업데이트 검증 곡",
+          "composer": "예시",
+          "status": "연습 중",
+          "targetBpm": 80
+        }
+      ],
+      "pianoPractices": [
+        {
+          "id": "5240b9bd-7efc-4846-803d-245dfb9bfdf0",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "date": "2026-12-21",
+          "pieceIds": ["9e5d4961-f3ce-450a-ba84-94a000725942"],
+          "minutes": 20,
+          "bpm": 80,
+          "focus": "예시",
+          "rating": 4,
+          "memo": "보존"
+        }
+      ],
+      "settings": [
+        {
+          "id": "539eac51-bb6a-4b53-bfe2-dd0c9a6c421b",
+          "createdAt": "2026-12-21T07:14:27.631Z",
+          "updatedAt": "2026-12-21T07:14:27.631Z",
+          "deletedAt": null,
+          "key": "initialized",
+          "value": "true"
+        },
+        {
+          "id": "fbcbfffa-6fc7-4b94-8b18-d277d624ae84",
+          "createdAt": "2026-12-21T07:14:27.630Z",
+          "updatedAt": "2026-12-21T07:14:27.630Z",
+          "deletedAt": null,
+          "key": "favoriteDeviceIds",
+          "value": "[\"3eb10c90-cc0d-424b-a160-a07bbecc7f6d\",\"5d95b5bd-1be8-42a1-84df-65af540cf49f\",\"0e2d787b-5e3a-4581-91dc-261af40f9758\",\"0ee37dad-3b7b-4dc1-896f-29e82dca59e8\"]"
+        }
+      ]
+    },
+    "cacheEntries": {
+      "workbox-precache-v2-https://starlight00-debug.github.io/mylife/": [
+        "https://starlight00-debug.github.io/mylife/registerSW.js?__WB_REVISION__=e9d697acaeb33f29a01d7cb1e9e4853c",
+        "https://starlight00-debug.github.io/mylife/index.html?__WB_REVISION__=b3bb25f54b9a53cd4ad5c764b94dd115",
+        "https://starlight00-debug.github.io/mylife/icon-512.png?__WB_REVISION__=a2050bf7daff86c81fb1959d6acb7758",
+        "https://starlight00-debug.github.io/mylife/icon-192.png?__WB_REVISION__=98ca7811c2fdd13cedbc2437a7d5a4d4",
+        "https://starlight00-debug.github.io/mylife/apple-touch-icon.png?__WB_REVISION__=e2d6538452a17f0316856b3088576d1a",
+        "https://starlight00-debug.github.io/mylife/assets/index-DUyreOJ_.js",
+        "https://starlight00-debug.github.io/mylife/assets/index-CaR6TcM9.css",
+        "https://starlight00-debug.github.io/mylife/manifest.webmanifest?__WB_REVISION__=baa628e397bbdbc8c6052ce2196e84ea"
+      ]
+    },
+    "script": "https://starlight00-debug.github.io/mylife/assets/index-DUyreOJ_.js",
+    "sw": "https://starlight00-debug.github.io/mylife/sw.js"
+  },
+  "deployment": {
+    "deployed": true,
+    "workflowRun": "https://github.com/Starlight00-debug/mylife/actions/runs/50750696023",
+    "publicCommit": "62c135f69539cbc308d534ba7d54f3f62adfebee"
+  },
+  "after": {
+    "version": 30,
+    "tables": {
+      "exercises": [
+        {
+          "id": "21db1d5b-3b9e-4020-892d-3343a30a14f6",
+          "createdAt": "2026-12-21T07:14:27.615Z",
+          "updatedAt": "2026-12-21T07:14:27.615Z",
+          "deletedAt": null,
+          "name": "스쿼트",
+          "bodyPart": "하체",
+          "kind": "strength",
+          "restSec": 90
+        },
+        {
+          "id": "28fbc7df-0cc1-47d9-95d9-bc81f8254ba1",
+          "createdAt": "2026-12-21T07:14:27.601Z",
+          "updatedAt": "2026-12-21T07:14:27.601Z",
+          "deletedAt": null,
+          "name": "벤치프레스",
+          "bodyPart": "가슴",
+          "kind": "strength",
+          "restSec": 90
+        },
+        {
+          "id": "64fe44f9-af4a-455f-9a18-b7f65d4da9a3",
+          "createdAt": "2026-12-21T07:14:27.617Z",
+          "updatedAt": "2026-12-21T07:14:27.617Z",
+          "deletedAt": null,
+          "name": "러닝",
+          "bodyPart": "유산소",
+          "kind": "cardio",
+          "restSec": 90
+        },
+        {
+          "id": "81ea393b-7245-48d8-893c-5ffd1f4187c0",
+          "createdAt": "2026-12-21T07:14:27.617Z",
+          "updatedAt": "2026-12-21T07:14:27.617Z",
+          "deletedAt": null,
+          "name": "랫 풀다운",
+          "bodyPart": "등",
+          "kind": "strength",
+          "restSec": 90
+        },
+        {
+          "id": "af6dd2f0-c069-4bce-9520-18a0a84bb031",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "name": "업데이트 검증 운동",
+          "bodyPart": "하체",
+          "kind": "strength",
+          "restSec": 90
+        }
+      ],
+      "golfPracticeItems": [
+        {
+          "id": "8cb66ff9-1b2e-4e02-b683-7bcc71b627cb",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "practiceId": "2f440ef8-412c-4534-91f6-1cd1bcf1b38e",
+          "problemId": "1aad6ceb-21d8-47ec-93ef-e3d8d92a91c0",
+          "solutionId": "fff2d920-7feb-456b-8d1d-4ab6bdfbf9b9",
+          "result": "better",
+          "memo": "보존"
+        }
+      ],
+      "golfPractices": [
+        {
+          "id": "2f440ef8-412c-4534-91f6-1cd1bcf1b38e",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "date": "2026-12-21",
+          "place": "연습장",
+          "minutes": 25,
+          "balls": [],
+          "memo": "업데이트 보존 예시"
+        }
+      ],
+      "golfProblems": [
+        {
+          "id": "1aad6ceb-21d8-47ec-93ef-e3d8d92a91c0",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "title": "업데이트 검증 문제",
+          "category": "아이언",
+          "symptom": "예시",
+          "status": "open",
+          "openedAt": "2026-12-21",
+          "solvedAt": null
+        }
+      ],
+      "golfSolutions": [
+        {
+          "id": "fff2d920-7feb-456b-8d1d-4ab6bdfbf9b9",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "problemId": "1aad6ceb-21d8-47ec-93ef-e3d8d92a91c0",
+          "content": "업데이트 검증 해결책",
+          "source": "예시",
+          "effect": "good"
+        }
+      ],
+      "gymSessions": [
+        {
+          "id": "be1f4e8d-8798-4b2c-91bf-97dfa04c7c96",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "date": "2026-12-21",
+          "startedAt": "2026-12-21T07:14:29.140Z",
+          "endedAt": "",
+          "memo": "업데이트 보존 예시"
+        }
+      ],
+      "gymSets": [
+        {
+          "id": "6436d66d-ab0f-4240-a19a-1a357dc8b715",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "sessionId": "be1f4e8d-8798-4b2c-91bf-97dfa04c7c96",
+          "exerciseId": "af6dd2f0-c069-4bce-9520-18a0a84bb031",
+          "order": 0,
+          "weightKg": 60,
+          "reps": 10,
+          "done": true,
+          "durationMin": 0,
+          "distanceKm": 0
+        }
+      ],
+      "pianoPieces": [
+        {
+          "id": "9e5d4961-f3ce-450a-ba84-94a000725942",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "title": "업데이트 검증 곡",
+          "composer": "예시",
+          "status": "연습 중",
+          "targetBpm": 80
+        }
+      ],
+      "pianoPractices": [
+        {
+          "id": "5240b9bd-7efc-4846-803d-245dfb9bfdf0",
+          "createdAt": "2026-12-21T07:14:29.140Z",
+          "updatedAt": "2026-12-21T07:14:29.140Z",
+          "deletedAt": null,
+          "date": "2026-12-21",
+          "pieceIds": ["9e5d4961-f3ce-450a-ba84-94a000725942"],
+          "minutes": 20,
+          "bpm": 80,
+          "focus": "예시",
+          "rating": 4,
+          "memo": "보존"
+        }
+      ],
+      "settings": [
+        {
+          "id": "539eac51-bb6a-4b53-bfe2-dd0c9a6c421b",
+          "createdAt": "2026-12-21T07:14:27.631Z",
+          "updatedAt": "2026-12-21T07:14:27.631Z",
+          "deletedAt": null,
+          "key": "initialized",
+          "value": "true"
+        }
+      ]
+    },
+    "cacheEntries": {
+      "workbox-precache-v2-https://starlight00-debug.github.io/mylife/": [
+        "https://starlight00-debug.github.io/mylife/registerSW.js?__WB_REVISION__=e9d697acaeb33f29a01d7cb1e9e4853c",
+        "https://starlight00-debug.github.io/mylife/icon-512.png?__WB_REVISION__=a2050bf7daff86c81fb1959d6acb7758",
+        "https://starlight00-debug.github.io/mylife/icon-192.png?__WB_REVISION__=98ca7811c2fdd13cedbc2437a7d5a4d4",
+        "https://starlight00-debug.github.io/mylife/apple-touch-icon.png?__WB_REVISION__=e2d6538452a17f0316856b3088576d1a",
+        "https://starlight00-debug.github.io/mylife/manifest.webmanifest?__WB_REVISION__=baa628e397bbdbc8c6052ce2196e84ea",
+        "https://starlight00-debug.github.io/mylife/index.html?__WB_REVISION__=7534d500e2538b199c56e7fabdd6c564",
+        "https://starlight00-debug.github.io/mylife/assets/index-CLxuYAu9.css",
+        "https://starlight00-debug.github.io/mylife/assets/index-BOlbTemh.js"
+      ]
+    },
+    "script": "https://starlight00-debug.github.io/mylife/assets/index-BOlbTemh.js",
+    "sw": "https://starlight00-debug.github.io/mylife/sw.js"
+  }
+}

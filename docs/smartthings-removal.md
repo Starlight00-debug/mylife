@@ -33,7 +33,34 @@
 
 재배포 전부터 실제 공개 4탭/v2 앱의 일회성 Chromium 프로필을 유지한다. 이 프로필에는 자동 생성한 예시 운동·피아노·골프와 관계 데이터를 넣었으며 개인 브라우저/실사용 기록을 사용하지 않았다. 재배포 후 `registration.update()` → 대기 중인 SW 확인 → 구버전 창 닫기 → 새 3탭/v3 → 이전 JS 캐시 제거 → 나머지 DB 값 완전 일치 → 오프라인 재열기·새 기록 저장을 비교한다.
 
-배포와 실제 업그레이드 결과는 진행 후 여기에 기록한다. 공개 주소는 https://starlight00-debug.github.io/mylife/ 이며 Google ID는 비운다. 원본 main과 다른 refs는 보존하고, 별도 공개용 main을 기존 공개 이력에 fast-forward로 이어 붙인다. 실제 개인 이메일·비밀값·OAuth ID가 공개본에 없는지 전체 재감사 후 push한다.
+| 배포/실제 검증           | 결과                                                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| 공개 URL                 | https://starlight00-debug.github.io/mylife/ HTTP 200, 3탭과 제거된 UI 부재 확인                          |
+| 원본 앱 변경 커밋        | `f94036a368c6da09e6b37235a86015dbbf03ffbf`                                                               |
+| 공개 앱 배포 커밋        | `62c135f69539cbc308d534ba7d54f3f62adfebee`                                                               |
+| Actions                  | https://github.com/Starlight00-debug/mylife/actions/runs/50750696023 build/deploy success                |
+| CI                       | typecheck/build·20개 테스트·전체 공개 이력/산출물 감사·경로 검사 통과                                    |
+| 실제 URL Chromium/WebKit | 390×844 3탭, Google ID 미설정 안내, manifest/SW, 온라인 새로고침 통과                                    |
+| 실제 설치 가능 조건      | Chromium 오류 배열 0개                                                                                   |
+| 기존 프로필 SW 업데이트  | 구버전이 열려 있을 때 새 SW 대기 → 창 닫기 → 새 3탭 활성화                                               |
+| 기존 프로필 DB           | native v20(Dexie v2) → native v30(Dexie v3), 11→10 테이블                                                |
+| 값 보존                  | deviceButtons와 favoriteDeviceIds만 제외하고 나머지 모든 테이블의 전체 필드 값을 깊은 비교로 동일 확인 |
+| 캐시                     | 이전 JS URL이 precache에서 사라지고 새 JS URL이 캐시됨                                                   |
+| 기존 프로필 오프라인     | 재열기 → 이전 기록 확인 → 새 운동 기록 저장 → 새로고침 후 2개 세션 유지                                  |
+| 런타임 오류              | 새 프로필 9개 검증과 기존 프로필 5개 업그레이드 검증 모두 0                                              |
+
+공개용 앱 이력 10개 커밋·148개 blob·72개 추적 파일·10개 dist 파일에서 개인정보/비밀값/실제 OAuth ID 검출 0건이다. author/committer는 검증된 noreply이며 트리·메시지·부모 순서가 원본과 동일하고 원본 refs를 보존했다. 기존 공개 main에 fast-forward로 이어서 push했으며 원본에는 공개 원격을 등록하지 않았다. 후속 증거 문서만 추가한 커밋은 같은 앱을 다시 배포하지 않는다. 최종 원본/공개 문서 커밋 SHA는 반환 보고에 별도 제공한다.
+
+Google ID는 빈 상태이며 승인된 JavaScript 출처는 https://starlight00-debug.github.io 이다. /mylife/ base·manifest id/scope/start_url·서비스워커 범위를 유지했다.
+
+### 증거
+
+- [원본 내용 감사](removal-source-audit.json), [공개본 전체 감사](removal-public-audit.json), [앱 커밋 SHA 매핑](removal-commit-map.json)
+- [Actions 단계/결과](removal-actions-run.json), [이메일/토큰을 가린 실행 로그](removal-actions-log.txt)
+- [실제 공개 URL 새 프로필 9개 검사](pages-live-results.json)
+- [기존 설치 프로필 업그레이드 5개 검사와 before/after 전체 값](removal-upgrade-results.json) — 자동 생성한 예시만 포함
+- [변경 전 4탭](removal-screenshots/upgrade-before-four-tabs.png), [변경 후 3탭](removal-screenshots/upgrade-after-three-tabs.png), [업데이트 후 오프라인 저장](removal-screenshots/upgrade-offline-saved.png)
+- [공개 홈](pages-screenshots/1-home-390x844.png), [공개 운동](pages-screenshots/2-workout-390x844.png), [공개 피아노](pages-screenshots/3-piano-390x844.png), [공개 WebKit](pages-screenshots/8-webkit-live.png)
 
 ## 재현 및 제약
 

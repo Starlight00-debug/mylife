@@ -1,11 +1,11 @@
 {
   "url": "https://starlight00-debug.github.io/mylife/",
-  "runAt": "2026-12-21T05:37:06.357Z",
-  "deployedCommit": "7452efe2886bd314e794eb29ab7f997797b57dff",
-  "workflowRun": "https://github.com/Starlight00-debug/mylife/actions/runs/50736389706",
+  "runAt": "2026-12-21T07:24:38.021Z",
+  "deployedCommit": "62c135f69539cbc308d534ba7d54f3f62adfebee",
+  "workflowRun": "https://github.com/Starlight00-debug/mylife/actions/runs/50750696023",
   "checks": [
-    "Public HTTPS app loads with HTTP 200 at /mylife/",
-    "All four deployed tabs render at 390x844",
+    "Public HTTPS app loads with HTTP 200 at /mylife/ and only three tabs",
+    "All three deployed tabs render at 390x844",
     "Deployed backup screen confirms empty Google client ID",
     "Live manifest, icons and active service worker are correctly scoped to /mylife/",
     "Online reload renders app under the registered service worker",

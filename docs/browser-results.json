@@ -1,0 +1,78 @@
+{
+  "runAt": "2026-12-21T04:33:26.862Z",
+  "url": "http://127.0.0.1:4173",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "checks": [
+    "Gym: create session, sets, done checkbox, rest countdown and volume",
+    "Gym: copy previous sets and display progression chart",
+    "Drafts: keep unsaved entries across tabs; fresh quick-start has no previous session sets",
+    "Piano: piece, timer start/pause/finish, practice and Web Audio metronome controls",
+    "Golf: create problem and solution, link practice result, inspect timeline; no rounds UI",
+    "Devices: edit shortcut name, reorder buttons and open setup instructions",
+    "Backup: missing OAuth config notice, UI JSON download/import and golf relation roundtrip",
+    "PWA: manifest, standalone, icon dimensions, controlled service worker, cache and Chromium installability",
+    "Offline: cold reload, create cardio session, reload and confirm durable IndexedDB record",
+    "Responsive: all four tabs at 375/390/430 px in light/dark, no horizontal overflow",
+    "WebKit: mobile initial render and all four tabs without runtime errors"
+  ],
+  "errors": [],
+  "pwa": {
+    "manifest": {
+      "name": "mylife · 나를 위한 작은 기록들",
+      "short_name": "mylife",
+      "description": "운동과 피아노, 나의 일상을 기록하는 개인 다이어리",
+      "start_url": "./",
+      "display": "standalone",
+      "background_color": "#f7f8f4",
+      "theme_color": "#315e48",
+      "lang": "ko",
+      "scope": "./",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        },
+        {
+          "src": "icon-512.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        },
+        {
+          "src": "icon-512.png",
+          "sizes": "512x512",
+          "type": "image/png",
+          "purpose": "maskable"
+        }
+      ]
+    },
+    "sw": true,
+    "cacheKeys": [
+      "workbox-precache-v2-http://127.0.0.1:4173/"
+    ],
+    "secure": true,
+    "icons": [
+      {
+        "src": "icon-192.png",
+        "width": 192,
+        "height": 192
+      },
+      {
+        "src": "icon-512.png",
+        "width": 512,
+        "height": 512
+      },
+      {
+        "src": "icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    ]
+  },
+  "installability": {
+    "installabilityErrors": []
+  }
+}

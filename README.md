@@ -33,4 +33,6 @@ Google Drive 사용은 오너의 OAuth 웹 클라이언트와 승인된 JavaScri
 - [Google Drive 앱 데이터 공식 문서](https://developers.google.com/workspace/drive/api/guides/appdata)
 - [Vite PWA 서비스워커 공식 문서](https://vite-pwa-org.netlify.app/guide/service-worker-strategies-and-behaviors)
 
-공개 예정 주소: https://starlight00-debug.github.io/mylife/ · OAuth 승인 JavaScript 출처: https://starlight00-debug.github.io. 현재 배포는 Google 클라이언트 ID를 비워 두므로 JSON 백업을 사용합니다.
+공개 주소: https://starlight00-debug.github.io/mylife/ · OAuth 승인 JavaScript 출처: https://starlight00-debug.github.io. 현재 배포는 Google 클라이언트 ID를 비워 두므로 JSON 백업을 사용합니다.
+
+원본 작업 저장소와 공개 저장소는 개인정보 보호를 위해 커밋 SHA가 다릅니다. 원본에서 공개 main을 직접 push/pull/merge하지 말고 [공개용 복사본 생성·감사 절차](docs/pages-deployment.md)를 따르세요. 기존 원본 이력과 QA refs는 로컬에 보존합니다.

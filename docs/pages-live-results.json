@@ -1,0 +1,83 @@
+{
+  "url": "https://starlight00-debug.github.io/mylife/",
+  "runAt": "2026-12-21T05:37:06.357Z",
+  "deployedCommit": "7452efe2886bd314e794eb29ab7f997797b57dff",
+  "workflowRun": "https://github.com/Starlight00-debug/mylife/actions/runs/50736389706",
+  "checks": [
+    "Public HTTPS app loads with HTTP 200 at /mylife/",
+    "All four deployed tabs render at 390x844",
+    "Deployed backup screen confirms empty Google client ID",
+    "Live manifest, icons and active service worker are correctly scoped to /mylife/",
+    "Online reload renders app under the registered service worker",
+    "Chromium reports zero live installability errors",
+    "After closing the loaded page, a new page reopens the deployed app offline",
+    "Offline record remains in IndexedDB after another reload",
+    "Windows WebKit mobile smoke passes on the public URL"
+  ],
+  "errors": [],
+  "pwa": {
+    "manifestStatus": 200,
+    "manifest": {
+      "name": "mylife · 나를 위한 작은 기록들",
+      "short_name": "mylife",
+      "description": "운동과 피아노, 나의 일상을 기록하는 개인 다이어리",
+      "start_url": "/mylife/",
+      "display": "standalone",
+      "background_color": "#f7f8f4",
+      "theme_color": "#315e48",
+      "lang": "ko",
+      "scope": "/mylife/",
+      "id": "/mylife/",
+      "icons": [
+        {
+          "src": "/mylife/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        },
+        {
+          "src": "/mylife/icon-512.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        },
+        {
+          "src": "/mylife/icon-512.png",
+          "sizes": "512x512",
+          "type": "image/png",
+          "purpose": "maskable"
+        }
+      ]
+    },
+    "registrations": [
+      {
+        "scope": "https://starlight00-debug.github.io/mylife/",
+        "active": "https://starlight00-debug.github.io/mylife/sw.js"
+      }
+    ],
+    "swStatus": 200,
+    "swContainsFallback": true,
+    "secure": true,
+    "icons": [
+      {
+        "src": "/mylife/icon-192.png",
+        "status": 200,
+        "width": 192,
+        "height": 192
+      },
+      {
+        "src": "/mylife/icon-512.png",
+        "status": 200,
+        "width": 512,
+        "height": 512
+      },
+      {
+        "src": "/mylife/icon-512.png",
+        "status": 200,
+        "width": 512,
+        "height": 512
+      }
+    ]
+  },
+  "installability": {
+    "installabilityErrors": []
+  }
+}

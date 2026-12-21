@@ -1,0 +1,439 @@
+build	Set up job	﻿2026-12-21T05:35:35.7129175Z Current runner version: '2.338.2'
+build	Set up job	2026-12-21T05:35:35.7155655Z ##[group]Runner Image Provisioner
+build	Set up job	2026-12-21T05:35:35.7156490Z Hosted Compute Agent
+build	Set up job	2026-12-21T05:35:35.7157047Z Version: 20261207.648
+build	Set up job	2026-12-21T05:35:35.7157565Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+build	Set up job	2026-12-21T05:35:35.7158143Z Build Date: 2026-12-07T12:11:09Z
+build	Set up job	2026-12-21T05:35:35.7158876Z Worker ID: {0643793a-4790-4f2c-8502-68388ee2ddb8}
+build	Set up job	2026-12-21T05:35:35.7159489Z Region: centralus
+build	Set up job	2026-12-21T05:35:35.7159975Z Cloud: Azure
+build	Set up job	2026-12-21T05:35:35.7160425Z ##[endgroup]
+build	Set up job	2026-12-21T05:35:35.7161664Z ##[group]Operating System
+build	Set up job	2026-12-21T05:35:35.7162275Z Ubuntu
+build	Set up job	2026-12-21T05:35:35.7162736Z 26.04.1
+build	Set up job	2026-12-21T05:35:35.7163190Z LTS
+build	Set up job	2026-12-21T05:35:35.7163630Z ##[endgroup]
+build	Set up job	2026-12-21T05:35:35.7164079Z ##[group]Runner Image
+build	Set up job	2026-12-21T05:35:35.7164621Z Image: ubuntu-26.04
+build	Set up job	2026-12-21T05:35:35.7165118Z Version: 20261214.36.1
+build	Set up job	2026-12-21T05:35:35.7166197Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+build	Set up job	2026-12-21T05:35:35.7167632Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+build	Set up job	2026-12-21T05:35:35.7168464Z ##[endgroup]
+build	Set up job	2026-12-21T05:35:35.7169456Z ##[group]GITHUB_TOKEN Permissions
+build	Set up job	2026-12-21T05:35:35.7171260Z Contents: read
+build	Set up job	2026-12-21T05:35:35.7171769Z Metadata: read
+build	Set up job	2026-12-21T05:35:35.7172218Z Pages: read
+build	Set up job	2026-12-21T05:35:35.7172771Z ##[endgroup]
+build	Set up job	2026-12-21T05:35:35.7174838Z Secret source: Actions
+build	Set up job	2026-12-21T05:35:35.7175910Z Cache mode: write
+build	Set up job	2026-12-21T05:35:35.7176770Z Prepare workflow directory
+build	Set up job	2026-12-21T05:35:35.7496081Z Prepare all required actions
+build	Set up job	2026-12-21T05:35:35.7535686Z Getting action download info
+build	Set up job	2026-12-21T05:35:36.0714666Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+build	Set up job	2026-12-21T05:35:36.2001145Z Download action repository 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+build	Set up job	2026-12-21T05:35:36.6024765Z Download action repository 'actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d' (SHA:45bfe0192ca1faeb007ade9deae92b16b8254a0d)
+build	Set up job	2026-12-21T05:35:36.9444600Z Download action repository 'actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9' (SHA:fc324d3547104276b827a68afc52ff2a11cc49c9)
+build	Set up job	2026-12-21T05:35:37.2464334Z Getting action download info
+build	Set up job	2026-12-21T05:35:37.4528377Z Download action repository 'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f' (SHA:bbbca2ddaa5d8feaa63e36b76fdaad77386f024f)
+build	Set up job	2026-12-21T05:35:37.5224634Z Complete job name: build
+build	Checkout public main history	﻿2026-12-21T05:35:37.6071809Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+build	Checkout public main history	2026-12-21T05:35:37.6073429Z with:
+build	Checkout public main history	2026-12-21T05:35:37.6074213Z   fetch-depth: 0
+build	Checkout public main history	2026-12-21T05:35:37.6075111Z   persist-credentials: false
+build	Checkout public main history	2026-12-21T05:35:37.6076187Z   repository: Starlight00-debug/mylife
+build	Checkout public main history	2026-12-21T05:35:37.6082876Z   token: ***
+build	Checkout public main history	2026-12-21T05:35:37.6083658Z   ssh-strict: true
+build	Checkout public main history	2026-12-21T05:35:37.6084499Z   ssh-user: git
+build	Checkout public main history	2026-12-21T05:35:37.6085405Z   clean: true
+build	Checkout public main history	2026-12-21T05:35:37.6086201Z   sparse-checkout-cone-mode: true
+build	Checkout public main history	2026-12-21T05:35:37.6087101Z   fetch-tags: false
+build	Checkout public main history	2026-12-21T05:35:37.6087952Z   show-progress: true
+build	Checkout public main history	2026-12-21T05:35:37.6088794Z   lfs: false
+build	Checkout public main history	2026-12-21T05:35:37.6089618Z   submodules: false
+build	Checkout public main history	2026-12-21T05:35:37.6090430Z   set-safe-directory: true
+build	Checkout public main history	2026-12-21T05:35:37.6091313Z   allow-unsafe-pr-checkout: false
+build	Checkout public main history	2026-12-21T05:35:37.6092523Z env:
+build	Checkout public main history	2026-12-21T05:35:37.6093303Z   VITE_GOOGLE_CLIENT_ID:
+build	Checkout public main history	2026-12-21T05:35:37.6094173Z ##[endgroup]
+build	Checkout public main history	2026-12-21T05:35:37.7032238Z Syncing repository: Starlight00-debug/mylife
+build	Checkout public main history	2026-12-21T05:35:37.7035479Z ##[group]Getting Git version info
+build	Checkout public main history	2026-12-21T05:35:37.7037242Z Working directory is '/home/runner/work/mylife/mylife'
+build	Checkout public main history	2026-12-21T05:35:37.7039834Z [command]/usr/bin/git version
+build	Checkout public main history	2026-12-21T05:35:37.7041005Z git version 2.56.1
+build	Checkout public main history	2026-12-21T05:35:37.7050328Z ##[endgroup]
+build	Checkout public main history	2026-12-21T05:35:37.7154096Z Temporarily overriding HOME='/home/runner/work/_temp/b8f28ef4-b624-4ad0-a2ec-32551d4774ea' before making global git config changes
+build	Checkout public main history	2026-12-21T05:35:37.7158920Z Adding repository directory to the temporary git global config as a safe directory
+build	Checkout public main history	2026-12-21T05:35:37.7161557Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/mylife/mylife
+build	Checkout public main history	2026-12-21T05:35:37.7174658Z Deleting the contents of '/home/runner/work/mylife/mylife'
+build	Checkout public main history	2026-12-21T05:35:37.7177738Z ##[group]Determining repository object format
+build	Checkout public main history	2026-12-21T05:35:37.7179432Z ##[endgroup]
+build	Checkout public main history	2026-12-21T05:35:37.7180954Z ##[group]Initializing the repository
+build	Checkout public main history	2026-12-21T05:35:37.7183732Z [command]/usr/bin/git init /home/runner/work/mylife/mylife
+build	Checkout public main history	2026-12-21T05:35:37.7337962Z hint: Using 'master' as the name for the initial branch. This default branch name
+build	Checkout public main history	2026-12-21T05:35:37.7340837Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+build	Checkout public main history	2026-12-21T05:35:37.7343390Z hint: to use in all of your new repositories, which will suppress this warning,
+build	Checkout public main history	2026-12-21T05:35:37.7345997Z hint: call:
+build	Checkout public main history	2026-12-21T05:35:37.7347921Z hint:
+build	Checkout public main history	2026-12-21T05:35:37.7349278Z hint: 	git config --global init.defaultBranch <name>
+build	Checkout public main history	2026-12-21T05:35:37.7350823Z hint:
+build	Checkout public main history	2026-12-21T05:35:37.7352275Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+build	Checkout public main history	2026-12-21T05:35:37.7354580Z hint: 'development'. The just-created branch can be renamed via this command:
+build	Checkout public main history	2026-12-21T05:35:37.7361605Z hint:
+build	Checkout public main history	2026-12-21T05:35:37.7362756Z hint: 	git branch -m <name>
+build	Checkout public main history	2026-12-21T05:35:37.7363972Z hint:
+build	Checkout public main history	2026-12-21T05:35:37.7365698Z hint: Disable this message with "git config set advice.defaultBranchName false"
+build	Checkout public main history	2026-12-21T05:35:37.7368216Z Initialized empty Git repository in /home/runner/work/mylife/mylife/.git/
+build	Checkout public main history	2026-12-21T05:35:37.7379091Z [command]/usr/bin/git remote add origin https://github.com/Starlight00-debug/mylife
+build	Checkout public main history	2026-12-21T05:35:37.7468655Z ##[endgroup]
+build	Checkout public main history	2026-12-21T05:35:37.7470419Z ##[group]Disabling automatic garbage collection
+build	Checkout public main history	2026-12-21T05:35:37.7471941Z [command]/usr/bin/git config --local gc.auto 0
+build	Checkout public main history	2026-12-21T05:35:37.7520054Z ##[endgroup]
+build	Checkout public main history	2026-12-21T05:35:37.7522446Z ##[group]Setting up auth
+build	Checkout public main history	2026-12-21T05:35:37.7524254Z Removing SSH command configuration
+build	Checkout public main history	2026-12-21T05:35:37.7531369Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	Checkout public main history	2026-12-21T05:35:37.7576527Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	Checkout public main history	2026-12-21T05:35:37.8050225Z Removing HTTP extra header
+build	Checkout public main history	2026-12-21T05:35:37.8055132Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	Checkout public main history	2026-12-21T05:35:37.8088017Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build	Checkout public main history	2026-12-21T05:35:37.8371787Z Removing includeIf entries pointing to credentials config files
+build	Checkout public main history	2026-12-21T05:35:37.8373716Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	Checkout public main history	2026-12-21T05:35:37.8404950Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build	Checkout public main history	2026-12-21T05:35:37.8660150Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-12c937b9-24ef-4b61-8396-4d755e4f056b.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+build	Checkout public main history	2026-12-21T05:35:37.8699017Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/mylife/mylife/.git.path /home/runner/work/_temp/git-credentials-12c937b9-24ef-4b61-8396-4d755e4f056b.config
+build	Checkout public main history	2026-12-21T05:35:37.8731675Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/mylife/mylife/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-12c937b9-24ef-4b61-8396-4d755e4f056b.config
+build	Checkout public main history	2026-12-21T05:35:37.8774421Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-12c937b9-24ef-4b61-8396-4d755e4f056b.config
+build	Checkout public main history	2026-12-21T05:35:37.8807491Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-12c937b9-24ef-4b61-8396-4d755e4f056b.config
+build	Checkout public main history	2026-12-21T05:35:37.8836245Z ##[endgroup]
+build	Checkout public main history	2026-12-21T05:35:37.8837710Z ##[group]Fetching the repository
+build	Checkout public main history	2026-12-21T05:35:37.8841917Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+build	Checkout public main history	2026-12-21T05:35:38.3951351Z From https://github.com/Starlight00-debug/mylife
+build	Checkout public main history	2026-12-21T05:35:38.3955059Z  * [new branch]      main       -> origin/main
+build	Checkout public main history	2026-12-21T05:35:38.3959587Z [command]/usr/bin/git branch --list --remote origin/main
+build	Checkout public main history	2026-12-21T05:35:38.3984710Z   origin/main
+build	Checkout public main history	2026-12-21T05:35:38.3991514Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+build	Checkout public main history	2026-12-21T05:35:38.4015701Z 7452efe2886bd314e794eb29ab7f997797b57dff
+build	Checkout public main history	2026-12-21T05:35:38.4024016Z ##[endgroup]
+build	Checkout public main history	2026-12-21T05:35:38.4025229Z ##[group]Determining the checkout info
+build	Checkout public main history	2026-12-21T05:35:38.4026853Z ##[endgroup]
+build	Checkout public main history	2026-12-21T05:35:38.4029101Z [command]/usr/bin/git sparse-checkout disable
+build	Checkout public main history	2026-12-21T05:35:38.4079725Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+build	Checkout public main history	2026-12-21T05:35:38.4108280Z ##[group]Checking out the ref
+build	Checkout public main history	2026-12-21T05:35:38.4111200Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+build	Checkout public main history	2026-12-21T05:35:38.4227170Z Switched to a new branch 'main'
+build	Checkout public main history	2026-12-21T05:35:38.4231614Z branch 'main' set up to track 'origin/main'.
+build	Checkout public main history	2026-12-21T05:35:38.4237822Z ##[endgroup]
+build	Checkout public main history	2026-12-21T05:35:38.4283297Z [command]/usr/bin/git log -1 --format=%H
+build	Checkout public main history	2026-12-21T05:35:38.4309016Z 7452efe2886bd314e794eb29ab7f997797b57dff
+build	Checkout public main history	2026-12-21T05:35:38.4317615Z ##[group]Removing auth
+build	Checkout public main history	2026-12-21T05:35:38.4318488Z Removing SSH command configuration
+build	Checkout public main history	2026-12-21T05:35:38.4320615Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	Checkout public main history	2026-12-21T05:35:38.4351769Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	Checkout public main history	2026-12-21T05:35:38.4609183Z Removing HTTP extra header
+build	Checkout public main history	2026-12-21T05:35:38.4611656Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	Checkout public main history	2026-12-21T05:35:38.4644787Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build	Checkout public main history	2026-12-21T05:35:38.4892637Z Removing includeIf entries pointing to credentials config files
+build	Checkout public main history	2026-12-21T05:35:38.4895460Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	Checkout public main history	2026-12-21T05:35:38.4923663Z includeif.gitdir:/home/runner/work/mylife/mylife/.git.path
+build	Checkout public main history	2026-12-21T05:35:38.4926163Z includeif.gitdir:/home/runner/work/mylife/mylife/.git/worktrees/*.path
+build	Checkout public main history	2026-12-21T05:35:38.4927786Z includeif.gitdir:/github/workspace/.git.path
+build	Checkout public main history	2026-12-21T05:35:38.4929080Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+build	Checkout public main history	2026-12-21T05:35:38.4932079Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/mylife/mylife/.git.path
+build	Checkout public main history	2026-12-21T05:35:38.4954719Z /home/runner/work/_temp/git-credentials-12c937b9-24ef-4b61-8396-4d755e4f056b.config
+build	Checkout public main history	2026-12-21T05:35:38.4964879Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/mylife/mylife/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-12c937b9\-24ef\-4b61\-8396\-4d755e4f056b\.config
+build	Checkout public main history	2026-12-21T05:35:38.5003820Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/mylife/mylife/.git/worktrees/*.path
+build	Checkout public main history	2026-12-21T05:35:38.5026206Z /home/runner/work/_temp/git-credentials-12c937b9-24ef-4b61-8396-4d755e4f056b.config
+build	Checkout public main history	2026-12-21T05:35:38.5036190Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/mylife/mylife/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-12c937b9\-24ef\-4b61\-8396\-4d755e4f056b\.config
+build	Checkout public main history	2026-12-21T05:35:38.5072003Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+build	Checkout public main history	2026-12-21T05:35:38.5095251Z /github/runner_temp/git-credentials-12c937b9-24ef-4b61-8396-4d755e4f056b.config
+build	Checkout public main history	2026-12-21T05:35:38.5102649Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-12c937b9\-24ef\-4b61\-8396\-4d755e4f056b\.config
+build	Checkout public main history	2026-12-21T05:35:38.5133932Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+build	Checkout public main history	2026-12-21T05:35:38.5155462Z /github/runner_temp/git-credentials-12c937b9-24ef-4b61-8396-4d755e4f056b.config
+build	Checkout public main history	2026-12-21T05:35:38.5162454Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-12c937b9\-24ef\-4b61\-8396\-4d755e4f056b\.config
+build	Checkout public main history	2026-12-21T05:35:38.5194371Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build	Checkout public main history	2026-12-21T05:35:38.5439404Z Removing credentials config '/home/runner/work/_temp/git-credentials-12c937b9-24ef-4b61-8396-4d755e4f056b.config'
+build	Checkout public main history	2026-12-21T05:35:38.5447894Z ##[endgroup]
+build	Set up Node	﻿2026-12-21T05:35:38.5730498Z ##[group]Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+build	Set up Node	2026-12-21T05:35:38.5731692Z with:
+build	Set up Node	2026-12-21T05:35:38.5732328Z   node-version: 26
+build	Set up Node	2026-12-21T05:35:38.5733004Z   cache: npm
+build	Set up Node	2026-12-21T05:35:38.5733665Z   check-latest: false
+build	Set up Node	2026-12-21T05:35:38.5734374Z   allow-alpha: false
+build	Set up Node	2026-12-21T05:35:38.5740924Z   token: ***
+build	Set up Node	2026-12-21T05:35:38.5741619Z   package-manager-cache: true
+build	Set up Node	2026-12-21T05:35:38.5742399Z env:
+build	Set up Node	2026-12-21T05:35:38.5743032Z   VITE_GOOGLE_CLIENT_ID:
+build	Set up Node	2026-12-21T05:35:38.5743760Z ##[endgroup]
+build	Set up Node	2026-12-21T05:35:38.6892050Z Found in cache @ /opt/hostedtoolcache/node/26.15.0/x64
+build	Set up Node	2026-12-21T05:35:38.7658334Z ##[group]Environment details
+build	Set up Node	2026-12-21T05:35:39.0541023Z node: v26.15.0
+build	Set up Node	2026-12-21T05:35:39.0542373Z npm: 11.21.3
+build	Set up Node	2026-12-21T05:35:39.0543418Z yarn: 1.22.22
+build	Set up Node	2026-12-21T05:35:39.0545231Z ##[endgroup]
+build	Set up Node	2026-12-21T05:35:39.0557346Z [command]/opt/hostedtoolcache/node/26.15.0/x64/bin/npm config get cache
+build	Set up Node	2026-12-21T05:35:39.1517979Z /home/runner/.npm
+build	Set up Node	2026-12-21T05:35:39.2845975Z npm cache is not found
+build	Run npm ci	﻿2026-12-21T05:35:39.3005664Z ##[group]Run npm ci
+build	Run npm ci	2026-12-21T05:35:39.3006530Z ^[[36;1mnpm ci^[[0m
+build	Run npm ci	2026-12-21T05:35:39.3047830Z shell: /usr/bin/bash -e {0}
+build	Run npm ci	2026-12-21T05:35:39.3048660Z env:
+build	Run npm ci	2026-12-21T05:35:39.3049325Z   VITE_GOOGLE_CLIENT_ID:
+build	Run npm ci	2026-12-21T05:35:39.3050086Z ##[endgroup]
+build	Run npm ci	2026-12-21T05:35:42.0322183Z npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [EMAIL REDACTED]
+build	Run npm ci	2026-12-21T05:35:43.0900068Z
+build	Run npm ci	2026-12-21T05:35:43.0901007Z added 373 packages, and audited 374 packages in 4s
+build	Run npm ci	2026-12-21T05:35:43.0901387Z
+build	Run npm ci	2026-12-21T05:35:43.0901827Z 109 packages are looking for funding
+build	Run npm ci	2026-12-21T05:35:43.0902241Z   run `npm fund` for details
+build	Run npm ci	2026-12-21T05:35:43.0932732Z
+build	Run npm ci	2026-12-21T05:35:43.0933251Z 4 moderate severity vulnerabilities
+build	Run npm ci	2026-12-21T05:35:43.0933568Z
+build	Run npm ci	2026-12-21T05:35:43.0933821Z To address all issues (including breaking changes), run:
+build	Run npm ci	2026-12-21T05:35:43.0934223Z   npm audit fix --force
+build	Run npm ci	2026-12-21T05:35:43.0934362Z
+build	Run npm ci	2026-12-21T05:35:43.0934480Z Run `npm audit` for details.
+build	Run npm run typecheck	﻿2026-12-21T05:35:43.1443601Z ##[group]Run npm run typecheck
+build	Run npm run typecheck	2026-12-21T05:35:43.1443912Z ^[[36;1mnpm run typecheck^[[0m
+build	Run npm run typecheck	2026-12-21T05:35:43.1479532Z shell: /usr/bin/bash -e {0}
+build	Run npm run typecheck	2026-12-21T05:35:43.1479786Z env:
+build	Run npm run typecheck	2026-12-21T05:35:43.1479964Z   VITE_GOOGLE_CLIENT_ID:
+build	Run npm run typecheck	2026-12-21T05:35:43.1480176Z ##[endgroup]
+build	Run npm run typecheck	2026-12-21T05:35:43.2327154Z
+build	Run npm run typecheck	2026-12-21T05:35:43.2327720Z > mylife@0.0.0 typecheck
+build	Run npm run typecheck	2026-12-21T05:35:43.2328380Z > tsc -b --pretty false
+build	Run npm run typecheck	2026-12-21T05:35:43.2328515Z
+build	Run npm test	﻿2026-12-21T05:35:43.5272999Z ##[group]Run npm test
+build	Run npm test	2026-12-21T05:35:43.5273251Z ^[[36;1mnpm test^[[0m
+build	Run npm test	2026-12-21T05:35:43.5306640Z shell: /usr/bin/bash -e {0}
+build	Run npm test	2026-12-21T05:35:43.5306868Z env:
+build	Run npm test	2026-12-21T05:35:43.5307045Z   VITE_GOOGLE_CLIENT_ID:
+build	Run npm test	2026-12-21T05:35:43.5307247Z ##[endgroup]
+build	Run npm test	2026-12-21T05:35:43.6175557Z
+build	Run npm test	2026-12-21T05:35:43.6176220Z > mylife@0.0.0 test
+build	Run npm test	2026-12-21T05:35:43.6176528Z > vitest run
+build	Run npm test	2026-12-21T05:35:43.6176639Z
+build	Run npm test	2026-12-21T05:35:43.8754584Z
+build	Run npm test	2026-12-21T05:35:43.8756523Z ^[[1m^[[30m^[[46m RUN ^[[49m^[[39m^[[22m ^[[36mv5.1.2 ^[[39m^[[90m/home/runner/work/mylife/mylife^[[39m
+build	Run npm test	2026-12-21T05:35:43.8757072Z
+build	Run npm test	2026-12-21T05:35:44.1889510Z  ^[[32m✓^[[39m tests/core.test.ts ^[[2m(^[[22m^[[2m12 tests^[[22m^[[2m)^[[22m^[[32m 83^[[2mms^[[22m^[[39m
+build	Run npm test	2026-12-21T05:35:44.2445787Z  ^[[32m✓^[[39m tests/drive.test.ts ^[[2m(^[[22m^[[2m6 tests^[[22m^[[2m)^[[22m^[[32m 141^[[2mms^[[22m^[[39m
+build	Run npm test	2026-12-21T05:35:44.2475557Z
+build	Run npm test	2026-12-21T05:35:44.2479681Z ^[[2m Test Files ^[[22m ^[[1m^[[32m2 passed^[[39m^[[22m^[[90m (2)^[[39m
+build	Run npm test	2026-12-21T05:35:44.2480936Z ^[[2m      Tests ^[[22m ^[[1m^[[32m18 passed^[[39m^[[22m^[[90m (18)^[[39m
+build	Run npm test	2026-12-21T05:35:44.2481896Z ^[[2m   Start at ^[[22m 05:35:43
+build	Run npm test	2026-12-21T05:35:44.2483854Z ^[[2m   Duration ^[[22m 367ms^[[2m (tests 51%, import 25%, transform 22%, worker 2%)^[[22m
+build	Run npm test	2026-12-21T05:35:44.2491908Z
+build	Run npm run build	﻿2026-12-21T05:35:44.2782798Z ##[group]Run npm run build
+build	Run npm run build	2026-12-21T05:35:44.2783187Z ^[[36;1mnpm run build^[[0m
+build	Run npm run build	2026-12-21T05:35:44.2816885Z shell: /usr/bin/bash -e {0}
+build	Run npm run build	2026-12-21T05:35:44.2817132Z env:
+build	Run npm run build	2026-12-21T05:35:44.2817308Z   VITE_GOOGLE_CLIENT_ID:
+build	Run npm run build	2026-12-21T05:35:44.2817509Z ##[endgroup]
+build	Run npm run build	2026-12-21T05:35:44.3701075Z
+build	Run npm run build	2026-12-21T05:35:44.3701587Z > mylife@0.0.0 build
+build	Run npm run build	2026-12-21T05:35:44.3701895Z > tsc -b && vite build
+build	Run npm run build	2026-12-21T05:35:44.3702031Z
+build	Run npm run build	2026-12-21T05:35:44.8053380Z ^[[36mvite v8.4.4 ^[[32mbuilding client environment for production...^[[36m^[[39m
+build	Run npm run build	2026-12-21T05:35:44.8176917Z transforming...
+build	Run npm run build	2026-12-21T05:35:44.8671272Z ✓ 31 modules transformed.
+build	Run npm run build	2026-12-21T05:35:44.8852845Z rendering chunks...
+build	Run npm run build	2026-12-21T05:35:44.9304805Z computing gzip size...
+build	Run npm run build	2026-12-21T05:35:44.9357911Z dist/registerSW.js                0.14 kB
+build	Run npm run build	2026-12-21T05:35:44.9358377Z dist/manifest.webmanifest         0.54 kB
+build	Run npm run build	2026-12-21T05:35:44.9359092Z dist/index.html                   0.92 kB │ gzip:   0.49 kB
+build	Run npm run build	2026-12-21T05:35:44.9359806Z dist/assets/index-CaR6TcM9.css    7.29 kB │ gzip:   2.28 kB
+build	Run npm run build	2026-12-21T05:35:44.9360641Z dist/assets/index-DUyreOJ_.js   371.02 kB │ gzip: 113.89 kB
+build	Run npm run build	2026-12-21T05:35:44.9360951Z
+build	Run npm run build	2026-12-21T05:35:44.9362993Z ^[[32m✓ built in 130ms^[[39m
+build	Run npm run build	2026-12-21T05:35:46.0672655Z
+build	Run npm run build	2026-12-21T05:35:46.0673557Z ^[[36mPWA v2.0.0^[[39m
+build	Run npm run build	2026-12-21T05:35:46.0674096Z mode      ^[[35mgenerateSW^[[39m
+build	Run npm run build	2026-12-21T05:35:46.0674631Z precache  ^[[32m11 entries^[[39m ^[[2m(374.77 KiB)^[[22m
+build	Run npm run build	2026-12-21T05:35:46.0675032Z files generated
+build	Run npm run build	2026-12-21T05:35:46.0675508Z   ^[[2mdist/sw.js^[[22m
+build	Run npm run build	2026-12-21T05:35:46.0675850Z   ^[[2mdist/workbox-2fbc6a65.js^[[22m
+build	Verify Pages paths	﻿2026-12-21T05:35:46.1580717Z ##[group]Run node scripts/verify-pages-build.mjs
+build	Verify Pages paths	2026-12-21T05:35:46.1581099Z ^[[36;1mnode scripts/verify-pages-build.mjs^[[0m
+build	Verify Pages paths	2026-12-21T05:35:46.1614624Z shell: /usr/bin/bash -e {0}
+build	Verify Pages paths	2026-12-21T05:35:46.1614870Z env:
+build	Verify Pages paths	2026-12-21T05:35:46.1615049Z   VITE_GOOGLE_CLIENT_ID:
+build	Verify Pages paths	2026-12-21T05:35:46.1615266Z ##[endgroup]
+build	Verify Pages paths	2026-12-21T05:35:46.1915609Z PASS Pages base, manifest id/scope/start URL, icon paths, SW registration and offline navigation fallback
+build	Audit complete public history and artifact	﻿2026-12-21T05:35:46.1983614Z ##[group]Run python scripts/audit-publication.py --require-public-identities --output publication-audit.local
+build	Audit complete public history and artifact	2026-12-21T05:35:46.1984331Z ^[[36;1mpython scripts/audit-publication.py --require-public-identities --output publication-audit.local^[[0m
+build	Audit complete public history and artifact	2026-12-21T05:35:46.2018232Z shell: /usr/bin/bash -e {0}
+build	Audit complete public history and artifact	2026-12-21T05:35:46.2018459Z env:
+build	Audit complete public history and artifact	2026-12-21T05:35:46.2018635Z   VITE_GOOGLE_CLIENT_ID:
+build	Audit complete public history and artifact	2026-12-21T05:35:46.2018835Z ##[endgroup]
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3617640Z {
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3618152Z   "head": "7452efe2886bd314e794eb29ab7f997797b57dff",
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3618579Z   "commitsScanned": 8,
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3619138Z   "historyBlobsScanned": 103,
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3619431Z   "trackedFilesScanned": 57,
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3619719Z   "buildFilesScanned": 10,
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3620010Z   "findings": [],
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3620328Z   "reviewedPublicDependencyContacts": 3,
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3620717Z   "passed": true,
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3620956Z   "limitations": [
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3621388Z     "Pattern matching is not proof that every possible secret is absent.",
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3622159Z     "Generated example screenshots and source fixtures were reviewed separately."
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3622651Z   ]
+build	Audit complete public history and artifact	2026-12-21T05:35:46.3622861Z }
+build	Configure Pages	﻿2026-12-21T05:35:46.3739906Z ##[group]Run actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
+build	Configure Pages	2026-12-21T05:35:46.3740262Z with:
+build	Configure Pages	2026-12-21T05:35:46.3742149Z   token: ***
+build	Configure Pages	2026-12-21T05:35:46.3742325Z   enablement: false
+build	Configure Pages	2026-12-21T05:35:46.3742506Z env:
+build	Configure Pages	2026-12-21T05:35:46.3742672Z   VITE_GOOGLE_CLIENT_ID:
+build	Configure Pages	2026-12-21T05:35:46.3742868Z ##[endgroup]
+build	Upload static site	﻿2026-12-21T05:35:46.7624294Z ##[group]Run actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+build	Upload static site	2026-12-21T05:35:46.7624662Z with:
+build	Upload static site	2026-12-21T05:35:46.7624832Z   path: dist
+build	Upload static site	2026-12-21T05:35:46.7625004Z   name: github-pages
+build	Upload static site	2026-12-21T05:35:46.7625185Z   retention-days: 1
+build	Upload static site	2026-12-21T05:35:46.7625668Z   include-hidden-files: false
+build	Upload static site	2026-12-21T05:35:46.7625874Z env:
+build	Upload static site	2026-12-21T05:35:46.7626041Z   VITE_GOOGLE_CLIENT_ID:
+build	Upload static site	2026-12-21T05:35:46.7626233Z   GITHUB_PAGES: true
+build	Upload static site	2026-12-21T05:35:46.7626406Z ##[endgroup]
+build	Upload static site	2026-12-21T05:35:46.7678327Z ##[start-action display=Archive artifact;id=__actions_upload-pages-artifact.__run]
+build	Upload static site	2026-12-21T05:35:46.7718417Z ##[group]Run echo ::group::Archive artifact
+build	Upload static site	2026-12-21T05:35:46.7718718Z ^[[36;1mecho ::group::Archive artifact^[[0m
+build	Upload static site	2026-12-21T05:35:46.7718938Z ^[[36;1mtar \^[[0m
+build	Upload static site	2026-12-21T05:35:46.7719172Z ^[[36;1m  --dereference --hard-dereference \^[[0m
+build	Upload static site	2026-12-21T05:35:46.7719427Z ^[[36;1m  --directory "$INPUT_PATH" \^[[0m
+build	Upload static site	2026-12-21T05:35:46.7719690Z ^[[36;1m  -cvf "$RUNNER_TEMP/artifact.tar" \^[[0m
+build	Upload static site	2026-12-21T05:35:46.7719983Z ^[[36;1m  --exclude=.git \^[[0m
+build	Upload static site	2026-12-21T05:35:46.7720195Z ^[[36;1m  --exclude=.github \^[[0m
+build	Upload static site	2026-12-21T05:35:46.7720396Z ^[[36;1m  --exclude=.[^/]* \^[[0m
+build	Upload static site	2026-12-21T05:35:46.7720588Z ^[[36;1m  .^[[0m
+build	Upload static site	2026-12-21T05:35:46.7720765Z ^[[36;1mecho ::endgroup::^[[0m
+build	Upload static site	2026-12-21T05:35:46.7764533Z shell: /usr/bin/sh -e {0}
+build	Upload static site	2026-12-21T05:35:46.7764772Z env:
+build	Upload static site	2026-12-21T05:35:46.7764965Z   VITE_GOOGLE_CLIENT_ID:
+build	Upload static site	2026-12-21T05:35:46.7765167Z   GITHUB_PAGES: true
+build	Upload static site	2026-12-21T05:35:46.7765524Z   INPUT_PATH: dist
+build	Upload static site	2026-12-21T05:35:46.7765697Z ##[endgroup]
+build	Upload static site	2026-12-21T05:35:46.7822552Z ##[group]Archive artifact
+build	Upload static site	2026-12-21T05:35:46.7834782Z ./
+build	Upload static site	2026-12-21T05:35:46.7835077Z ./index.html
+build	Upload static site	2026-12-21T05:35:46.7835524Z ./apple-touch-icon.png
+build	Upload static site	2026-12-21T05:35:46.7835827Z ./registerSW.js
+build	Upload static site	2026-12-21T05:35:46.7836101Z ./icon-512.png
+build	Upload static site	2026-12-21T05:35:46.7836384Z ./manifest.webmanifest
+build	Upload static site	2026-12-21T05:35:46.7836656Z ./assets/
+build	Upload static site	2026-12-21T05:35:46.7836960Z ./assets/index-CaR6TcM9.css
+build	Upload static site	2026-12-21T05:35:46.7837389Z ./assets/index-DUyreOJ_.js
+build	Upload static site	2026-12-21T05:35:46.7839600Z ./sw.js
+build	Upload static site	2026-12-21T05:35:46.7839883Z ./workbox-2fbc6a65.js
+build	Upload static site	2026-12-21T05:35:46.7840169Z ./icon-192.png
+build	Upload static site	2026-12-21T05:35:46.7842431Z ##[endgroup]
+build	Upload static site	2026-12-21T05:35:46.7853092Z ##[end-action id=__actions_upload-pages-artifact.__run;outcome=success;conclusion=success;duration_ms=17]
+build	Upload static site	2026-12-21T05:35:46.7856524Z ##[start-action display=Archive artifact;id=__actions_upload-pages-artifact.__run_2]
+build	Upload static site	2026-12-21T05:35:46.7860964Z ##[end-action id=__actions_upload-pages-artifact.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+build	Upload static site	2026-12-21T05:35:46.7863224Z ##[start-action display=Archive artifact;id=__actions_upload-pages-artifact.__run_3]
+build	Upload static site	2026-12-21T05:35:46.7866492Z ##[end-action id=__actions_upload-pages-artifact.__run_3;outcome=skipped;conclusion=skipped;duration_ms=0]
+build	Upload static site	2026-12-21T05:35:46.7868073Z ##[start-action display=Upload artifact;id=__actions_upload-pages-artifact.upload-artifact]
+build	Upload static site	2026-12-21T05:35:46.7914595Z ##[group]Run actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+build	Upload static site	2026-12-21T05:35:46.7915110Z with:
+build	Upload static site	2026-12-21T05:35:46.7915403Z   name: github-pages
+build	Upload static site	2026-12-21T05:35:46.7915610Z   path: /home/runner/work/_temp/artifact.tar
+build	Upload static site	2026-12-21T05:35:46.7915842Z   retention-days: 1
+build	Upload static site	2026-12-21T05:35:46.7916023Z   if-no-files-found: error
+build	Upload static site	2026-12-21T05:35:46.7916220Z   compression-level: 6
+build	Upload static site	2026-12-21T05:35:46.7916402Z   overwrite: false
+build	Upload static site	2026-12-21T05:35:46.7916587Z   include-hidden-files: false
+build	Upload static site	2026-12-21T05:35:46.7916787Z   archive: true
+build	Upload static site	2026-12-21T05:35:46.7916950Z env:
+build	Upload static site	2026-12-21T05:35:46.7917109Z   VITE_GOOGLE_CLIENT_ID:
+build	Upload static site	2026-12-21T05:35:46.7917298Z   GITHUB_PAGES: true
+build	Upload static site	2026-12-21T05:35:46.7917470Z ##[endgroup]
+build	Upload static site	2026-12-21T05:35:46.9142057Z With the provided path, there will be 1 file uploaded
+build	Upload static site	2026-12-21T05:35:46.9156232Z Artifact name is valid!
+build	Upload static site	2026-12-21T05:35:46.9156823Z Root directory input is valid!
+build	Upload static site	2026-12-21T05:35:47.1539889Z Uploading artifact: github-pages.zip
+build	Upload static site	2026-12-21T05:35:47.1570170Z Beginning upload of artifact content to blob storage
+build	Upload static site	2026-12-21T05:35:47.4299066Z Uploaded bytes 125690
+build	Upload static site	2026-12-21T05:35:47.4720664Z Finished uploading artifact content to blob storage!
+build	Upload static site	2026-12-21T05:35:47.4721425Z SHA256 digest of uploaded artifact is 7d883bc51f587b3fb1d6baba9c97059e91a91f512cc865aaacb6662c09592543
+build	Upload static site	2026-12-21T05:35:47.4722043Z Finalizing artifact upload
+build	Upload static site	2026-12-21T05:35:47.8978580Z Artifact github-pages successfully finalized. Artifact ID 17409364959
+build	Upload static site	2026-12-21T05:35:47.8979565Z Artifact github-pages has been successfully uploaded! Final size is 125690 bytes. Artifact ID is 17409364959
+build	Upload static site	2026-12-21T05:35:47.8982610Z Artifact download URL: https://github.com/Starlight00-debug/mylife/actions/runs/50736389706/artifacts/17409364959
+build	Upload static site	2026-12-21T05:35:47.9086320Z ##[end-action id=__actions_upload-pages-artifact.upload-artifact;outcome=success;conclusion=success;duration_ms=1121]
+build	Post Set up Node	﻿2026-12-21T05:35:47.9169723Z Post job cleanup.
+build	Post Set up Node	2026-12-21T05:35:48.0294337Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/mylife/mylife --files-from manifest.txt --use-compress-program zstdmt
+build	Post Set up Node	2026-12-21T05:35:49.3043782Z Sent 55143838 of 55143838 (100.0%), 53.1 MBs/sec
+build	Post Set up Node	2026-12-21T05:35:49.4832566Z Cache saved with the key: node-cache-Linux-x64-npm-5d61235366d462dbcaf8e04d5f5e726db7572887d7784478e1d3afde7f9d36bc
+build	Post Checkout public main history	﻿2026-12-21T05:35:49.4953704Z Post job cleanup.
+build	Post Checkout public main history	2026-12-21T05:35:49.5643739Z [command]/usr/bin/git version
+build	Post Checkout public main history	2026-12-21T05:35:49.5685077Z git version 2.56.1
+build	Post Checkout public main history	2026-12-21T05:35:49.5745219Z Temporarily overriding HOME='/home/runner/work/_temp/b0318039-fa49-4ed7-8d10-daacb01ec96f' before making global git config changes
+build	Post Checkout public main history	2026-12-21T05:35:49.5746504Z Adding repository directory to the temporary git global config as a safe directory
+build	Post Checkout public main history	2026-12-21T05:35:49.5749646Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/mylife/mylife
+build	Post Checkout public main history	2026-12-21T05:35:49.5783046Z Removing SSH command configuration
+build	Post Checkout public main history	2026-12-21T05:35:49.5788600Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	Post Checkout public main history	2026-12-21T05:35:49.5821412Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	Post Checkout public main history	2026-12-21T05:35:49.6107048Z Removing HTTP extra header
+build	Post Checkout public main history	2026-12-21T05:35:49.6112413Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	Post Checkout public main history	2026-12-21T05:35:49.6149579Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build	Post Checkout public main history	2026-12-21T05:35:49.6423537Z Removing includeIf entries pointing to credentials config files
+build	Post Checkout public main history	2026-12-21T05:35:49.6431025Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	Post Checkout public main history	2026-12-21T05:35:49.6461399Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build	Complete job	﻿2026-12-21T05:35:49.6824135Z Cleaning up orphan processes
+deploy	Set up job	﻿2026-12-21T05:35:59.5961214Z Current runner version: '2.338.2'
+deploy	Set up job	2026-12-21T05:35:59.5982567Z ##[group]Runner Image Provisioner
+deploy	Set up job	2026-12-21T05:35:59.5983368Z Hosted Compute Agent
+deploy	Set up job	2026-12-21T05:35:59.5983842Z Version: 20261207.648
+deploy	Set up job	2026-12-21T05:35:59.5984617Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+deploy	Set up job	2026-12-21T05:35:59.5985241Z Build Date: 2026-12-07T12:11:09Z
+deploy	Set up job	2026-12-21T05:35:59.5985858Z Worker ID: {a97264f6-a2b8-4174-bc3c-33d612215862}
+deploy	Set up job	2026-12-21T05:35:59.5986469Z Region: centralus
+deploy	Set up job	2026-12-21T05:35:59.5986944Z Cloud: Azure
+deploy	Set up job	2026-12-21T05:35:59.5987393Z ##[endgroup]
+deploy	Set up job	2026-12-21T05:35:59.5988782Z ##[group]Operating System
+deploy	Set up job	2026-12-21T05:35:59.5989527Z Ubuntu
+deploy	Set up job	2026-12-21T05:35:59.5990025Z 26.04.1
+deploy	Set up job	2026-12-21T05:35:59.5990443Z LTS
+deploy	Set up job	2026-12-21T05:35:59.5990864Z ##[endgroup]
+deploy	Set up job	2026-12-21T05:35:59.5991326Z ##[group]Runner Image
+deploy	Set up job	2026-12-21T05:35:59.5991845Z Image: ubuntu-26.04
+deploy	Set up job	2026-12-21T05:35:59.5992324Z Version: 20261214.36.1
+deploy	Set up job	2026-12-21T05:35:59.5993151Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+deploy	Set up job	2026-12-21T05:35:59.5994651Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+deploy	Set up job	2026-12-21T05:35:59.5995427Z ##[endgroup]
+deploy	Set up job	2026-12-21T05:35:59.5996314Z ##[group]GITHUB_TOKEN Permissions
+deploy	Set up job	2026-12-21T05:35:59.5998209Z Metadata: read
+deploy	Set up job	2026-12-21T05:35:59.5998745Z Pages: write
+deploy	Set up job	2026-12-21T05:35:59.5999210Z ##[endgroup]
+deploy	Set up job	2026-12-21T05:35:59.6000882Z Secret source: Actions
+deploy	Set up job	2026-12-21T05:35:59.6001692Z Cache mode: write
+deploy	Set up job	2026-12-21T05:35:59.6002509Z Prepare workflow directory
+deploy	Set up job	2026-12-21T05:35:59.6280864Z Prepare all required actions
+deploy	Set up job	2026-12-21T05:35:59.6321665Z Getting action download info
+deploy	Set up job	2026-12-21T05:35:59.8908057Z Download action repository 'actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346' (SHA:368f82528645a54fb793d4d04e342629a3f51346)
+deploy	Set up job	2026-12-21T05:36:00.4302414Z Complete job name: deploy
+deploy	Deploy Pages	﻿2026-12-21T05:36:00.4885407Z ##[group]Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+deploy	Deploy Pages	2026-12-21T05:36:00.4886333Z with:
+deploy	Deploy Pages	2026-12-21T05:36:00.4890000Z   token: ***
+deploy	Deploy Pages	2026-12-21T05:36:00.4890459Z   timeout: 600000
+deploy	Deploy Pages	2026-12-21T05:36:00.4890886Z   error_count: 10
+deploy	Deploy Pages	2026-12-21T05:36:00.4891345Z   reporting_interval: 5000
+deploy	Deploy Pages	2026-12-21T05:36:00.4891827Z   artifact_name: github-pages
+deploy	Deploy Pages	2026-12-21T05:36:00.4892288Z   preview: false
+deploy	Deploy Pages	2026-12-21T05:36:00.4892934Z ##[endgroup]
+deploy	Deploy Pages	2026-12-21T05:36:00.6698531Z (node:1988) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+deploy	Deploy Pages	2026-12-21T05:36:00.6699829Z (Use `node --trace-deprecation ...` to show where the warning was created)
+deploy	Deploy Pages	2026-12-21T05:36:00.8183833Z Fetching artifact metadata for "github-pages" in this workflow run
+deploy	Deploy Pages	2026-12-21T05:36:00.9988910Z Found 1 artifact(s)
+deploy	Deploy Pages	2026-12-21T05:36:01.0000853Z Creating Pages deployment with payload:
+deploy	Deploy Pages	2026-12-21T05:36:01.0001774Z {
+deploy	Deploy Pages	2026-12-21T05:36:01.0002302Z 	"artifact_id": 17409364959,
+deploy	Deploy Pages	2026-12-21T05:36:01.0003205Z 	"pages_build_version": "7452efe2886bd314e794eb29ab7f997797b57dff",
+deploy	Deploy Pages	2026-12-21T05:36:01.0063351Z 	"oidc_token": "***"
+deploy	Deploy Pages	2026-12-21T05:36:01.0064149Z }
+deploy	Deploy Pages	2026-12-21T05:36:01.5913282Z Created deployment for 7452efe2886bd314e794eb29ab7f997797b57dff, ID: 7452efe2886bd314e794eb29ab7f997797b57dff
+deploy	Deploy Pages	2026-12-21T05:36:05.8753421Z Getting Pages deployment status...
+deploy	Deploy Pages	2026-12-21T05:36:06.0576007Z Reported success!
+deploy	Complete job	﻿2026-12-21T05:36:06.0789329Z Evaluate and set environment url
+deploy	Complete job	2026-12-21T05:36:06.0793643Z Evaluated environment url: https://starlight00-debug.github.io/mylife/
+deploy	Complete job	2026-12-21T05:36:06.0794864Z Cleaning up orphan processes

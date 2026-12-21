@@ -1,8 +1,8 @@
 {
-  "head": "9f687c4eb1071bfdaa649e787b3e0a0bd6f99a01",
-  "commitsScanned": 8,
-  "historyBlobsScanned": 123,
-  "trackedFilesScanned": 57,
+  "head": "4f399e15d8dfc522d3eee7116c6feef6135bdd3b",
+  "commitsScanned": 9,
+  "historyBlobsScanned": 137,
+  "trackedFilesScanned": 70,
   "buildFilesScanned": 10,
   "findings": [],
   "reviewedPublicDependencyContacts": 4,

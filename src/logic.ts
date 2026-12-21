@@ -61,6 +61,3 @@ export function streak(rows: Practice[], date: string) {
   }
   return n;
 }
-export function shortcutUrl(name: string, url: string) {
-  return `shortcuts://run-shortcut?name=${encodeURIComponent(name)}&x-success=${encodeURIComponent(url)}`;
-}

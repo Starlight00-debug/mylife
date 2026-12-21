@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-21T05:31:34.647Z",
+  "runAt": "2026-12-21T07:17:01.645Z",
   "url": "http://127.0.0.1:4173/mylife/",
   "viewport": {
     "width": 390,
@@ -11,12 +11,12 @@
     "Drafts: keep unsaved entries across tabs; fresh quick-start has no previous session sets",
     "Piano: piece, timer start/pause/finish, practice and Web Audio metronome controls",
     "Golf: create problem and solution, link practice result, inspect timeline; no rounds UI",
-    "Devices: edit shortcut name, reorder buttons and open setup instructions",
     "Backup: missing OAuth config notice, UI JSON download/import and golf relation roundtrip",
     "PWA: manifest, standalone, icon dimensions, controlled service worker, cache and Chromium installability",
     "Offline: cold reload, create cardio session, reload and confirm durable IndexedDB record",
-    "Responsive: all four tabs at 375/390/430 px in light/dark, no horizontal overflow",
-    "WebKit: mobile initial render and all four tabs without runtime errors"
+    "Responsive: all three tabs at 375/390/430 px in light/dark, no horizontal overflow",
+    "PWA update: waiting worker prompts and user-approved activation reloads the three-tab app",
+    "WebKit: mobile initial render and all three tabs without runtime errors"
   ],
   "errors": [],
   "pwa": {

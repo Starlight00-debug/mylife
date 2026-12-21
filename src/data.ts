@@ -71,13 +71,6 @@ export interface Practice extends Base {
   rating: number;
   memo: string;
 }
-export interface Device extends Base {
-  label: string;
-  icon: string;
-  group: string;
-  shortcutName: string;
-  order: number;
-}
 export interface Setting extends Base {
   key: string;
   value: string;
@@ -92,7 +85,6 @@ export interface Records {
   golfPracticeItems: GolfItem;
   pianoPieces: Piece;
   pianoPractices: Practice;
-  deviceButtons: Device;
   settings: Setting;
 }
 export const names = [
@@ -105,7 +97,6 @@ export const names = [
   "golfPracticeItems",
   "pianoPieces",
   "pianoPractices",
-  "deviceButtons",
   "settings",
 ] as const;
 export type Name = (typeof names)[number];
@@ -124,14 +115,16 @@ export function base(): Base {
 export const schema = Object.fromEntries(
   names.map((n) => [n, n === "settings" ? "id,&key" : "id,deletedAt"]),
 );
+// Retain released schema definitions so existing installations upgrade safely.
+const legacySchema = { ...schema, deviceButtons: "id,deletedAt" };
 export class MyLifeDB extends Dexie {
   constructor(name = "mylife") {
     super(name);
-    this.version(1).stores({ ...schema, golfRounds: "id,deletedAt" });
+    this.version(1).stores({ ...legacySchema, golfRounds: "id,deletedAt" });
     this.version(2)
-      .stores({ ...schema, golfRounds: null })
+      .stores({ ...legacySchema, golfRounds: null })
       .upgrade(async (tx) => {
-        for (const name of names)
+        for (const name of [...names, "deviceButtons"])
           await tx
             .table(name)
             .toCollection()
@@ -140,6 +133,15 @@ export class MyLifeDB extends Dexie {
               r.updatedAt ??= r.createdAt;
               if (name === "exercises") r.restSec ??= 90;
             });
+      });
+    this.version(3)
+      .stores({ deviceButtons: null })
+      .upgrade(async (tx) => {
+        await tx
+          .table("settings")
+          .where("key")
+          .equals("favoriteDeviceIds")
+          .delete();
       });
   }
   records<N extends Name>(n: N): Table<Records[N], string> {
@@ -213,32 +215,6 @@ export async function seed() {
       await db
         .records("exercises")
         .add({ ...base(), name, bodyPart, kind, restSec: 90 });
-    const favorites: string[] = [];
-    for (const [order, label] of [
-      "청소 시작",
-      "청소 정지",
-      "충전대 복귀",
-      "TV 켜기",
-      "TV 끄기",
-      "볼륨 올리기",
-      "볼륨 내리기",
-    ].entries()) {
-      const metadata = base();
-      await db.records("deviceButtons").add({
-        ...metadata,
-        label,
-        shortcutName: label,
-        order,
-        icon: order < 3 ? "◉" : "▣",
-        group: order < 3 ? "청소기" : "TV",
-      });
-      if ([0, 2, 3, 4].includes(order)) favorites.push(metadata.id);
-    }
-    await db.records("settings").add({
-      ...base(),
-      key: "favoriteDeviceIds",
-      value: JSON.stringify(favorites),
-    });
     await db
       .records("settings")
       .add({ ...base(), key: "initialized", value: "true" });

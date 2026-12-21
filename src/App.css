@@ -271,7 +271,7 @@ nav {
   max-width: 720px;
   z-index: 30;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   background: var(--paper);
   border-top: 1px solid var(--line);
   padding: 10px 8px calc(12px + env(safe-area-inset-bottom));
@@ -475,26 +475,7 @@ small {
   font-size: 13px;
   padding: 8px 0;
 }
-.device-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.device-grid button {
-  min-height: 100px;
-  text-align: left;
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.device-grid button i {
-  font-size: 24px;
-  font-style: normal;
-  color: var(--green);
-}
+
 @media (prefers-color-scheme: dark) {
   :root {
     color: #e5eae3;
@@ -569,8 +550,4 @@ small {
 }
 .section-head h3 {
   margin: 0;
-}
-.device-grid small {
-  color: var(--muted);
-  font-size: 10px;
 }

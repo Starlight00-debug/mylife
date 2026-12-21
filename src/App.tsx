@@ -4,10 +4,10 @@ import { summary } from "./logic";
 import { Card } from "./ui";
 import Workout from "./Workout";
 import Piano from "./Piano";
-import Devices, { DeviceFavorites } from "./Devices";
+import PwaUpdates from "./PwaUpdates";
 import Settings from "./Settings";
 import "./App.css";
-const tabs = ["홈", "운동", "피아노", "기기"];
+const tabs = ["홈", "운동", "피아노"];
 export default function App() {
   const [tab, setTab] = useState("홈"),
     [settings, showSettings] = useState(false),
@@ -73,6 +73,7 @@ export default function App() {
         </button>
       </header>
       <main>
+        <PwaUpdates />
         {error && (
           <p role="alert" className="notice">
             {error}
@@ -145,8 +146,6 @@ export default function App() {
             </strong>
             <span>살펴보기 →</span>
           </button>
-          <h2>우리 집, 바로 연결</h2>
-          <DeviceFavorites />
           <div
             className={`backup-note ${stale ? "backup-warning" : ""}`}
             role={stale ? "status" : undefined}
@@ -169,9 +168,6 @@ export default function App() {
           </h1>
           <Piano key={revision} quick={quick} tick={tick} />
         </div>
-        <div hidden={settings || tab !== "기기"}>
-          <Devices key={revision} />
-        </div>
       </main>
       <nav aria-label="주 메뉴">
         {tabs.map((t, i) => (
@@ -181,7 +177,7 @@ export default function App() {
             aria-current={!settings && tab === t ? "page" : undefined}
             onClick={() => go(t)}
           >
-            <span aria-hidden="true">{["⌂", "↗", "♬", "▣"][i]}</span>
+            <span aria-hidden="true">{["⌂", "↗", "♬"][i]}</span>
             {t}
           </button>
         ))}

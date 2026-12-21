@@ -33,6 +33,15 @@ const nav = async (name) =>
     .click();
 try {
   await page.goto(baseURL);
+  await page.getByRole("navigation").waitFor();
+  assert.equal(
+    await page.getByRole("navigation").getByRole("button").count(),
+    3,
+  );
+  assert.equal(
+    await page.getByRole("button", { name: "기기", exact: true }).count(),
+    0,
+  );
   await page
     .getByRole("button", { name: "헬스 기록", exact: false })
     .first()
@@ -157,28 +166,6 @@ try {
     fullPage: true,
   });
 
-  await nav("기기");
-  await page.getByRole("button", { name: "버튼 편집", exact: true }).click();
-  await page
-    .getByRole("button", { name: "TV 켜기 편집 →", exact: false })
-    .click();
-  await label("연결할 단축어 이름 (완전히 같게)").fill("TV 켜기 & 테스트");
-  await page.getByRole("button", { name: "버튼 저장", exact: true }).click();
-  await page
-    .getByRole("button", { name: "버튼 저장", exact: true })
-    .waitFor({ state: "hidden" });
-  await page.getByRole("button", { name: "TV 켜기 위로", exact: true }).click();
-  await page.getByRole("button", { name: "편집 완료", exact: true }).click();
-  await page.getByText("단축어 설정 방법", { exact: true }).click();
-  check(
-    "Devices: edit shortcut name, reorder buttons and open setup instructions",
-  );
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({
-    path: "docs/screenshots/04-devices-390x844.png",
-    fullPage: false,
-  });
-
   await nav("홈");
   await page.getByRole("button", { name: "설정", exact: true }).click();
   await page
@@ -192,10 +179,8 @@ try {
   assert.equal(backup.tables.gymSessions.length, 2);
   assert.equal(backup.tables.pianoPractices.length, 1);
   assert.equal(backup.tables.golfPracticeItems[0].result, "better");
-  assert.equal(
-    backup.tables.deviceButtons.find((d) => d.label === "TV 켜기").shortcutName,
-    "TV 켜기 & 테스트",
-  );
+  assert.ok(!("deviceButtons" in backup.tables));
+  assert.equal(backup.schemaVersion, 3);
   assert.ok(!("golfRounds" in backup.tables));
   page.on("dialog", (d) => d.accept());
   await label("JSON 가져오기 (현재 기록 덮어쓰기)").setInputFiles({
@@ -279,7 +264,7 @@ try {
     for (const colorScheme of ["light", "dark"]) {
       await page.setViewportSize({ width, height: 844 });
       await page.emulateMedia({ colorScheme });
-      for (const tab of ["홈", "운동", "피아노", "기기"]) {
+      for (const tab of ["홈", "운동", "피아노"]) {
         await nav(tab);
         assert.ok(
           await page.evaluate(
@@ -295,8 +280,45 @@ try {
         });
     }
   check(
-    "Responsive: all four tabs at 375/390/430 px in light/dark, no horizontal overflow",
+    "Responsive: all three tabs at 375/390/430 px in light/dark, no horizontal overflow",
   );
+  // Exercise the actual waiting-worker prompt using a temporary local-only SW revision.
+  const swPath = "dist/sw.js",
+    originalSW = await fs.readFile(swPath, "utf8");
+  try {
+    await fs.writeFile(
+      swPath,
+      originalSW + "\n// local update regression revision\n",
+    );
+    await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration("/mylife/");
+      await reg.update();
+    });
+    await page
+      .getByRole("button", { name: "앱 업데이트", exact: true })
+      .waitFor();
+    await Promise.all([
+      page.waitForEvent("load"),
+      page.getByRole("button", { name: "앱 업데이트", exact: true }).click(),
+    ]);
+    await page.getByRole("navigation").waitFor();
+    assert.equal(
+      await page.getByRole("navigation").getByRole("button").count(),
+      3,
+    );
+    assert.equal(
+      await page.evaluate(
+        async () =>
+          !!(await navigator.serviceWorker.getRegistration("/mylife/")).waiting,
+      ),
+      false,
+    );
+    check(
+      "PWA update: waiting worker prompts and user-approved activation reloads the three-tab app",
+    );
+  } finally {
+    await fs.writeFile(swPath, originalSW);
+  }
   assert.deepEqual(results.errors, []);
 } catch (e) {
   results.failure = e.stack;
@@ -325,7 +347,7 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(baseURL);
   await p.getByRole("heading", { name: /나를 위한/ }).waitFor();
-  for (const tab of ["운동", "피아노", "기기", "홈"])
+  for (const tab of ["운동", "피아노", "홈"])
     await p
       .getByRole("navigation")
       .getByRole("button", { name: tab, exact: true })
@@ -333,7 +355,7 @@ try {
   assert.equal(errors.length, 0);
   await p.screenshot({ path: "docs/screenshots/07-webkit-390x844.png" });
   results.checks.push(
-    "WebKit: mobile initial render and all four tabs without runtime errors",
+    "WebKit: mobile initial render and all three tabs without runtime errors",
   );
   await fs.writeFile(
     "docs/browser-results.json",

@@ -31,17 +31,29 @@ try {
   const response = await page.goto(url, { waitUntil: "networkidle" });
   assert.equal(response.status(), 200);
   await page.getByRole("heading", { name: /나를 위한/ }).waitFor();
-  check("Public HTTPS app loads with HTTP 200 at /mylife/");
-  for (const [index, tab] of ["홈", "운동", "피아노", "기기"].entries()) {
+  assert.equal(
+    await page.getByRole("navigation").getByRole("button").count(),
+    3,
+  );
+  assert.equal(
+    await page.getByRole("button", { name: "기기", exact: true }).count(),
+    0,
+  );
+  assert.equal(
+    await page.getByText("우리 집, 바로 연결", { exact: true }).count(),
+    0,
+  );
+  check("Public HTTPS app loads with HTTP 200 at /mylife/ and only three tabs");
+  for (const [index, tab] of ["홈", "운동", "피아노"].entries()) {
     await page
       .getByRole("navigation")
       .getByRole("button", { name: tab, exact: true })
       .click();
     await page.screenshot({
-      path: `docs/pages-screenshots/${index + 1}-${["home", "workout", "piano", "devices"][index]}-390x844.png`,
+      path: `docs/pages-screenshots/${index + 1}-${["home", "workout", "piano"][index]}-390x844.png`,
     });
   }
-  check("All four deployed tabs render at 390x844");
+  check("All three deployed tabs render at 390x844");
   await page.getByRole("button", { name: "설정", exact: true }).click();
   await page
     .getByText("구글 클라이언트 ID가 설정되지 않음", { exact: true })
@@ -155,6 +167,7 @@ try {
     .getByRole("navigation")
     .getByRole("button", { name: "운동", exact: true })
     .click();
+  await page.getByText("기록 편집 →", { exact: true }).waitFor();
   assert.equal(await page.getByText("기록 편집 →", { exact: true }).count(), 1);
   await page.screenshot({
     path: "docs/pages-screenshots/7-offline-saved-record.png",
@@ -188,7 +201,7 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(url);
   await p.getByRole("heading", { name: /나를 위한/ }).waitFor();
-  for (const tab of ["운동", "피아노", "기기", "홈"])
+  for (const tab of ["운동", "피아노", "홈"])
     await p
       .getByRole("navigation")
       .getByRole("button", { name: tab, exact: true })

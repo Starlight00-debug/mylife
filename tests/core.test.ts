@@ -2,14 +2,7 @@ import "fake-indexeddb/auto";
 import Dexie from "dexie";
 import { afterEach, describe, expect, it } from "vitest";
 import { base, MyLifeDB, names, schema, db, setSetting } from "../src/data";
-import {
-  oneRM,
-  shortcutUrl,
-  streak,
-  summary,
-  weekKey,
-  weekly,
-} from "../src/logic";
+import { oneRM, streak, summary, weekKey, weekly } from "../src/logic";
 import { exportBackup, importBackup, parseBackup } from "../src/backup";
 const opened: MyLifeDB[] = [];
 function database() {
@@ -182,14 +175,6 @@ describe("JSON backup transactions", () => {
       rating: 4,
       memo: "집중",
     });
-    await d.records("deviceButtons").add({
-      ...base(),
-      label: "TV 켜기",
-      icon: "▣",
-      group: "TV",
-      shortcutName: "TV 켜기",
-      order: 0,
-    });
     await d.records("settings").add({ ...base(), key: "unit", value: "kg" });
     await d.records("exercises").add({
       ...exercise,
@@ -209,7 +194,64 @@ describe("JSON backup transactions", () => {
     const after = await exportBackup(d);
     expect(after.tables).toEqual(before.tables);
     expect(Object.keys(after.tables)).not.toContain("golfRounds");
-    expect(after.schemaVersion).toBe(2);
+    expect(after.schemaVersion).toBe(3);
+  });
+  it.each([1, 2])(
+    "imports version %i backup while ignoring removed data and related settings",
+    async (version) => {
+      const d = database();
+      await fixture(d);
+      const expected = await exportBackup(d);
+      const legacy = structuredClone(expected) as unknown as {
+        schemaVersion: number;
+        tables: Record<string, unknown>;
+      };
+      legacy.schemaVersion = version;
+      legacy.tables.deviceButtons = { obsolete: "ignored even when malformed" };
+      legacy.tables.settings = [
+        ...expected.tables.settings,
+        { ...base(), key: "favoriteDeviceIds", value: '["obsolete"]' },
+      ];
+      await importBackup(JSON.stringify(legacy), d);
+      const actual = await exportBackup(d);
+      expect(actual.tables).toEqual(expected.tables);
+      expect(actual.schemaVersion).toBe(3);
+      expect(JSON.stringify(actual)).not.toMatch(
+        /deviceButtons|favoriteDeviceIds/,
+      );
+      expect(parseBackup(JSON.stringify(legacy)).tables).not.toHaveProperty(
+        "deviceButtons",
+      );
+    },
+  );
+  it("upgrades an installed v2 DB removing only the obsolete table and its preference", async () => {
+    const source = database();
+    await fixture(source);
+    const expected = await exportBackup(source);
+    const name = "test-" + crypto.randomUUID(),
+      old = new Dexie(name);
+    old.version(2).stores({ ...schema, deviceButtons: "id,deletedAt" });
+    for (const n of names) await old.table(n).bulkAdd(expected.tables[n]);
+    await old
+      .table("deviceButtons")
+      .add({ ...base(), label: "legacy", shortcutName: "legacy" });
+    await old
+      .table("settings")
+      .add({ ...base(), key: "favoriteDeviceIds", value: "[]" });
+    old.close();
+    const upgraded = new MyLifeDB(name);
+    opened.push(upgraded);
+    await upgraded.open();
+    expect(upgraded.verno).toBe(3);
+    expect(upgraded.tables.map((t) => t.name)).not.toContain("deviceButtons");
+    expect((await exportBackup(upgraded)).tables).toEqual(expected.tables);
+    expect(
+      await upgraded
+        .records("settings")
+        .where("key")
+        .equals("favoriteDeviceIds")
+        .count(),
+    ).toBe(0);
   });
   it("keeps a durable recovery snapshot before replacing records", async () => {
     const d = database();
@@ -252,14 +294,18 @@ describe("JSON backup transactions", () => {
     const migrated = parseBackup(JSON.stringify(old));
     expect(migrated.tables.exercises[0].restSec).toBe(90);
     expect(migrated.tables.exercises[0].deletedAt).toBeNull();
-    expect(migrated.schemaVersion).toBe(2);
+    expect(migrated.schemaVersion).toBe(3);
   });
 });
 describe("Dexie schema upgrades", () => {
   it("opens an actual v1 IndexedDB, adds golf problem stores, removes rounds and fills defaults", async () => {
     const name = `test-${crypto.randomUUID()}`,
       old = new Dexie(name);
-    const oldSchema = { ...schema, golfRounds: "id,deletedAt" };
+    const oldSchema = {
+      ...schema,
+      golfRounds: "id,deletedAt",
+      deviceButtons: "id,deletedAt",
+    };
     delete oldSchema.golfProblems;
     delete oldSchema.golfSolutions;
     delete oldSchema.golfPracticeItems;
@@ -277,7 +323,7 @@ describe("Dexie schema upgrades", () => {
     const upgraded = new MyLifeDB(name);
     opened.push(upgraded);
     await upgraded.open();
-    expect(upgraded.verno).toBe(2);
+    expect(upgraded.verno).toBe(3);
     expect(await upgraded.records("exercises").get(r.id)).toMatchObject({
       restSec: 90,
       deletedAt: null,
@@ -287,13 +333,6 @@ describe("Dexie schema upgrades", () => {
     expect(await upgraded.records("golfProblems").count()).toBe(0);
   });
 });
-it("encodes the exact required shortcut URL and app callback", () => {
-  const url = shortcutUrl("청소 시작 & 복귀", "https://example.test/mylife/");
-  expect(url).toBe(
-    "shortcuts://run-shortcut?name=%EC%B2%AD%EC%86%8C%20%EC%8B%9C%EC%9E%91%20%26%20%EB%B3%B5%EA%B7%80&x-success=https%3A%2F%2Fexample.test%2Fmylife%2F",
-  );
-});
-
 it("serializes concurrent changes to a new setting key", async () => {
   const key = "race-" + crypto.randomUUID();
   await Promise.all([

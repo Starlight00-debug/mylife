@@ -7,7 +7,7 @@ import {
   type MyLifeDB,
   refresh,
 } from "./data";
-export const schemaVersion = 2;
+export const schemaVersion = 3;
 export interface Backup {
   app: "mylife";
   schemaVersion: number;
@@ -21,7 +21,12 @@ export async function exportBackup(database: MyLifeDB = db): Promise<Backup> {
     exportedAt: new Date().toISOString(),
     tables: Object.fromEntries(
       await Promise.all(
-        names.map(async (n) => [n, await database.table(n).toArray()]),
+        names.map(async (n) => [
+          n,
+          (await database.table(n).toArray()).filter(
+            (row) => n !== "settings" || row.key !== "favoriteDeviceIds",
+          ),
+        ]),
       ),
     ) as Backup["tables"],
   }));
@@ -94,13 +99,6 @@ const required: Record<
     rating: "number",
     memo: "string",
   },
-  deviceButtons: {
-    label: "string",
-    icon: "string",
-    group: "string",
-    shortcutName: "string",
-    order: "number",
-  },
   settings: { key: "string", value: "string" },
 };
 export function parseBackup(text: string): Backup {
@@ -108,7 +106,7 @@ export function parseBackup(text: string): Backup {
   if (
     !b ||
     b.app !== "mylife" ||
-    ![1, 2].includes(b.schemaVersion) ||
+    ![1, 2, 3].includes(b.schemaVersion) ||
     !b.tables ||
     !Number.isFinite(Date.parse(b.exportedAt))
   )
@@ -118,6 +116,12 @@ export function parseBackup(text: string): Backup {
       b.tables[n] ??= [];
     delete b.tables.golfRounds;
   }
+  // Obsolete data is deliberately ignored even when an old field is malformed.
+  delete b.tables.deviceButtons;
+  if (Array.isArray(b.tables.settings))
+    b.tables.settings = b.tables.settings.filter(
+      (row: { key?: unknown } | null) => row?.key !== "favoriteDeviceIds",
+    );
   for (const name of names) {
     if (!Array.isArray(b.tables[name]))
       throw new Error(`${name} 테이블이 없습니다.`);
@@ -221,6 +225,7 @@ export function parseBackup(text: string): Backup {
     if (p.pieceIds.some((id) => !exists("pianoPieces", id)))
       throw new Error("피아노 곡 연결이 올바르지 않습니다.");
   b.schemaVersion = schemaVersion;
+  b.tables = Object.fromEntries(names.map((name) => [name, b.tables[name]]));
   return b;
 }
 export async function importBackup(text: string, database: MyLifeDB = db) {

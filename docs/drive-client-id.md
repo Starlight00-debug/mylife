@@ -23,7 +23,7 @@
 
 ## 배포 및 브라우저 검증
 
-초기 변수 연결 배포의 원본 커밋은 `70cfa3400f4ebe6cd8453dcee9ece4165373be7f`, 공개 커밋은 `ed1b410d82ca301a793eb3fe821acf8fa315ee45`다. [Actions 실행 50939116827](https://github.com/Starlight00-debug/mylife/actions/runs/50939116827)의 build/deploy와 26개 테스트·전체 공개 이력/산출물 감사가 성공했다. 검증 선택자 보완 후 최종 배포 결과는 아래에 추가한다. `scripts/verify-google-client.mjs`는 배포 전 별도 예시 기록 프로필을 유지하고, 배포 후 승인된 PWA 업데이트에서 모든 기록의 완전 일치와 오프라인 재열기를 확인한다. Google 로그인 관찰은 추가로 생성한 별도 비로그인 컨텍스트에서 수행한다.
+초기 변수 연결 배포의 원본 커밋은 `70cfa3400f4ebe6cd8453dcee9ece4165373be7f`, 공개 커밋은 `ed1b410d82ca301a793eb3fe821acf8fa315ee45`다. [Actions 실행 50939116827](https://github.com/Starlight00-debug/mylife/actions/runs/50939116827)의 build/deploy와 26개 테스트·전체 공개 이력/산출물 감사가 성공했다. 검증 선택자 보완 후 원본 `a84cca1917ca4968b2c6b389680406cc94d73087` / 공개 `3e33e65700998888ba9d4fc91530304ea4ef6ed9`를 배포했고 [최종 Actions 50940598287](https://github.com/Starlight00-debug/mylife/actions/runs/50940598287)도 build/deploy success다. 최종 배포 후 별도 비로그인 팝업 검증을 다시 통과했다. 후속 증거 문서 커밋의 SHA는 작업 반환 보고에 별도로 제공한다. `scripts/verify-google-client.mjs`는 배포 전 별도 예시 기록 프로필을 유지하고, 배포 후 승인된 PWA 업데이트에서 모든 기록의 완전 일치와 오프라인 재열기를 확인한다. Google 로그인 관찰은 추가로 생성한 별도 비로그인 컨텍스트에서 수행한다.
 
 실제 OAuth 요청 URL에서는 ID를 가리고 scope·origin 등 필요한 파라미터만 증거로 보존한다. 실제 창에서는 로그인 폼과 오류 유무만 확인하며, 계정 입력/선택·동의·토큰 수신·Drive 백업/복원을 진행하지 않는다. 창이 열리는 것은 실제 인증 성공을 의미하지 않는다. 인증 후 권한 목록이나 반환 토큰 scope는 그 단계까지 진행하지 않으므로 미확인이다.
 
@@ -51,3 +51,23 @@
 - [공개본 감사](drive-client-public-audit.json), [원본 내용 감사](drive-client-source-audit.json), [원본/공개 매핑](drive-client-commit-map.json)
 
 현재 사이트의 로그인 창만 다시 확인하려면 승인된 ID를 로컬 프로세스 환경변수에 전달하고 `node scripts/verify-google-client.mjs --popup-only`를 실행한다. 이는 기존 상태 보존 기록은 유지하고 새 익명 컨텍스트의 팝업 관찰만 다시 기록하며, Google 입력·계정 선택·동의는 하지 않는다. 원본/공개 이력 분리·noreply·main만 fast-forward push 절차는 유지한다. 수정 회차는 0이며 QA1은 개발1이 조율한다.
+
+### 최종 확인 범위
+
+| 항목                                              | 결과                                                                    |
+| ------------------------------------------------- | ----------------------------------------------------------------------- |
+| 앱 src 변경                                       | 0; 실제 기능 변경은 기존 ID 환경변수 활성화뿐                           |
+| 최종 CI                                           | typecheck/build, 기존20+감사6=26개, 공개 이력/빌드 감사 통과            |
+| 승인된 공개 ID                                    | 빌드 내 정확히 일치하는 1건만 허용; 소스/다른 ID/비밀값 탐지 유지       |
+| 익명 프로필 기록                                  | 10개 테이블 전체 값/ID/타임스탬프 동일, DB native version 30 유지       |
+| PWA                                               | 승인 업데이트, /mylife/ manifest/SW, 3탭과 오프라인 재열기 통과         |
+| 설정 안내                                         | 미설정 문구 없음, Google 연결 버튼 표시                                 |
+| Google 창                                         | accounts.google.com/v3/signin/identifier, 빈 식별자 입력란, 시작 쿠키 0 |
+| 요청 URL scope                                    | drive.appdata 1개; ID는 승인 변수와 일치                                |
+| 실제 창 URL의 scope                               | 중첩 URL에서 동일한 drive.appdata 1개 확인                              |
+| origin_mismatch / invalid_client                  | 관찰한 로그인 창에서 없음                                               |
+| 실로그인·계정 선택·동의                           | 수행하지 않음                                                           |
+| 실제 인증 성공·반환 토큰 권한·동의 화면 권한 목록 | 미확인                                                                  |
+| 실제 Drive 백업/복원                              | 수행하지 않음 / 미확인                                                  |
+
+검증은 Windows Chromium의 격리 컨텍스트에서 수행했다. 실제 iPhone 인증이나 Google 계정별 허용/동의 이후 동작을 확인한 것으로 해석하면 안 된다.

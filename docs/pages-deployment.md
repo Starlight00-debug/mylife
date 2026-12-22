@@ -28,3 +28,5 @@ Google OAuth 승인 JavaScript 출처: https://starlight00-debug.github.io. Goog
 .github/workflows/pages.yml은 Node 26에서 npm ci·typecheck·단위 테스트·build·경로 검사·전체 공개 이력/산출물 감사를 수행한 뒤 dist만 Pages에 배포합니다. 승인된 공식 Actions의 SHA 고정은 유지합니다. VITE_GOOGLE_CLIENT_ID는 저장소 vars 표현식으로 전달하고 base·manifest id/scope/start_url·SW는 /mylife/입니다. 문서/캡처만 바뀐 후속 push는 같은 앱 산출물을 다시 배포하지 않습니다.
 
 실제 사이트의 Chromium/WebKit·온라인 새로고침·오프라인 재열기·저장 및 이전 설치 캐시 업그레이드 결과, 최신 원본/공개 앱 커밋과 Actions URL은 변경 보고서와 JSON/로그 증거에 기록합니다. 최종 증거 문서 커밋의 SHA는 작업 반환 보고에 별도로 제공합니다.
+
+ID가 포함된 빌드를 감사할 때는 저장소 변수와 동일한 VITE_GOOGLE_CLIENT_ID를 로컬 프로세스 환경에 제공하고 --allow-configured-google-client-id를 명시합니다. 예외는 빌드 파일의 정확히 같은 ID에만 적용하며 실제 값은 소스/문서에 쓰지 않습니다. GitHub Actions에는 해당 옵션과 vars 연결이 반영되어 있습니다.

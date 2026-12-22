@@ -53,8 +53,16 @@
     "fresh": true,
     "googleCookiesBefore": 0
   },
-  "popupRetestedAt": "2026-12-22T00:56:29.921Z",
+  "popupRetestedAt": "2026-12-22T01:03:04.990Z",
   "initialProbeIssue": "The type=email selector did not match the visible Google identifier form; corrected without entering any value.",
+  "unverified": [
+    "Actual login, account selection, consent, returned token scopes, and Drive backup/restore were deliberately not performed.",
+    "The permission list after authentication was not visible because the test stopped at the unsigned-in login form."
+  ],
+  "popupVerificationDeployment": {
+    "publicCommit": "3e33e65700998888ba9d4fc91530304ea4ef6ed9",
+    "workflowRun": "https://github.com/Starlight00-debug/mylife/actions/runs/50940598287"
+  },
   "oauthRequests": [
     {
       "sanitizedUrl": "https://accounts.google.com/o/oauth2/v2/auth?response_type=token+permission&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fdrive.appdata&prompt=consent&include_granted_scopes=true&origin=https%3A%2F%2Fstarlight00-debug.github.io&client_id=%5BAPPROVED_ID_REDACTED%5D",
@@ -73,9 +81,5 @@
     "emailFieldEmpty": true,
     "nestedUrlScopes": ["https://www.googleapis.com/auth/drive.appdata"],
     "permissionConsentScreenVerified": false
-  },
-  "unverified": [
-    "Actual login, account selection, consent, returned token scopes, and Drive backup/restore were deliberately not performed.",
-    "The permission list after authentication was not visible because the test stopped at the unsigned-in login form."
-  ]
+  }
 }

@@ -17,6 +17,45 @@ const stats = (samples: Float32Array, window = 9600) => ({
   peak: samples.reduce((m, v) => Math.max(m, Math.abs(v)), 0),
   rms: Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / window),
 });
+it("zero volume stops a sounding note and replaces every queued note with silent samples without extra onsets", () => {
+  const sounding = { stop: vi.fn() },
+    future = { stop: vi.fn() },
+    replacement = { stop: vi.fn() };
+  const current = {
+      pulse: { time: 0.05, kind: "accent", beat: 0 },
+      gap: 0.2,
+      volume: 100,
+    },
+    next = {
+      pulse: { time: 0.15, kind: "sub", beat: 0 },
+      gap: 0.05,
+      volume: 100,
+    };
+  const note = vi.fn(() => replacement),
+    state = {
+      ctx: { currentTime: 0.1 },
+      config: () => ({ ...defaults, volume: 0 }),
+      nodes: new Set([sounding, future]),
+      notes: new Map([
+        [sounding, current],
+        [future, next],
+      ]),
+      pending: { nodes: [future] },
+      note,
+      changeSound: MetroAudio.prototype.changeSound,
+    };
+  MetroAudio.prototype.mute.call(state as unknown as MetroAudio);
+  expect(sounding.stop).toHaveBeenCalledTimes(1);
+  expect(future.stop).toHaveBeenCalledTimes(1);
+  expect(note).toHaveBeenCalledExactlyOnceWith(
+    next.pulse,
+    0.05,
+    0,
+    "woodblock",
+  );
+  expect(state.notes.has(sounding)).toBe(false);
+  expect(state.pending.nodes).toEqual([replacement]);
+});
 it("opens old settings and backups without a sound field as woodblock while retaining all other controls", () => {
   const old = {
     bpm: 137,

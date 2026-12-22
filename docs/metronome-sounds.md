@@ -25,6 +25,7 @@ Chromium OfflineAudioContext mono Float32, **48,000Hz, 앱 음량 100, 클릭 �
 - 다음 음 간격의 90% 이내로 버퍼 길이를 줄여 무음 여백을 둔다. 300BPM 16분은 최대 45ms 음 + 최소 5ms 여백, 1-3-1의 3음 부분은 최대 60ms 음 + 최소 약 6.667ms 여백이다. 기본/긴 간격의 nominal 길이는 위 값이다. 최대 6음 custom에서도 간격보다 짧음을 단위 검증한다.
 - 실제 AudioBufferSource 렌더러로 각 소리의 300BPM 16분·1-3-1을 음량 100/0에서 각각 3초 합성했다. 모든 합성에서 예약 엔벌로프 겹침 0, 클리핑 0, 예약 여백 안 nonzero 샘플 0이다. 출력 0의 peak/RMS는 0이다. 소프트웨어상 분리 검증이며 실제 청감의 뭉개짐 여부는 미확인이다.
 - 정지 중 선택은 한 번 미리듣고 끝나면 Context를 닫는다. 빠른 재선택은 이전 audition을 종료하며 시작 버튼도 audition을 종료한다. 재생 중에는 별도 audition/새 Context 없이 아직 시작 안 한 다음 음들을 같은 시각/간격으로 교체한다. 현재 울리는 음은 자르지 않는다. 다음 박이 아닌 현재 박 안의 다음 subdivision도 교체한다.
+- 음량 0으로 바꾸면 현재 소스와 진행 중 audition을 종료하고 예약 음은 원래 시각의 0 샘플 버퍼로 교체한다. 따라서 긴 종소리 잔향/현재 박의 사전 예약 subdivision이 이전 음량으로 계속 울리지 않는다. 다른 음량 변경도 미래 음에 적용한다. 새 단위 회귀와 실제 Chromium buffer/stop 계측으로 확인한다.
 - 파형 생성/측정은 로컬 계산이며 파일 다운로드·서버·새 의존성을 추가하지 않는다. 정규화는 peak를 높이지 않으면서 길이·음색을 바꾸기 위한 것이고, buffer cache는 128개로 제한한다.
 
 ## 명령·증거·제약
@@ -39,7 +40,7 @@ Chromium은 실제 AudioContext를 계측한다. Windows WebKit에는 네이티�
 
 ## 빌드·배포 결과
 
-로컬 전체 단위 테스트 75개/typecheck/build 및 기존 전체 브라우저 회귀(3탭·헬스/골프/피아노·백업 왕복·설치 조건·업데이트·오프라인·반응형)가 통과했다. 기존 브라우저 검사는 ID 미설정 전제라 빈 ID 빌드로 실행한 후 승인 ID 빌드로 복귀했다. 최종 배포/이력 분리·공개 감사 결과는 아래에 기록한다.
+로컬 전체 단위 테스트 **76개**/typecheck/build 및 기존 전체 브라우저 회귀(3탭·헬스/골프/피아노·백업 왕복·설치 조건·업데이트·오프라인·반응형)가 통과했다. 기존 브라우저 검사는 ID 미설정 전제라 빈 ID 빌드로 실행한 후 승인 ID 빌드로 복귀했다. Windows의 기존 Git 감사 fixture가 기본 5초를 넘은 실행이 있어 최종 로컬 명령은 `npm.cmd test -- --maxWorkers=1 --testTimeout=30000`이었다. 감사 정책/검출 단언/CI 기본 명령은 변경하지 않았다. 선택 영속성 검사는 고정 지연 대신 실제 IndexedDB 저장 완료를 확인하고 재열었다. 최종 배포/이력 분리·공개 감사 결과는 아래에 기록한다.
 
 - 제품 원본 `56a7a90244a3e3ea3863cf2c6823ef5c0d055162` → 공개/제품 배포 `5db2c669b770d67272d5d07cd2a979dab5daa735`, [Actions](https://github.com/Starlight00-debug/mylife/actions/runs/51025580048) build/deploy success. CI의 75개 테스트/typecheck/build/Pages 경로/전체 공개 감사가 통과했다. 공개 25개 커밋 및 현재 소스/빌드 감사 탐지 0건, 승인 ID는 빌드에서 정확히 일치하는 1회만 허용했다.
 - [실제 URL](https://starlight00-debug.github.io/mylife/)의 Chromium·WebKit light/dark 390×844 검사 모두 통과했고 offlineVerified=true였다. 첫 실제 WebKit 검사에서 worker ready 뒤 최초 페이지의 controller 획득 대기를 못 마쳐, 활성화 후 필요 시 온라인 재로드를 명시하는 검증 절차만 보완했다. 서비스 워커 제품 코드는 변경하지 않았다. 이 도구 보완도 main에 반영한다.

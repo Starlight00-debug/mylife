@@ -2,6 +2,23 @@ import { chromium, webkit } from "@playwright/test";
 import fs from "node:fs/promises";
 import assert from "node:assert/strict";
 const url = process.env.PREVIEW_URL ?? "http://127.0.0.1:4173/mylife/";
+const waitSaved = (page, expected) =>
+  page.waitForFunction(async (expected) => {
+    const db = await new Promise((resolve, reject) => {
+      const r = indexedDB.open("mylife");
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+    const rows = await new Promise((resolve) => {
+      const r = db.transaction("settings").objectStore("settings").getAll();
+      r.onsuccess = () => resolve(r.result);
+    });
+    db.close();
+    const value = JSON.parse(
+      rows.find((r) => r.key === "metronome")?.value ?? "{}",
+    );
+    return Object.entries(expected).every(([k, v]) => value[k] === v);
+  }, expected);
 const result = {
   url,
   at: new Date().toISOString(),
@@ -173,6 +190,7 @@ for (const [name, type] of [
       evidence.checks.push(
         "Stopped selection previews once, rapid selections cancel prior audition, preview contexts close",
       );
+      await waitSaved(page, { sound: "bell" });
       await page.reload();
       await page.getByRole("navigation").getByRole("button").nth(2).click();
       await page.waitForFunction(
@@ -194,27 +212,44 @@ for (const [name, type] of [
         const p = window.__soundProbe;
         return p.contexts[0].currentTime > p.events[0].time + 0.03;
       });
-      const before = await page.evaluate(() => ({
-        events: window.__soundProbe.events.map((e) => ({ ...e })),
-        contexts: window.__soundProbe.contexts.length,
-      }));
+      await sound("우드블록").evaluate((button) =>
+        button.addEventListener(
+          "click",
+          () => {
+            const p = window.__soundProbe;
+            p.selectionBefore = {
+              at: p.contexts[0].currentTime,
+              events: p.events
+                .filter((e) => !e.cancelled)
+                .map((e) => ({ ...e })),
+              contexts: p.contexts.length,
+            };
+          },
+          { once: true },
+        ),
+      );
       await sound("우드블록").click();
+      const before = await page.evaluate(
+        () => window.__soundProbe.selectionBefore,
+      );
       const after = await page.evaluate(() => ({
         events: window.__soundProbe.events.filter((e) => !e.cancelled),
         contexts: window.__soundProbe.contexts.length,
       }));
       assert.equal(after.contexts, before.contexts);
-      assert.deepEqual(
-        after.events.map((e) => e.time),
-        before.events.map((e) => e.time),
-      );
-      assert.ok(Math.abs(after.events[0].duration - 0.15) < 0.0001);
-      assert.ok(
-        after.events
-          .slice(1)
-          .every((e) => Math.abs(e.duration - 0.06) < 0.0001),
-      );
-      assert.ok(!after.events[0].stoppedAt);
+      for (const old of before.events) {
+        const now = after.events.find(
+          (e) => e.time === old.time && e.context === old.context,
+        );
+        assert.ok(now, "An existing onset moved or disappeared");
+        assert.ok(
+          Math.abs(
+            now.duration - (old.time > before.at ? 0.06 : old.duration),
+          ) < 0.0001,
+        );
+        if (old.time <= before.at)
+          assert.ok(!now.stoppedAt, "Current note was cut by sound choice");
+      }
       evidence.playingSelection = { before, after };
       evidence.checks.push(
         "Playing selection replaces future subdivisions within the current beat at identical times; no added context/preview or stopped current note",
@@ -224,11 +259,35 @@ for (const [name, type] of [
       await page.getByRole("button", { name: /^16분/ }).click();
       await sound("종소리").click();
       await page.waitForTimeout(400);
+      await page.getByLabel("메트로놈 음량", { exact: true }).fill("0");
+      evidence.zeroWhilePlaying = await page.evaluate(() => {
+        const p = window.__soundProbe,
+          c = p.contexts[p.contexts.length - 1],
+          now = c.currentTime;
+        return {
+          at: now,
+          future: p.events
+            .filter(
+              (e) =>
+                e.context === p.contexts.length - 1 &&
+                !e.cancelled &&
+                e.time > now,
+            )
+            .map((e) => ({ time: e.time, peak: e.peak })),
+          stopped: p.events.filter((e) => e.stoppedAt !== undefined).length,
+        };
+      });
+      assert.ok(evidence.zeroWhilePlaying.future.every((e) => e.peak === 0));
       await page
         .getByRole("button", { name: "메트로놈 정지", exact: true })
         .click();
       await sound("종소리").click();
       await page.waitForTimeout(200);
+      assert.equal(
+        await page.evaluate(() => window.__soundProbe.events.at(-1).peak),
+        0,
+      );
+      await waitSaved(page, { sound: "bell", bpm: 300, volume: 0 });
       await page.locator(".metro-sounds").screenshot({
         path: `docs/metronome-sound-screenshots/${name}-${theme}-sounds.png`,
       });

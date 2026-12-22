@@ -342,6 +342,27 @@ export class MetroAudio {
         );
     }
   }
+  mute() {
+    const now = this.ctx.currentTime,
+      config = this.config(),
+      previous = [...this.notes],
+      replacements = new Map<AudioBufferSourceNode, AudioBufferSourceNode>();
+    for (const [node] of previous) {
+      node.stop();
+      this.nodes.delete(node);
+      this.notes.delete(node);
+    }
+    for (const [node, note] of previous)
+      if (note.pulse.time > now)
+        replacements.set(
+          node,
+          this.note(note.pulse, note.gap, 0, config.sound),
+        );
+    if (this.pending)
+      this.pending.nodes = this.pending.nodes.flatMap((node) =>
+        replacements.has(node) ? [replacements.get(node)!] : [],
+      );
+  }
   recover = () => {
     if (!this.active || document.visibilityState !== "visible") return;
     void Promise.all([this.ctx.resume(), this.fallback?.play()]).catch(

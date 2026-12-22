@@ -158,7 +158,12 @@ export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
   const update = (patch: Partial<MetroSettings>) => {
     const next = { ...current.current, ...patch };
     current.current = next;
-    if (patch.sound !== undefined) engine.current?.changeSound();
+    if (patch.volume === 0) {
+      engine.current?.mute();
+      preview.current?.close();
+      preview.current = null;
+    } else if (patch.sound !== undefined || patch.volume !== undefined)
+      engine.current?.changeSound();
     else engine.current?.refresh();
     setConfig(next);
     void setSetting("metronome", JSON.stringify(next)).catch(() =>

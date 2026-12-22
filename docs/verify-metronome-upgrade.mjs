@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 const app = "https://starlight00-debug.github.io/mylife/";
 const prefix = process.env.VERIFICATION_PREFIX ?? "metronome";
 const soundUpgrade = process.env.SOUND_UPGRADE === "1";
+const existingSound = process.env.SOUND_EXISTING === "1";
 const browser = await chromium.launch();
 const context = await browser.newContext({
   viewport: { width: 390, height: 844 },
@@ -74,9 +75,23 @@ try {
         rhythm: "dotted",
         volume: 0,
         custom: [],
+        ...(existingSound ? { sound: "bell" } : {}),
       }),
     });
   const before = await snapshot(fixtures);
+  if (existingSound) {
+    await page.reload();
+    await piano();
+    await page.waitForFunction(
+      () => document.querySelector(".metro-controls")?.disabled === false,
+    );
+    assert.equal(
+      await page
+        .getByRole("button", { name: "종소리", exact: true })
+        .getAttribute("aria-pressed"),
+      "true",
+    );
+  }
   result.recordCounts = Object.fromEntries(
     Object.entries(before).map(([n, rows]) => [n, rows.length]),
   );
@@ -127,7 +142,10 @@ try {
   if (soundUpgrade)
     assert.equal(
       await page
-        .getByRole("button", { name: "우드블록", exact: true })
+        .getByRole("button", {
+          name: existingSound ? "종소리" : "우드블록",
+          exact: true,
+        })
         .getAttribute("aria-pressed"),
       "true",
     );
@@ -175,7 +193,9 @@ try {
       "true",
     );
     result.checks.push(
-      "Old settings without sound open as woodblock; new bell selection persists through offline cold reopening",
+      existingSound
+        ? "Existing bell preference survives SW update and offline cold reopening"
+        : "Old settings without sound open as woodblock; new bell selection persists through offline cold reopening",
     );
   }
   result.checks.push(

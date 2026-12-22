@@ -1,6 +1,6 @@
 {
-  "url": "http://127.0.0.1:4173/mylife/",
-  "at": "2026-12-22T09:28:27.152Z",
+  "url": "https://starlight00-debug.github.io/mylife/",
+  "at": "2026-12-22T09:50:53.462Z",
   "browsers": [
     {
       "name": "chromium",
@@ -19,7 +19,7 @@
               "time": 0.050666666666666665,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 1.225100000023842,
+              "globalStart": 1.625199999988079,
               "peak": 0.009800000116229057
             },
             {
@@ -27,7 +27,7 @@
               "time": 1.0506666666666666,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 2.233399999976158,
+              "globalStart": 2.635099999964237,
               "peak": 0.007400000002235174
             },
             {
@@ -35,7 +35,7 @@
               "time": 2.050666666666667,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 3.2257333333094915,
+              "globalStart": 3.6370333333214124,
               "peak": 0.007400000002235174
             }
           ],
@@ -48,7 +48,7 @@
               "time": 0.050666666666666665,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 1.225100000023842,
+              "globalStart": 1.625199999988079,
               "peak": 0.009800000116229057
             },
             {
@@ -56,7 +56,7 @@
               "time": 1.0506666666666666,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 2.223433333357175,
+              "globalStart": 2.639333333333333,
               "peak": 0.007400000002235174
             },
             {
@@ -64,7 +64,7 @@
               "time": 2.050666666666667,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 3.2246333333452544,
+              "globalStart": 3.64063333328565,
               "peak": 0.007400000002235174
             }
           ],
@@ -95,7 +95,7 @@
               "time": 0.050666666666666665,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 0.5012333333690961,
+              "globalStart": 1.7945,
               "peak": 0.009800000116229057
             },
             {
@@ -103,7 +103,7 @@
               "time": 1.0506666666666666,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 1.505633333345254,
+              "globalStart": 2.8030999999642368,
               "peak": 0.007400000002235174
             },
             {
@@ -111,7 +111,7 @@
               "time": 2.050666666666667,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 2.4964666666785877,
+              "globalStart": 3.827199999988079,
               "peak": 0.007400000002235174
             }
           ],
@@ -124,7 +124,7 @@
               "time": 0.050666666666666665,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 0.5012333333690961,
+              "globalStart": 1.7945,
               "peak": 0.009800000116229057
             },
             {
@@ -132,7 +132,7 @@
               "time": 1.0506666666666666,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 1.503733333369096,
+              "globalStart": 2.8644999999999996,
               "peak": 0.007400000002235174
             },
             {
@@ -140,7 +140,7 @@
               "time": 2.050666666666667,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 2.504633333345254,
+              "globalStart": 3.8665000000000003,
               "peak": 0.007400000002235174
             }
           ],
@@ -168,26 +168,26 @@
           "events": [
             {
               "context": 0,
-              "time": 0.045000000000000005,
+              "time": 0.04700000000000012,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 0.635,
+              "globalStart": 2.269,
               "peak": 0.009800000116229057
             },
             {
               "context": 0,
-              "time": 1.045,
+              "time": 1.0470000000000002,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 1.6349999999999998,
+              "globalStart": 3.269,
               "peak": 0.007400000002235174
             },
             {
               "context": 0,
-              "time": 2.045,
+              "time": 2.047,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 2.635,
+              "globalStart": 4.269,
               "peak": 0.007400000002235174
             }
           ],
@@ -197,26 +197,26 @@
           "events": [
             {
               "context": 0,
-              "time": 0.045000000000000005,
+              "time": 0.04700000000000012,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 0.635,
+              "globalStart": 2.269,
               "peak": 0.009800000116229057
             },
             {
               "context": 0,
-              "time": 1.045,
+              "time": 1.0470000000000002,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 1.6349999999999998,
+              "globalStart": 3.269,
               "peak": 0.007400000002235174
             },
             {
               "context": 0,
-              "time": 2.045,
+              "time": 2.047,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 2.635,
+              "globalStart": 4.269,
               "peak": 0.007400000002235174
             }
           ],
@@ -244,26 +244,26 @@
           "events": [
             {
               "context": 0,
-              "time": 0.044000000000000004,
+              "time": 0.044999999999999894,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 0.6990000000000001,
+              "globalStart": 2.056,
               "peak": 0.009800000116229057
             },
             {
               "context": 0,
-              "time": 1.044,
+              "time": 1.045,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 1.699,
+              "globalStart": 3.056,
               "peak": 0.007400000002235174
             },
             {
               "context": 0,
-              "time": 2.044,
+              "time": 2.045,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 2.699,
+              "globalStart": 4.056000000000001,
               "peak": 0.007400000002235174
             }
           ],
@@ -273,26 +273,26 @@
           "events": [
             {
               "context": 0,
-              "time": 0.044000000000000004,
+              "time": 0.044999999999999894,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 0.6990000000000001,
+              "globalStart": 2.056,
               "peak": 0.009800000116229057
             },
             {
               "context": 0,
-              "time": 1.044,
+              "time": 1.045,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 1.6989999999999998,
+              "globalStart": 3.056,
               "peak": 0.007400000002235174
             },
             {
               "context": 0,
-              "time": 2.044,
+              "time": 2.045,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 2.699,
+              "globalStart": 4.056,
               "peak": 0.007400000002235174
             }
           ],

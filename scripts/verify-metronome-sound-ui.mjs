@@ -238,6 +238,13 @@ for (const [name, type] of [
       await page.evaluate(async () => {
         await navigator.serviceWorker.ready;
       });
+      if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) {
+        await page.reload();
+        await page.getByRole("navigation").getByRole("button").nth(2).click();
+        await page.waitForFunction(
+          () => document.querySelector(".metro-controls")?.disabled === false,
+        );
+      }
       await page.waitForFunction(() => !!navigator.serviceWorker.controller);
       evidence.cache = await page.evaluate(async () => {
         const names = await caches.keys(),

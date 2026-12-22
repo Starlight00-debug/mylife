@@ -40,3 +40,9 @@ Chromium은 실제 AudioContext를 계측한다. Windows WebKit에는 네이티�
 ## 빌드·배포 결과
 
 로컬 전체 단위 테스트 75개/typecheck/build 및 기존 전체 브라우저 회귀(3탭·헬스/골프/피아노·백업 왕복·설치 조건·업데이트·오프라인·반응형)가 통과했다. 기존 브라우저 검사는 ID 미설정 전제라 빈 ID 빌드로 실행한 후 승인 ID 빌드로 복귀했다. 최종 배포/이력 분리·공개 감사 결과는 아래에 기록한다.
+
+- 제품 원본 `56a7a90244a3e3ea3863cf2c6823ef5c0d055162` → 공개/제품 배포 `5db2c669b770d67272d5d07cd2a979dab5daa735`, [Actions](https://github.com/Starlight00-debug/mylife/actions/runs/51025580048) build/deploy success. CI의 75개 테스트/typecheck/build/Pages 경로/전체 공개 감사가 통과했다. 공개 25개 커밋 및 현재 소스/빌드 감사 탐지 0건, 승인 ID는 빌드에서 정확히 일치하는 1회만 허용했다.
+- [실제 URL](https://starlight00-debug.github.io/mylife/)의 Chromium·WebKit light/dark 390×844 검사 모두 통과했고 offlineVerified=true였다. 첫 실제 WebKit 검사에서 worker ready 뒤 최초 페이지의 controller 획득 대기를 못 마쳐, 활성화 후 필요 시 온라인 재로드를 명시하는 검증 절차만 보완했다. 서비스 워커 제품 코드는 변경하지 않았다. 이 도구 보완도 main에 반영한다.
+- UI 미리듣기 검사는 별도 익명 프로필의 **앱 음량 1**로 수행했고 canonical RMS/peak 표와 빠른 리듬 합성은 **100/0**에서 측정했다. 시스템 볼륨은 변경하지 않았다.
+- 이전 실제 배포의 14개 합성 기록과 sound 필드 없는 메트로놈 설정을 준비한 프로필을 사용자 확인 SW 업데이트했다. 업데이트 직후 전 레코드가 같고 소리 기본값은 우드블록이었다. 오프라인에서 종소리를 선택하고 BPM 137을 저장한 후 새 페이지를 열어 둘 다 유지됨과 다른 기록 전체 일치를 확인했다 (`metronome-sound-upgrade.json`, `metronome-sound-screenshots/deployed-upgrade-offline-390x844.png`).
+- 원본 refs·이력은 보존하고 별도 공개용 main만 noreply 메타데이터로 만들었다. 트리·메시지·순서 보존/조상 관계 확인 후 main 한 개를 fast-forward push했다. force push/원본 refs 공개는 없다. 최종 문서 전용 main head와 배포 head는 구별한다.

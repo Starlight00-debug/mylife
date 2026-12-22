@@ -1,6 +1,7 @@
 """Read-only history/source/build audit. Never print matched secret values."""
 import argparse
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -10,6 +11,7 @@ parser.add_argument('--repo',default='.')
 parser.add_argument('--build-dir',default='dist')
 parser.add_argument('--output',required=True)
 parser.add_argument('--require-public-identities',action='store_true')
+parser.add_argument('--allow-configured-google-client-id',action='store_true')
 args=parser.parse_args()
 repo=pathlib.Path(args.repo).resolve()
 def git(*argv):
@@ -24,11 +26,20 @@ patterns={
     'korean-mobile-number':rb'(?<!\d)01[016789][- ]\d{3,4}[- ]\d{4}(?!\d)',
 }
 email=rb'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+approved_client_id=os.environ.get('VITE_GOOGLE_CLIENT_ID','').strip().encode()
+if args.allow_configured_google_client_id and not re.fullmatch(patterns['google-oauth-client-id'],approved_client_id):
+    raise SystemExit('Configured VITE_GOOGLE_CLIENT_ID is missing or malformed; value withheld.')
 findings=[]
 reviewed=[]
+approved_build_occurrences=[]
 def scan(data,scope,path):
     for label,pattern in patterns.items():
-        count=len(re.findall(pattern,data))
+        matches=re.findall(pattern,data)
+        if label=='google-oauth-client-id' and scope=='build-file' and args.allow_configured_google_client_id:
+            allowed=sum(value==approved_client_id for value in matches)
+            if allowed:approved_build_occurrences.append({'path':path,'count':allowed})
+            matches=[value for value in matches if value!=approved_client_id]
+        count=len(matches)
         if count:findings.append({'scope':scope,'path':path,'category':label,'count':count})
     for match in re.finditer(email,data):
         value=match.group()
@@ -62,7 +73,7 @@ for name in filter(None,git('ls-files','-z').decode().split('\0')):
 build=0
 for path in (repo/args.build_dir).rglob('*'):
     if path.is_file():build+=1;scan(path.read_bytes(),'build-file',str(path.relative_to(repo)))
-result={'head':git('rev-parse','HEAD').decode().strip(),'commitsScanned':commits,'historyBlobsScanned':blobs,'trackedFilesScanned':tracked,'buildFilesScanned':build,'findings':findings,'reviewedPublicDependencyContacts':len(reviewed),'passed':not findings,'limitations':['Pattern matching is not proof that every possible secret is absent.','Generated example screenshots and source fixtures were reviewed separately.']}
+result={'head':git('rev-parse','HEAD').decode().strip(),'commitsScanned':commits,'historyBlobsScanned':blobs,'trackedFilesScanned':tracked,'buildFilesScanned':build,'findings':findings,'reviewedPublicDependencyContacts':len(reviewed),'approvedBuildClientIdOccurrences':sum(item['count'] for item in approved_build_occurrences),'passed':not findings,'limitations':['Pattern matching is not proof that every possible secret is absent.','Generated example screenshots and source fixtures were reviewed separately.','Configured public client ID exception is exact-match and build-file-only; the value is never reported.']}
 pathlib.Path(args.output).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps(result,ensure_ascii=False,indent=2))
 raise SystemExit(1 if findings else 0)

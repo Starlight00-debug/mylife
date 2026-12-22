@@ -22,7 +22,7 @@ jobs:
       contents: read
       pages: read
     env:
-      VITE_GOOGLE_CLIENT_ID: ""
+      VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
     steps:
       - name: Checkout public main history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,7 +41,7 @@ jobs:
       - name: Verify Pages paths
         run: node scripts/verify-pages-build.mjs
       - name: Audit complete public history and artifact
-        run: python scripts/audit-publication.py --require-public-identities --output publication-audit.local
+        run: python scripts/audit-publication.py --require-public-identities --allow-configured-google-client-id --output publication-audit.local
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Upload static site

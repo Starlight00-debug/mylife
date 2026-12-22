@@ -1,0 +1,16 @@
+{
+  "head": "c04266f03fac66e771a7ec677c86c1cd7b2ba560",
+  "commitsScanned": 16,
+  "historyBlobsScanned": 241,
+  "trackedFilesScanned": 83,
+  "buildFilesScanned": 10,
+  "findings": [],
+  "reviewedPublicDependencyContacts": 4,
+  "approvedBuildClientIdOccurrences": 1,
+  "passed": true,
+  "limitations": [
+    "Pattern matching is not proof that every possible secret is absent.",
+    "Generated example screenshots and source fixtures were reviewed separately.",
+    "Configured public client ID exception is exact-match and build-file-only; the value is never reported."
+  ]
+}

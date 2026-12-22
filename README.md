@@ -19,7 +19,7 @@ npm.cmd run preview -- --host 127.0.0.1
 
 DB v3는 기존 운동·골프·피아노 기록을 보존합니다. v1/v2 JSON 백업을 가져올 수 있으며 현재 버전에서 제거된 필드는 무시합니다. 새 백업은 현재의 10개 테이블만 포함합니다. 설정에서 JSON을 내보내고 복원할 수 있고, 덮어쓰기 전에는 로컬 안전 백업을 만듭니다.
 
-Google Drive는 OAuth 웹 클라이언트가 필요합니다. 현재 공개 빌드는 `VITE_GOOGLE_CLIENT_ID`가 비어 있어 설정에 안내가 표시되며 JSON 백업과 나머지 기능은 정상 동작합니다. 승인된 JavaScript 출처는 `https://starlight00-debug.github.io`입니다. 실제 ID와 비밀값을 저장소에 넣지 마세요.
+Google Drive는 OAuth 웹 클라이언트가 필요합니다. 현재 공개 빌드는 저장소 변수 `VITE_GOOGLE_CLIENT_ID`를 사용하며 로그인 창 열림까지 확인했습니다. 실제 인증·동의·Drive 백업/복원은 아직 검증하지 않았습니다. [연결 검증 보고](docs/drive-client-id.md)를 참고하세요. 승인된 JavaScript 출처는 `https://starlight00-debug.github.io`입니다. 실제 ID와 비밀값을 저장소에 넣지 마세요.
 
 Safari의 공유 → 홈 화면에 추가로 설치합니다. 새 버전 안내가 뜨면 작성 중인 기록을 저장하고 ‘앱 업데이트’를 누르세요. 이전 4탭 버전에서 처음 전환할 때는 온라인에서 앱을 한 번 연 뒤 열려 있는 mylife 창을 모두 닫고 다시 열어 업데이트를 적용하세요. 실제 iPhone 설치·Wake Lock·오디오·Google 인증은 실기기 확인이 필요합니다.
 

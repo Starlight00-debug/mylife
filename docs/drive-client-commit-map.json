@@ -1,0 +1,23 @@
+{
+  "sourceHead": "70cfa3400f4ebe6cd8453dcee9ece4165373be7f",
+  "publicHead": "ed1b410d82ca301a793eb3fe821acf8fa315ee45",
+  "commits": 12,
+  "identityHeadersReplaced": 24,
+  "sourceRefsUnchanged": true,
+  "treesMessagesAndParentOrderPreserved": true,
+  "publicRefs": ["refs/heads/main"],
+  "mapping": {
+    "985e73be88696915c313de83b4262b0f43477542": "8b43ca5989bb388fbee8a3887a990554ecf4a887",
+    "0169db9e324cbd2e0c71da7caab8373e0b8f87e0": "d5fd63a51ab87709e72ba91dfb81fe1bcf560c22",
+    "9d8cef472f32627111ba7f7d4727c9149bcdd6b0": "bc8dfb43bb764306ee9b16f2d56392624a820da4",
+    "5fb4bcc6804b77cc3107887889bb48a4a138d17a": "9de76aaaff724d6f4fb4886f63a05f3a22b65da3",
+    "184b31901773c9e3311ebd0f6702a2f99117f3dd": "12b7cb33b519d78251b3e7f3f11716a55b56d8b7",
+    "b07b9252c3785478e3b97656a725edbb9b61b914": "17102d7e8d9fec276b902dac56a38d7a8267886e",
+    "9f687c4eb1071bfdaa649e787b3e0a0bd6f99a01": "6efa95c425dccf775ed204b5235a248c635e605b",
+    "4f399e15d8dfc522d3eee7116c6feef6135bdd3b": "7452efe2886bd314e794eb29ab7f997797b57dff",
+    "7bb26ca56d87313c1466476d8023919fbc66f57f": "f488b2fd150444560dfca45f076fbd8c3c1eeff8",
+    "f94036a368c6da09e6b37235a86015dbbf03ffbf": "62c135f69539cbc308d534ba7d54f3f62adfebee",
+    "c04266f03fac66e771a7ec677c86c1cd7b2ba560": "571455ebd896d0977b1cfddbc0b12b068c38d25c",
+    "70cfa3400f4ebe6cd8453dcee9ece4165373be7f": "ed1b410d82ca301a793eb3fe821acf8fa315ee45"
+  }
+}

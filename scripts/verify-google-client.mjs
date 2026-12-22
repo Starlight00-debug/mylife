@@ -12,9 +12,10 @@ assert.ok(
 );
 const signal = "docs/drive-client-deploy-ready.local";
 const output = "docs/drive-client-browser.json";
+const popupOnly = process.argv.includes("--popup-only");
 await fs.mkdir("docs/drive-client-screenshots", { recursive: true });
-await fs.rm(signal, { force: true });
-const result = {
+if (!popupOnly) await fs.rm(signal, { force: true });
+let result = {
   app,
   startedAt: new Date().toISOString(),
   checks: [],
@@ -24,6 +25,29 @@ const result = {
   consentPerformed: false,
   driveBackupRestorePerformed: false,
 };
+if (popupOnly) {
+  const previous = JSON.parse(await fs.readFile(output, "utf8"));
+  result = {
+    ...previous,
+    popupRetestedAt: new Date().toISOString(),
+    popupVerificationDeployment: {
+      publicCommit:
+        process.env.DEPLOYED_COMMIT ?? previous.deployment?.publicCommit,
+      workflowRun:
+        process.env.WORKFLOW_RUN_URL ?? previous.deployment?.workflowRun,
+    },
+    initialProbeIssue:
+      "The type=email selector did not match the visible Google identifier form; corrected without entering any value.",
+    errors: [],
+  };
+  delete result.failure;
+  delete result.popup;
+  delete result.oauthRequests;
+  result.checks = result.checks.filter(
+    (name) =>
+      !name.startsWith("Real Google") && !name.startsWith("Actual OAuth"),
+  );
+}
 const browser = await chromium.launch({ headless: true });
 const viewport = { width: 390, height: 844 };
 const check = (name) => {
@@ -70,128 +94,132 @@ const counts = (value) =>
     Object.entries(value.tables).map(([name, rows]) => [name, rows.length]),
   );
 try {
-  const stateContext = await browser.newContext({
-    viewport,
-    isMobile: true,
-    hasTouch: true,
-  });
-  let page = await stateContext.newPage();
-  page.on("pageerror", (e) => result.errors.push(e.message));
-  await page.goto(app);
-  await page.getByRole("navigation").waitFor();
-  assert.equal(
-    await page.getByRole("navigation").getByRole("button").count(),
-    3,
-  );
-  await page.getByRole("button", { name: "설정", exact: true }).click();
-  await page
-    .getByText("구글 클라이언트 ID가 설정되지 않음", { exact: true })
-    .waitFor();
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-  });
-  await page.reload();
-  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  // These are generated fixtures from the prior isolated migration test, never user data.
-  const fixtures = JSON.parse(
-    await fs.readFile("docs/removal-upgrade-results.json", "utf8"),
-  ).after.tables;
-  await snapshot(page, fixtures);
-  await page.reload();
-  await page.getByRole("navigation").waitFor();
-  const before = await snapshot(page);
-  assert.equal(before.version, 30);
-  result.before = { version: before.version, recordCounts: counts(before) };
-  check(
-    "Prepared separate pre-deployment v3 profile with synthetic gym, golf and piano records",
-  );
-  await fs.writeFile(
-    "docs/drive-client-profile-ready.local",
-    JSON.stringify({ ready: true, at: new Date().toISOString() }) + "\n",
-  );
-  console.log("WAITING for successful deployment signal");
-  result.deployment = await new Promise((resolve, reject) => {
-    const timeout = setTimeout(
-      () => {
-        watcher.close();
-        reject(new Error("Deployment signal timed out"));
-      },
-      40 * 60 * 1000,
-    );
-    const read = async () => {
-      try {
-        const value = JSON.parse(await fs.readFile(signal, "utf8"));
-        if (value.deployed) {
-          clearTimeout(timeout);
-          watcher.close();
-          resolve(value);
-        }
-      } catch {
-        /* Not signaled yet. */
-      }
-    };
-    const watcher = watch("docs", () => {
-      void read();
+  if (!popupOnly) {
+    const stateContext = await browser.newContext({
+      viewport,
+      isMobile: true,
+      hasTouch: true,
     });
-    void read();
-  });
-  await page.evaluate(async () => {
-    await (await navigator.serviceWorker.getRegistration("/mylife/")).update();
-  });
-  await page
-    .getByRole("button", { name: "앱 업데이트", exact: true })
-    .waitFor({ timeout: 90000 });
-  page.once("dialog", (dialog) => dialog.accept());
-  await Promise.all([
-    page.waitForEvent("load"),
-    page.getByRole("button", { name: "앱 업데이트", exact: true }).click(),
-  ]);
-  await page.getByRole("button", { name: "설정", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Google 연결", exact: true })
-    .waitFor();
-  assert.equal(
+    let page = await stateContext.newPage();
+    page.on("pageerror", (e) => result.errors.push(e.message));
+    await page.goto(app);
+    await page.getByRole("navigation").waitFor();
+    assert.equal(
+      await page.getByRole("navigation").getByRole("button").count(),
+      3,
+    );
+    await page.getByRole("button", { name: "설정", exact: true }).click();
     await page
       .getByText("구글 클라이언트 ID가 설정되지 않음", { exact: true })
-      .count(),
-    0,
-  );
-  const after = await snapshot(page);
-  assert.deepEqual(after, before);
-  result.after = {
-    version: after.version,
-    recordCounts: counts(after),
-    allRecordsExactlyPreserved: true,
-  };
-  await page.screenshot({
-    path: "docs/drive-client-screenshots/1-configured-settings.png",
-  });
-  check(
-    "User-approved PWA update enables Google connection and preserves every existing record",
-  );
-  const manifest = await page.evaluate(
-    async () => await (await fetch("/mylife/manifest.webmanifest")).json(),
-  );
-  assert.equal(manifest.scope, "/mylife/");
-  assert.equal(manifest.start_url, "/mylife/");
-  await stateContext.setOffline(true);
-  await page.close();
-  page = await stateContext.newPage();
-  page.on("pageerror", (e) => result.errors.push(e.message));
-  await page.goto(app);
-  await page.getByRole("navigation").waitFor();
-  assert.equal(
-    await page.getByRole("navigation").getByRole("button").count(),
-    3,
-  );
-  assert.deepEqual(await snapshot(page), before);
-  await page.screenshot({
-    path: "docs/drive-client-screenshots/2-offline-records-preserved.png",
-  });
-  check(
-    "Three tabs, /mylife/ manifest/SW and offline reopening retain all records",
-  );
-  await stateContext.close();
+      .waitFor();
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    // These are generated fixtures from the prior isolated migration test, never user data.
+    const fixtures = JSON.parse(
+      await fs.readFile("docs/removal-upgrade-results.json", "utf8"),
+    ).after.tables;
+    await snapshot(page, fixtures);
+    await page.reload();
+    await page.getByRole("navigation").waitFor();
+    const before = await snapshot(page);
+    assert.equal(before.version, 30);
+    result.before = { version: before.version, recordCounts: counts(before) };
+    check(
+      "Prepared separate pre-deployment v3 profile with synthetic gym, golf and piano records",
+    );
+    await fs.writeFile(
+      "docs/drive-client-profile-ready.local",
+      JSON.stringify({ ready: true, at: new Date().toISOString() }) + "\n",
+    );
+    console.log("WAITING for successful deployment signal");
+    result.deployment = await new Promise((resolve, reject) => {
+      const timeout = setTimeout(
+        () => {
+          watcher.close();
+          reject(new Error("Deployment signal timed out"));
+        },
+        40 * 60 * 1000,
+      );
+      const read = async () => {
+        try {
+          const value = JSON.parse(await fs.readFile(signal, "utf8"));
+          if (value.deployed) {
+            clearTimeout(timeout);
+            watcher.close();
+            resolve(value);
+          }
+        } catch {
+          /* Not signaled yet. */
+        }
+      };
+      const watcher = watch("docs", () => {
+        void read();
+      });
+      void read();
+    });
+    await page.evaluate(async () => {
+      await (
+        await navigator.serviceWorker.getRegistration("/mylife/")
+      ).update();
+    });
+    await page
+      .getByRole("button", { name: "앱 업데이트", exact: true })
+      .waitFor({ timeout: 90000 });
+    page.once("dialog", (dialog) => dialog.accept());
+    await Promise.all([
+      page.waitForEvent("load"),
+      page.getByRole("button", { name: "앱 업데이트", exact: true }).click(),
+    ]);
+    await page.getByRole("button", { name: "설정", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Google 연결", exact: true })
+      .waitFor();
+    assert.equal(
+      await page
+        .getByText("구글 클라이언트 ID가 설정되지 않음", { exact: true })
+        .count(),
+      0,
+    );
+    const after = await snapshot(page);
+    assert.deepEqual(after, before);
+    result.after = {
+      version: after.version,
+      recordCounts: counts(after),
+      allRecordsExactlyPreserved: true,
+    };
+    await page.screenshot({
+      path: "docs/drive-client-screenshots/1-configured-settings.png",
+    });
+    check(
+      "User-approved PWA update enables Google connection and preserves every existing record",
+    );
+    const manifest = await page.evaluate(
+      async () => await (await fetch("/mylife/manifest.webmanifest")).json(),
+    );
+    assert.equal(manifest.scope, "/mylife/");
+    assert.equal(manifest.start_url, "/mylife/");
+    await stateContext.setOffline(true);
+    await page.close();
+    page = await stateContext.newPage();
+    page.on("pageerror", (e) => result.errors.push(e.message));
+    await page.goto(app);
+    await page.getByRole("navigation").waitFor();
+    assert.equal(
+      await page.getByRole("navigation").getByRole("button").count(),
+      3,
+    );
+    assert.deepEqual(await snapshot(page), before);
+    await page.screenshot({
+      path: "docs/drive-client-screenshots/2-offline-records-preserved.png",
+    });
+    check(
+      "Three tabs, /mylife/ manifest/SW and offline reopening retain all records",
+    );
+    await stateContext.close();
+  }
 
   // A new context guarantees no account cookies or previously signed-in session.
   const context = await browser.newContext({
@@ -259,7 +287,11 @@ try {
     () => document.body?.innerText.trim().length > 30,
   );
   await popup
-    .locator("input[type=email]")
+    .locator(
+      'input[name="identifier"], input[autocomplete="username"], input[type="email"], #identifierId',
+    )
+    .filter({ visible: true })
+    .first()
     .waitFor({ state: "visible", timeout: 15000 })
     .catch(() => {});
   const text = await popup.locator("body").innerText();
@@ -300,7 +332,12 @@ try {
     );
     assert.deepEqual(request.scopes, [scope]);
   }
-  const email = popup.locator("input[type=email]");
+  const email = popup
+    .locator(
+      'input[name="identifier"], input[autocomplete="username"], input[type="email"], #identifierId',
+    )
+    .filter({ visible: true })
+    .first();
   result.popup = {
     opened: true,
     origin: popupUrl.origin,
@@ -308,6 +345,9 @@ try {
     detectedErrorCodes: codes,
     signInTextVisible: /Sign in|Choose an account|로그인/i.test(text),
     emailFieldVisible: await email.isVisible(),
+    identifierInputType: (await email.isVisible())
+      ? await email.getAttribute("type")
+      : null,
     emailFieldEmpty: (await email.isVisible())
       ? (await email.inputValue()) === ""
       : null,

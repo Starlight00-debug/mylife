@@ -23,7 +23,7 @@
 
 ## 배포 및 브라우저 검증
 
-진행 후 원본/공개/배포 커밋과 Actions URL을 기록한다. `scripts/verify-google-client.mjs`는 배포 전 별도 예시 기록 프로필을 유지하고, 배포 후 승인된 PWA 업데이트에서 모든 기록의 완전 일치와 오프라인 재열기를 확인한다. Google 로그인 관찰은 추가로 생성한 별도 비로그인 컨텍스트에서 수행한다.
+초기 변수 연결 배포의 원본 커밋은 `70cfa3400f4ebe6cd8453dcee9ece4165373be7f`, 공개 커밋은 `ed1b410d82ca301a793eb3fe821acf8fa315ee45`다. [Actions 실행 50939116827](https://github.com/Starlight00-debug/mylife/actions/runs/50939116827)의 build/deploy와 26개 테스트·전체 공개 이력/산출물 감사가 성공했다. 검증 선택자 보완 후 최종 배포 결과는 아래에 추가한다. `scripts/verify-google-client.mjs`는 배포 전 별도 예시 기록 프로필을 유지하고, 배포 후 승인된 PWA 업데이트에서 모든 기록의 완전 일치와 오프라인 재열기를 확인한다. Google 로그인 관찰은 추가로 생성한 별도 비로그인 컨텍스트에서 수행한다.
 
 실제 OAuth 요청 URL에서는 ID를 가리고 scope·origin 등 필요한 파라미터만 증거로 보존한다. 실제 창에서는 로그인 폼과 오류 유무만 확인하며, 계정 입력/선택·동의·토큰 수신·Drive 백업/복원을 진행하지 않는다. 창이 열리는 것은 실제 인증 성공을 의미하지 않는다. 인증 후 권한 목록이나 반환 토큰 scope는 그 단계까지 진행하지 않으므로 미확인이다.
 
@@ -31,3 +31,23 @@
 
 - [GitHub vars 컨텍스트](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#vars-context)
 - [Google Identity Services 토큰 모델](https://developers.google.com/identity/oauth2/web/guides/use-token-model)
+
+### 관찰된 결과
+
+- 설정의 ID 미설정 안내가 사라지고 Google 연결 버튼이 표시됐다.
+- 이전 v3 프로필의 10개 테이블 전체 값이 PWA 업데이트 전후 완전히 동일했고, 3탭·/mylife/ manifest/SW·오프라인 재열기가 유지됐다. 기록은 기존 격리 검증에서 만든 예시이며 사용자 데이터가 아니다.
+- Google 쿠키가 0개인 새 컨텍스트에서 실제 accounts.google.com 로그인 창을 열었다. 빈 ‘Email or phone’ 식별자 입력란을 확인했으며 값을 입력하지 않았다.
+- 실제 OAuth 요청 URL의 scope와 로그인 창 URL의 중첩 scope 모두 `https://www.googleapis.com/auth/drive.appdata` 하나였다. client_id는 승인된 변수와 정확히 일치했으며 증거에서는 값을 가렸다. 관찰한 창에서 origin_mismatch/invalid_client 등 설정 오류는 없었다.
+- 첫 자동 검증은 입력란을 type=email로만 찾아 탐지 실패했지만 실제 창은 정상 로그인 폼이었다. Google 식별자 입력은 type=text였으며 name/id 기반 선택자로 고친 후 별도 비로그인 컨텍스트에서 재검증했다. 앱 코드나 OAuth 설정을 바꾸지 않았다.
+- 실제 로그인·계정 선택·동의·토큰 반환·Drive 백업/복원은 수행하지 않았으며 인증 성공은 미확인이다. 권한 동의 화면의 목록과 반환 토큰 scope도 미확인이다.
+
+### 증거
+
+- [익명 프로필 기록 보존과 실제 요청/창 관찰 JSON](drive-client-browser.json)
+- [ID가 설정된 백업 화면](drive-client-screenshots/1-configured-settings.png)
+- [오프라인 기록 유지](drive-client-screenshots/2-offline-records-preserved.png)
+- [입력하지 않은 실제 Google 로그인 창](drive-client-screenshots/3-google-sign-in-popup.png)
+- [Actions 단계](drive-client-actions-run.json), [ID/이메일/토큰을 가린 Actions 로그](drive-client-actions-log.txt)
+- [공개본 감사](drive-client-public-audit.json), [원본 내용 감사](drive-client-source-audit.json), [원본/공개 매핑](drive-client-commit-map.json)
+
+현재 사이트의 로그인 창만 다시 확인하려면 승인된 ID를 로컬 프로세스 환경변수에 전달하고 `node scripts/verify-google-client.mjs --popup-only`를 실행한다. 이는 기존 상태 보존 기록은 유지하고 새 익명 컨텍스트의 팝업 관찰만 다시 기록하며, Google 입력·계정 선택·동의는 하지 않는다. 원본/공개 이력 분리·noreply·main만 fast-forward push 절차는 유지한다. 수정 회차는 0이며 QA1은 개발1이 조율한다.

@@ -6,7 +6,7 @@
 
 앱: https://starlight00-debug.github.io/mylife/
 
-Google OAuth 승인 JavaScript 출처: https://starlight00-debug.github.io. Google ID는 현재 빈 값이며 JSON 백업은 정상 동작합니다.
+Google OAuth 승인 JavaScript 출처: https://starlight00-debug.github.io. Google ID는 저장소 변수로 전달합니다. [ID 연결 검증](drive-client-id.md)의 로그인 창 관찰과 미확인 범위를 확인하세요.
 
 ## 공개 전 점검과 이력 분리
 
@@ -25,6 +25,6 @@ Google OAuth 승인 JavaScript 출처: https://starlight00-debug.github.io. Goog
 
 원본에서 일반 커밋한 뒤 scripts/publication-copy.py로 홈 밖의 새 공개용 복사본을 생성합니다. trees/messages/parent order와 원본 refs 보존 검사를 통과해야 합니다. 전체 감사는 scripts/audit-publication.py --require-public-identities로 실행하고, 공개용 main만 기존 공개 main에 fast-forward push합니다. 원본에는 공개 원격을 등록하지 않습니다. 원본에서 공개 main을 pull/merge하지 않고 reset/rebase/filter/force push를 하지 않습니다. SHA 차이는 작성자 메타데이터와 부모 SHA 치환에서 발생합니다.
 
-.github/workflows/pages.yml은 Node 26에서 npm ci·typecheck·단위 테스트·build·경로 검사·전체 공개 이력/산출물 감사를 수행한 뒤 dist만 Pages에 배포합니다. 승인된 공식 Actions의 SHA 고정은 유지합니다. VITE_GOOGLE_CLIENT_ID는 명시적으로 비우고 base·manifest id/scope/start_url·SW는 /mylife/입니다. 문서/캡처만 바뀐 후속 push는 같은 앱 산출물을 다시 배포하지 않습니다.
+.github/workflows/pages.yml은 Node 26에서 npm ci·typecheck·단위 테스트·build·경로 검사·전체 공개 이력/산출물 감사를 수행한 뒤 dist만 Pages에 배포합니다. 승인된 공식 Actions의 SHA 고정은 유지합니다. VITE_GOOGLE_CLIENT_ID는 저장소 vars 표현식으로 전달하고 base·manifest id/scope/start_url·SW는 /mylife/입니다. 문서/캡처만 바뀐 후속 push는 같은 앱 산출물을 다시 배포하지 않습니다.
 
 실제 사이트의 Chromium/WebKit·온라인 새로고침·오프라인 재열기·저장 및 이전 설치 캐시 업그레이드 결과, 최신 원본/공개 앱 커밋과 Actions URL은 변경 보고서와 JSON/로그 증거에 기록합니다. 최종 증거 문서 커밋의 SHA는 작업 반환 보고에 별도로 제공합니다.

@@ -4,6 +4,7 @@ import { watch } from "node:fs";
 import assert from "node:assert/strict";
 const app = "https://starlight00-debug.github.io/mylife/";
 const prefix = process.env.VERIFICATION_PREFIX ?? "metronome";
+const soundUpgrade = process.env.SOUND_UPGRADE === "1";
 const browser = await chromium.launch();
 const context = await browser.newContext({
   viewport: { width: 390, height: 844 },
@@ -62,6 +63,19 @@ try {
   const fixtures = JSON.parse(
     await fs.readFile("docs/removal-upgrade-results.json", "utf8"),
   ).after.tables;
+  if (soundUpgrade)
+    fixtures.settings.push({
+      ...fixtures.settings[0],
+      id: crypto.randomUUID(),
+      key: "metronome",
+      value: JSON.stringify({
+        bpm: 95,
+        meter: "6/8",
+        rhythm: "dotted",
+        volume: 0,
+        custom: [],
+      }),
+    });
   const before = await snapshot(fixtures);
   result.recordCounts = Object.fromEntries(
     Object.entries(before).map(([n, rows]) => [n, rows.length]),
@@ -70,7 +84,9 @@ try {
     `docs/${prefix}-profile-ready.local`,
     JSON.stringify({ ready: true }) + "\n",
   );
-  console.log("WAITING: old deployed SW and 14 synthetic records prepared");
+  console.log(
+    "WAITING: old deployed SW and synthetic records/settings prepared",
+  );
   result.deployment = await new Promise((resolve, reject) => {
     const timeout = setTimeout(
       () => {
@@ -108,6 +124,13 @@ try {
     () => document.querySelector(".metro-controls")?.disabled === false,
   );
   assert.deepEqual(await snapshot(), before);
+  if (soundUpgrade)
+    assert.equal(
+      await page
+        .getByRole("button", { name: "우드블록", exact: true })
+        .getAttribute("aria-pressed"),
+      "true",
+    );
   result.checks.push(
     "User-approved PWA update from prior live version preserves every existing record exactly",
   );
@@ -121,6 +144,8 @@ try {
     () => document.querySelector(".metro-controls")?.disabled === false,
   );
   const bpm = page.getByLabel("템포 (BPM)", { exact: true });
+  if (soundUpgrade)
+    await page.getByRole("button", { name: "종소리", exact: true }).click();
   await bpm.fill("137");
   await bpm.press("Tab");
   await page.waitForTimeout(200);
@@ -137,7 +162,22 @@ try {
   );
   const after = await snapshot();
   after.settings = after.settings.filter((s) => s.key !== "metronome");
-  assert.deepEqual(after, before);
+  const stableBefore = {
+    ...before,
+    settings: before.settings.filter((s) => s.key !== "metronome"),
+  };
+  assert.deepEqual(after, stableBefore);
+  if (soundUpgrade) {
+    assert.equal(
+      await page
+        .getByRole("button", { name: "종소리", exact: true })
+        .getAttribute("aria-pressed"),
+      "true",
+    );
+    result.checks.push(
+      "Old settings without sound open as woodblock; new bell selection persists through offline cold reopening",
+    );
+  }
   result.checks.push(
     "Offline cold reopening runs new metronome UI, persists new BPM and preserves all prior records",
   );

@@ -9,6 +9,8 @@ import {
   readMetro,
   rhythms,
   spinStep,
+  sounds,
+  type Sound,
   type MetroSettings,
 } from "./metronome-audio";
 
@@ -110,6 +112,7 @@ export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
     [pattern, setPattern] = useState("1-3-1");
   const current = useRef(config),
     engine = useRef<MetroAudio | null>(null);
+  const preview = useRef<MetroAudio | null>(null);
   const draft = useRef("80");
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -148,17 +151,41 @@ export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
     return () => {
       mounted = false;
       engine.current?.close();
+      preview.current?.close();
       engine.current = null;
     };
   }, []);
   const update = (patch: Partial<MetroSettings>) => {
     const next = { ...current.current, ...patch };
     current.current = next;
-    engine.current?.refresh();
+    if (patch.sound !== undefined) engine.current?.changeSound();
+    else engine.current?.refresh();
     setConfig(next);
     void setSetting("metronome", JSON.stringify(next)).catch(() =>
       setError("메트로놈 설정을 저장하지 못했습니다."),
     );
+  };
+  const selectSound = (sound: Sound) => {
+    update({ sound });
+    preview.current?.close();
+    preview.current = null;
+    if (engine.current?.active) return;
+    try {
+      const audio = new MetroAudio(
+        () => current.current,
+        () => {},
+        () => {},
+      );
+      preview.current = audio;
+      void audio.preview().catch(() => {
+        if (preview.current === audio) {
+          audio.close();
+          setError("미리듣기를 재생하지 못했습니다. 다시 선택하세요.");
+        }
+      });
+    } catch {
+      setError("이 브라우저에서 오디오를 시작할 수 없습니다.");
+    }
   };
   const commit = () => {
     const bpm = clampBpm(draft.current, current.current.bpm);
@@ -229,6 +256,18 @@ export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
                 onChange={(e) => update({ volume: Number(e.target.value) })}
               />
             </Field>
+          </div>
+          <div className="metro-sounds" role="group" aria-label="소리 종류">
+            {sounds.map((s) => (
+              <button
+                type="button"
+                key={s.id}
+                aria-pressed={config.sound === s.id}
+                onClick={() => selectSound(s.id)}
+              >
+                {s.name}
+              </button>
+            ))}
           </div>
           <p className="muted">BPM 20~300 · 6/8은 8분음표 한 개가 한 박</p>
           <div className="metro-rhythms" role="group" aria-label="리듬">
@@ -322,6 +361,8 @@ export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
                 return;
               }
               try {
+                preview.current?.close();
+                preview.current = null;
                 const audio = new MetroAudio(
                   () => current.current,
                   (p) => setBeat(p.beat),

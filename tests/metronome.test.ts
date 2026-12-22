@@ -7,7 +7,7 @@ import {
   defaults,
   readMetro,
   rhythms,
-  clickDuration,
+  soundLength,
   MetroAudio,
   spinStep,
 } from "../src/metronome-audio";
@@ -195,6 +195,7 @@ it("replans an already queued future beat for last-moment edits without stopping
     pending: { time: 1, clock: checkpoint, nodes: [future], visuals: [] },
     clock: new BeatClock(2),
     nodes: new Set([future, sounding]),
+    notes: new Map(),
     visuals: new Set(),
     pump,
   };
@@ -231,7 +232,7 @@ it("validates up to eight custom beats of one to six equal notes", () => {
   for (const p of ["0", "7", "1-", "1-1-1-1-1-1-1-1-1"])
     expect(customRhythm("bad", p)).toBeNull();
   expect(customRhythm("", "1-3-1")).toBeNull();
-  expect(clickDuration).toBeLessThan(60 / 300 / 6);
+  expect(soundLength("bell", 60 / 300 / 6)).toBeLessThan(60 / 300 / 6);
 });
 it("round trips preferences and custom rhythms in settings while accepting older backups without them", async () => {
   const c = {
@@ -240,6 +241,7 @@ it("round trips preferences and custom rhythms in settings while accepting older
     meter: "6/8",
     rhythm: "dotted",
     volume: 75,
+    sound: "bell",
     custom: [customRhythm("saved", "1-3-1")!],
   };
   await setSetting("metronome", JSON.stringify(c));

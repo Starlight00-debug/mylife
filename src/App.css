@@ -605,6 +605,20 @@ small {
   color: var(--ink);
   border: 1px solid var(--line);
 }
+.metro-sounds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.metro-sounds button {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.metro-sounds button[aria-pressed="true"] {
+  background: #315f4c;
+  color: white;
+}
 .metro-rhythms button[aria-pressed="true"] {
   background: #315f4c;
   color: white;

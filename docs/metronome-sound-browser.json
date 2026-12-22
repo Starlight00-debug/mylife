@@ -1,0 +1,312 @@
+{
+  "url": "http://127.0.0.1:4173/mylife/",
+  "at": "2026-12-22T09:28:27.152Z",
+  "browsers": [
+    {
+      "name": "chromium",
+      "theme": "light",
+      "errors": [],
+      "checks": [
+        "Stopped selection previews once, rapid selections cancel prior audition, preview contexts close",
+        "Playing selection replaces future subdivisions within the current beat at identical times; no added context/preview or stopped current note",
+        "Selection survives reload, fast-rhythm editing and offline cold reopening in 390x844 theme"
+      ],
+      "playingSelection": {
+        "before": {
+          "events": [
+            {
+              "context": 0,
+              "time": 0.050666666666666665,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 1.225100000023842,
+              "peak": 0.009800000116229057
+            },
+            {
+              "context": 0,
+              "time": 1.0506666666666666,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 2.233399999976158,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 2.050666666666667,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 3.2257333333094915,
+              "peak": 0.007400000002235174
+            }
+          ],
+          "contexts": 1
+        },
+        "after": {
+          "events": [
+            {
+              "context": 0,
+              "time": 0.050666666666666665,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 1.225100000023842,
+              "peak": 0.009800000116229057
+            },
+            {
+              "context": 0,
+              "time": 1.0506666666666666,
+              "duration": 0.06,
+              "cancelled": false,
+              "globalStart": 2.223433333357175,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 2.050666666666667,
+              "duration": 0.06,
+              "cancelled": false,
+              "globalStart": 3.2246333333452544,
+              "peak": 0.007400000002235174
+            }
+          ],
+          "contexts": 1
+        }
+      },
+      "cache": {
+        "controlled": true,
+        "indexCached": false
+      },
+      "offlineVerified": true,
+      "simulatedAudio": false
+    },
+    {
+      "name": "chromium",
+      "theme": "dark",
+      "errors": [],
+      "checks": [
+        "Stopped selection previews once, rapid selections cancel prior audition, preview contexts close",
+        "Playing selection replaces future subdivisions within the current beat at identical times; no added context/preview or stopped current note",
+        "Selection survives reload, fast-rhythm editing and offline cold reopening in 390x844 theme"
+      ],
+      "playingSelection": {
+        "before": {
+          "events": [
+            {
+              "context": 0,
+              "time": 0.050666666666666665,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 0.5012333333690961,
+              "peak": 0.009800000116229057
+            },
+            {
+              "context": 0,
+              "time": 1.0506666666666666,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 1.505633333345254,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 2.050666666666667,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 2.4964666666785877,
+              "peak": 0.007400000002235174
+            }
+          ],
+          "contexts": 1
+        },
+        "after": {
+          "events": [
+            {
+              "context": 0,
+              "time": 0.050666666666666665,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 0.5012333333690961,
+              "peak": 0.009800000116229057
+            },
+            {
+              "context": 0,
+              "time": 1.0506666666666666,
+              "duration": 0.06,
+              "cancelled": false,
+              "globalStart": 1.503733333369096,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 2.050666666666667,
+              "duration": 0.06,
+              "cancelled": false,
+              "globalStart": 2.504633333345254,
+              "peak": 0.007400000002235174
+            }
+          ],
+          "contexts": 1
+        }
+      },
+      "cache": {
+        "controlled": true,
+        "indexCached": false
+      },
+      "offlineVerified": true,
+      "simulatedAudio": false
+    },
+    {
+      "name": "webkit",
+      "theme": "light",
+      "errors": [],
+      "checks": [
+        "Stopped selection previews once, rapid selections cancel prior audition, preview contexts close",
+        "Playing selection replaces future subdivisions within the current beat at identical times; no added context/preview or stopped current note",
+        "Selection survives reload, fast-rhythm editing and offline cold reopening in 390x844 theme"
+      ],
+      "playingSelection": {
+        "before": {
+          "events": [
+            {
+              "context": 0,
+              "time": 0.045000000000000005,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 0.635,
+              "peak": 0.009800000116229057
+            },
+            {
+              "context": 0,
+              "time": 1.045,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 1.6349999999999998,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 2.045,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 2.635,
+              "peak": 0.007400000002235174
+            }
+          ],
+          "contexts": 1
+        },
+        "after": {
+          "events": [
+            {
+              "context": 0,
+              "time": 0.045000000000000005,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 0.635,
+              "peak": 0.009800000116229057
+            },
+            {
+              "context": 0,
+              "time": 1.045,
+              "duration": 0.06,
+              "cancelled": false,
+              "globalStart": 1.6349999999999998,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 2.045,
+              "duration": 0.06,
+              "cancelled": false,
+              "globalStart": 2.635,
+              "peak": 0.007400000002235174
+            }
+          ],
+          "contexts": 1
+        }
+      },
+      "cache": {
+        "controlled": true,
+        "indexCached": false
+      },
+      "offlineVerified": true,
+      "simulatedAudio": true
+    },
+    {
+      "name": "webkit",
+      "theme": "dark",
+      "errors": [],
+      "checks": [
+        "Stopped selection previews once, rapid selections cancel prior audition, preview contexts close",
+        "Playing selection replaces future subdivisions within the current beat at identical times; no added context/preview or stopped current note",
+        "Selection survives reload, fast-rhythm editing and offline cold reopening in 390x844 theme"
+      ],
+      "playingSelection": {
+        "before": {
+          "events": [
+            {
+              "context": 0,
+              "time": 0.044000000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 0.6990000000000001,
+              "peak": 0.009800000116229057
+            },
+            {
+              "context": 0,
+              "time": 1.044,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 1.699,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 2.044,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 2.699,
+              "peak": 0.007400000002235174
+            }
+          ],
+          "contexts": 1
+        },
+        "after": {
+          "events": [
+            {
+              "context": 0,
+              "time": 0.044000000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 0.6990000000000001,
+              "peak": 0.009800000116229057
+            },
+            {
+              "context": 0,
+              "time": 1.044,
+              "duration": 0.06,
+              "cancelled": false,
+              "globalStart": 1.6989999999999998,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 2.044,
+              "duration": 0.06,
+              "cancelled": false,
+              "globalStart": 2.699,
+              "peak": 0.007400000002235174
+            }
+          ],
+          "contexts": 1
+        }
+      },
+      "cache": {
+        "controlled": true,
+        "indexCached": false
+      },
+      "offlineVerified": true,
+      "simulatedAudio": true
+    }
+  ],
+  "realIphoneListeningVerified": false,
+  "systemVolumeChanged": false
+}

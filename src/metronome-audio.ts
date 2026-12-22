@@ -1,4 +1,10 @@
 export type Rhythm = { id: string; name: string; beats: number[][] };
+export const sounds = [
+  { id: "woodblock", name: "우드블록" },
+  { id: "electronic", name: "전자음" },
+  { id: "bell", name: "종소리" },
+] as const;
+export type Sound = (typeof sounds)[number]["id"];
 export const spinStep = (heldMs: number) => (heldMs >= 1500 ? 5 : 1);
 export const rhythms: Rhythm[] = [
   { id: "basic", name: "기본", beats: [[1]] },
@@ -14,6 +20,7 @@ export type MetroSettings = {
   meter: string;
   rhythm: string;
   volume: number;
+  sound: Sound;
   custom: Rhythm[];
 };
 export const defaults: MetroSettings = {
@@ -21,6 +28,7 @@ export const defaults: MetroSettings = {
   meter: "4/4",
   rhythm: "basic",
   volume: 100,
+  sound: "woodblock",
   custom: [],
 };
 export function clampBpm(raw: string, previous: number) {
@@ -70,6 +78,7 @@ export function readMetro(raw: string): MetroSettings {
       volume: Number.isFinite(p.volume)
         ? Math.min(100, Math.max(0, p.volume))
         : 100,
+      sound: sounds.some((s) => s.id === p.sound) ? p.sound : "woodblock",
       custom,
     };
   } catch {
@@ -122,38 +131,85 @@ export class BeatClock {
     return pulses;
   }
 }
-export const clickDuration = 0.03; // < 60 / 300 / 6: even the fastest custom subdivisions cannot overlap.
+export const soundLength = (sound: Sound, gap = Infinity) =>
+  Math.min({ woodblock: 0.06, electronic: 0.08, bell: 0.15 }[sound], gap * 0.9);
+const waveformCache = new Map<string, Float32Array>();
+export function soundSamples(
+  sampleRate: number,
+  sound: Sound,
+  kind: Pulse["kind"],
+  volume: number,
+  gap = Infinity,
+) {
+  const length = Math.max(2, Math.floor(soundLength(sound, gap) * sampleRate));
+  const key = `${sampleRate}:${sound}:${kind}:${length}`;
+  let wave = waveformCache.get(key);
+  if (!wave) {
+    wave = new Float32Array(length);
+    const duration = length / sampleRate;
+    const frequency = {
+      woodblock: { accent: 3000, beat: 2700, sub: 2400 },
+      electronic: { accent: 3200, beat: 2800, sub: 2400 },
+      bell: { accent: 2600, beat: 2400, sub: 2200 },
+    }[sound][kind];
+    const attack = Math.min(0.001, duration * 0.05),
+      hold = Math.min(0.01, duration / 3);
+    let peak = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / sampleRate,
+        phase = 2 * Math.PI * frequency * t;
+      const tone =
+        sound === "woodblock"
+          ? Math.sin(phase) + 0.5 * Math.sin(phase * 1.19)
+          : sound === "bell"
+            ? Math.sin(phase) +
+              0.25 * Math.sin(phase * 1.27) +
+              0.12 * Math.sin(phase * 1.51)
+            : Math.sin(phase);
+      const envelope =
+        t < attack
+          ? t / attack
+          : sound === "electronic"
+            ? Math.min(1, (duration - t) / Math.min(0.005, duration * 0.15))
+            : t < hold
+              ? 1
+              : Math.exp((-3 * (t - hold)) / (duration - hold));
+      const release = Math.min(
+        1,
+        (length - 1 - i) / Math.max(1, Math.floor(sampleRate * 0.002)),
+      );
+      wave[i] = tone * envelope * Math.max(0, release);
+      peak = Math.max(peak, Math.abs(wave[i]));
+    }
+    for (let i = 0; i < length; i++) wave[i] /= peak || 1;
+    if (waveformCache.size >= 128)
+      waveformCache.delete(waveformCache.keys().next().value!);
+    waveformCache.set(key, wave);
+  }
+  const amplitude =
+    ({ accent: 0.98, beat: 0.86, sub: 0.74 }[kind] *
+      Math.min(100, Math.max(0, volume))) /
+    100;
+  return Float32Array.from(wave, (v) => v * amplitude);
+}
 export function click(
   ctx: BaseAudioContext,
   time: number,
   kind: Pulse["kind"],
   volume: number,
+  sound: Sound = "woodblock",
+  gap = Infinity,
 ) {
-  const oscillator = ctx.createOscillator(),
-    gain = ctx.createGain();
-  const strength =
-    ({ accent: 0.98, beat: 0.86, sub: 0.74 }[kind] * volume) / 100;
-  oscillator.type = "sine";
-  oscillator.frequency.value = { accent: 2400, beat: 1800, sub: 1200 }[kind];
-  gain.gain.setValueAtTime(0, time);
-  if (strength > 0) {
-    gain.gain.linearRampToValueAtTime(strength, time + 0.001);
-    gain.gain.setValueAtTime(strength, time + 0.004);
-    gain.gain.exponentialRampToValueAtTime(
-      Math.max(0.00001, strength * 0.001),
-      time + 0.028,
-    );
-    gain.gain.linearRampToValueAtTime(0, time + clickDuration);
-  }
-  oscillator.connect(gain);
-  gain.connect(ctx.destination);
-  oscillator.start(time);
-  oscillator.stop(time + clickDuration);
-  oscillator.onended = () => {
-    oscillator.disconnect();
-    gain.disconnect();
-  };
-  return oscillator;
+  const samples = soundSamples(ctx.sampleRate, sound, kind, volume, gap),
+    buffer = ctx.createBuffer(1, samples.length, ctx.sampleRate),
+    node = ctx.createBufferSource();
+  buffer.copyToChannel(samples, 0);
+  node.buffer = buffer;
+  node.connect(ctx.destination);
+  node.start(time);
+  node.stop(time + buffer.duration);
+  node.onended = () => node.disconnect();
+  return node;
 }
 // A generated silent PCM WAV keeps the media playback route open on older iOS.
 function silentWav() {
@@ -181,13 +237,18 @@ export class MetroAudio {
   fallback: HTMLAudioElement | null = null;
   clock: BeatClock | null = null;
   timer: ReturnType<typeof setInterval> | undefined;
-  nodes = new Set<OscillatorNode>();
+  nodes = new Set<AudioBufferSourceNode>();
+  notes = new Map<
+    AudioBufferSourceNode,
+    { pulse: Pulse; gap: number; volume: number }
+  >();
+  private closed = false;
   visuals = new Set<ReturnType<typeof setTimeout>>();
   active = false;
   pending: {
     clock: BeatClock;
     time: number;
-    nodes: OscillatorNode[];
+    nodes: AudioBufferSourceNode[];
     visuals: ReturnType<typeof setTimeout>[];
   } | null = null;
   private config: () => MetroSettings;
@@ -240,6 +301,47 @@ export class MetroAudio {
     this.pump();
     this.timer = setInterval(() => this.pump(), 20);
   }
+  async preview() {
+    await Promise.all([this.ctx.resume(), this.fallback?.play()]);
+    if (this.closed) return;
+    const config = this.config(),
+      node = this.note(
+        { time: this.ctx.currentTime + 0.015, kind: "accent", beat: 0 },
+        Infinity,
+        config.volume,
+        config.sound,
+      );
+    node.addEventListener("ended", () => this.close());
+  }
+  private note(pulse: Pulse, gap: number, volume: number, sound: Sound) {
+    const node = click(this.ctx, pulse.time, pulse.kind, volume, sound, gap);
+    this.nodes.add(node);
+    this.notes.set(node, { pulse, gap, volume });
+    node.addEventListener("ended", () => {
+      this.nodes.delete(node);
+      this.notes.delete(node);
+    });
+    return node;
+  }
+  changeSound() {
+    const config = this.config();
+    for (const [node, note] of [...this.notes]) {
+      if (note.pulse.time <= this.ctx.currentTime) continue;
+      node.stop();
+      this.nodes.delete(node);
+      this.notes.delete(node);
+      const replacement = this.note(
+        note.pulse,
+        note.gap,
+        config.volume,
+        config.sound,
+      );
+      if (this.pending)
+        this.pending.nodes = this.pending.nodes.map((n) =>
+          n === node ? replacement : n,
+        );
+    }
+  }
   recover = () => {
     if (!this.active || document.visibilityState !== "visible") return;
     void Promise.all([this.ctx.resume(), this.fallback?.play()]).catch(
@@ -261,15 +363,16 @@ export class MetroAudio {
       const pending = {
         clock: checkpoint,
         time: clock.next,
-        nodes: [] as OscillatorNode[],
+        nodes: [] as AudioBufferSourceNode[],
         visuals: [] as ReturnType<typeof setTimeout>[],
       };
       const config = this.config();
-      for (const p of clock.take(config)) {
-        const node = click(this.ctx, p.time, p.kind, config.volume);
-        this.nodes.add(node);
+      const pulses = clock.take(config);
+      for (let i = 0; i < pulses.length; i++) {
+        const p = pulses[i],
+          gap = (pulses[i + 1]?.time ?? clock.next) - p.time;
+        const node = this.note(p, gap, config.volume, config.sound);
         pending.nodes.push(node);
-        node.addEventListener("ended", () => this.nodes.delete(node));
         const id = setTimeout(
           () => {
             this.visuals.delete(id);
@@ -296,6 +399,7 @@ export class MetroAudio {
         /* Already ended. */
       }
       this.nodes.delete(node);
+      this.notes.delete(node);
     });
     pending.visuals.forEach((id) => {
       clearTimeout(id);
@@ -319,9 +423,11 @@ export class MetroAudio {
       }
     });
     this.nodes.clear();
+    this.notes.clear();
     this.fallback?.pause();
   }
   close() {
+    this.closed = true;
     this.stop();
     this.ctx.onstatechange = null;
     window.removeEventListener("focus", this.recover);

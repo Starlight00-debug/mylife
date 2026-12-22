@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-22T09:12:13.551Z",
+  "sampleRate": 48000,
+  "volume": 100,
+  "measurementWindowSeconds": 0.2,
+  "onsetSeconds": 0.02,
+  "baselineDeployment": "fdd78bd80c6dbe99905e5b5f4325e2725b3926b1",
+  "rows": [
+    {
+      "sound": "previous",
+      "kind": "accent",
+      "peak": 0.9800000190734863,
+      "rms": 0.11032746641603489,
+      "sampleCount": 9600,
+      "clippedSamples": 0
+    },
+    {
+      "sound": "previous",
+      "kind": "beat",
+      "peak": 0.8600000143051147,
+      "rms": 0.09686585437098195,
+      "sampleCount": 9600,
+      "clippedSamples": 0
+    },
+    {
+      "sound": "previous",
+      "kind": "sub",
+      "peak": 0.7400000095367432,
+      "rms": 0.0833957144199072,
+      "sampleCount": 9600,
+      "clippedSamples": 0
+    }
+  ],
+  "baseline": {
+    "liveAsset": "/mylife/assets/index-CIMm0uvK.js",
+    "liveAssetSha256": "ed2e69acdf17bb933ab8486f4ad709292a67bfc51a2f2926d69c57216f99ab9a",
+    "localAsset": "index-CIMm0uvK.js",
+    "sourceSha256": "fc2c6ec0fa3a93eb576f9db3ec927da0001275cc033ab77c65628eae7136a0aa",
+    "liveMatchesUntouchedBuild": true
+  }
+}

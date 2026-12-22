@@ -36,3 +36,19 @@
 - Windows에 설치된 Playwright WebKit은 AudioContext/OfflineAudioContext를 노출하지 않는다. 입력·스핀·저장·기존 기록 보존 UI는 검사하고 네이티브 오디오/파형은 미확인으로 표시한다. Chromium은 오디오 Context 한 개, 사용자 제스처 resume, media fallback 재생 호출, 일정한 재생 시각·중단 후 focus/visibility 복귀를 검사한다. playback API 분기와 interrupted 상태는 별도 단위 mock 검증으로 구분한다.
 
 실물 아이폰에서 무음 스위치 on/off, 피아노 옆 청취 음량, 전화·앱 전환 후 복귀는 오너 확인이 필요하며 미확인이다. 실제 로그인/계정 선택/동의는 수행하지 않는다. 배포 커밋과 실제 URL 재검증은 아래에 기록한다.
+
+## 배포
+
+- 원본 기능 커밋 `d262453f8cecde659030d113236e03c972f56311` → 공개/배포 커밋 `a3cc798fb66f629d53ee6f1c9fb2459bbc453040`.
+- [Actions 실행](https://github.com/Starlight00-debug/mylife/actions/runs/50971791210), [공개 저장소](https://github.com/Starlight00-debug/mylife), [실제 앱](https://starlight00-debug.github.io/mylife/).
+- 공개 main 19개 커밋/소스/빌드 사전 감사 탐지 0건. 승인 ID 예외 1회만 빌드에 허용. 원본 refs 불변, 트리/메시지/부모 순서 보존 및 기존 공개 main의 fast-forward 확인.
+- 업데이트/데이터 보존 재현: 배포 전에 `node docs/verify-metronome-upgrade.mjs`로 기존 실제 SW·합성 기록을 준비하고 배포 성공 후 `docs/metronome-deploy-ready.local`에 deployed=true와 성공 커밋/실행 URL JSON을 기록한다. 사용자 확인 업데이트 후 전체 레코드 일치와 오프라인 BPM 저장/재열기를 검사한다. 개인 프로필은 사용하지 않는다.
+
+### 실제 배포 확인
+
+- Actions build/deploy 모두 success. CI의 53개 테스트/typecheck/build/전체 공개 감사/Pages 경로 검사 성공 (`metronome-actions.json`).
+- `PREVIEW_URL=https://starlight00-debug.github.io/mylife/ node scripts/verify-metronome.mjs` 실행으로 실제 배포의 Chromium/WebKit 390×844 입력·스핀·리듬 UI·설정 저장·기존 합성 기록 보존을 다시 확인했다. Chromium 실제 오디오 일정/복귀 및 OfflineAudioContext peak는 위 값과 같았다. WebKit 네이티브 오디오 미지원 제약은 그대로이다. 구조화 결과 `metronome-browser.json`, 캡처 `metronome-screenshots/`.
+- **실제 기존 SW 업그레이드:** 이전 배포를 열어 두었던 별도 Chromium 컨텍스트에서 사용자 확인 업데이트를 적용했다. 이전 10개 저장소의 14개 합성 레코드 전체가 정확히 보존되었다. 오프라인으로 페이지를 닫고 새로 열어 새 메트로놈 BPM 137을 저장한 후 다시 닫고 열어 137 유지 및 기존 데이터 일치를 확인했다 (`metronome-upgrade.json`, `deployed-upgrade-offline-390x844.png`). 오류 0개. 사용자 개인 데이터나 로그인 세션은 사용하지 않았다.
+- Google 변수·include_granted_scopes=false·단일 Drive scope, 원본/공개 분리 절차는 유지했다. 새 문서/증거만 추가하는 최종 커밋은 배포 커밋과 구별한다. 문서 전용 변경은 workflow paths-ignore로 추가 배포를 하지 않는다.
+
+오너 확인 항목: 아이폰 홈 화면 PWA에서 앱 업데이트 후 무음 스위치 on/off 실제 클릭 소리, 음량 100의 피아노 옆 청취, 전화·앱 전환 복귀. 이 물리 장치 결과는 자동 검사로 확인하지 않았으며 소리 무음의 실물 원인은 여전히 가설이다.

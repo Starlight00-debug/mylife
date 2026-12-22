@@ -1,6 +1,6 @@
 {
-  "url": "http://127.0.0.1:4173/mylife/",
-  "at": "2026-12-22T04:21:33.724Z",
+  "url": "https://starlight00-debug.github.io/mylife/",
+  "at": "2026-12-22T04:26:39.474Z",
   "viewport": {
     "width": 390,
     "height": 844
@@ -27,83 +27,89 @@
             "time": 0.04,
             "now": 0,
             "frequency": 2400,
-            "cancelled": true
-          },
-          {
-            "time": 0.04,
-            "now": 0,
-            "frequency": 2400,
-            "cancelled": true
-          },
-          {
-            "time": 0.04,
-            "now": 0,
-            "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 0.12333333333333332,
-            "now": 0,
-            "frequency": 1200,
-            "cancelled": false
-          },
-          {
-            "time": 0.3733333333333333,
-            "now": 0.33066666666666666,
+            "time": 0.54,
+            "now": 0.49066666666666664,
             "frequency": 1800,
             "cancelled": false
           },
           {
-            "time": 0.4566666666666666,
-            "now": 0.33066666666666666,
+            "time": 0.6233333333333334,
+            "now": 0.49066666666666664,
             "frequency": 1200,
             "cancelled": false
           },
           {
-            "time": 0.7066666666666666,
-            "now": 0.6506666666666666,
+            "time": 0.8733333333333333,
+            "now": 0.832,
             "frequency": 1800,
             "cancelled": false
           },
           {
-            "time": 0.7899999999999999,
-            "now": 0.6613333333333333,
-            "frequency": 1200,
-            "cancelled": false
-          },
-          {
-            "time": 0.8733333333333332,
-            "now": 0.6613333333333333,
-            "frequency": 1200,
-            "cancelled": false
-          },
-          {
-            "time": 0.9566666666666666,
-            "now": 0.6613333333333333,
-            "frequency": 1200,
-            "cancelled": false
-          },
-          {
-            "time": 1.0399999999999998,
-            "now": 0.992,
-            "frequency": 1800,
-            "cancelled": false
-          },
-          {
-            "time": 1.123333333333333,
-            "now": 0.992,
+            "time": 0.9566666666666667,
+            "now": 0.832,
             "frequency": 1200,
             "cancelled": false
           },
           {
             "time": 1.2066666666666666,
-            "now": 0.992,
-            "frequency": 1200,
+            "now": 1.152,
+            "frequency": 1800,
             "cancelled": false
           },
           {
             "time": 1.2899999999999998,
-            "now": 0.992,
+            "now": 1.152,
+            "frequency": 1200,
+            "cancelled": false
+          },
+          {
+            "time": 1.5399999999999998,
+            "now": 1.4906666666666666,
+            "frequency": 1800,
+            "cancelled": false
+          },
+          {
+            "time": 1.623333333333333,
+            "now": 1.4906666666666666,
+            "frequency": 1200,
+            "cancelled": false
+          },
+          {
+            "time": 1.7066666666666666,
+            "now": 1.4906666666666666,
+            "frequency": 1200,
+            "cancelled": false
+          },
+          {
+            "time": 1.7899999999999998,
+            "now": 1.4906666666666666,
+            "frequency": 1200,
+            "cancelled": false
+          },
+          {
+            "time": 1.873333333333333,
+            "now": 1.832,
+            "frequency": 1800,
+            "cancelled": false
+          },
+          {
+            "time": 1.9566666666666663,
+            "now": 1.832,
+            "frequency": 1200,
+            "cancelled": false
+          },
+          {
+            "time": 2.0399999999999996,
+            "now": 1.832,
+            "frequency": 1200,
+            "cancelled": false
+          },
+          {
+            "time": 2.123333333333333,
+            "now": 1.832,
             "frequency": 1200,
             "cancelled": false
           }
@@ -159,7 +165,7 @@
       "spinHold": {
         "requestedMs": 2300,
         "start": 80,
-        "beforeRelease": 131
+        "beforeRelease": 127
       },
       "audio": {
         "unavailable": true,

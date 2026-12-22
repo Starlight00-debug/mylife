@@ -26,3 +26,16 @@
 - 실제 대비 (Chromium/WebKit 동일): 비선택 light **12.513545:1**, dark **11.179929:1**; 선택 light/dark **7.312391:1**. 막대도 currentColor이므로 같은 대비이며 모두 글자 4.5:1 및 막대 3:1 기준을 넘는다. 선택 상태 흰 글자 유지.
 - `metronome-qa1-screenshots/{chromium,webkit}-{light,dark}-rhythms.png` 및 home/workout 모바일 캡처를 남겼다. 다크 홈의 작은 표시와 WebKit 다크 리듬 캡처를 직접 확인했다. 홈·운동의 마지막 컨트롤도 표시 위까지 완전히 스크롤할 수 있는지 검사한다.
 - 기존 원본/공개 분리·noreply·main만 fast-forward 및 Google ID Actions 변수/include_granted_scopes=false를 유지한다. OAuth/의존성/DB/백업/볼륨·음색·오디오 복귀 정책 변경은 없다. 실제 로그인·시스템 볼륨/무음 변경은 하지 않았다.
+
+## 배포 및 재검사
+
+- 원본 기능 커밋 `ac1aae7fa692ebb0e6f2fa946deffcdeec634f01` → 공개/배포 커밋 `337c06a0ba2539b2105ce53e282278b0d90bf8c6`.
+- [Actions 실행](https://github.com/Starlight00-debug/mylife/actions/runs/50978171701), [공개 저장소](https://github.com/Starlight00-debug/mylife), [실제 URL](https://starlight00-debug.github.io/mylife/).
+- 공개 main 21개 커밋/현재 소스/빌드 감사 탐지 0건. 승인된 공개 ID는 빌드에서 정확히 일치하는 1회만 허용했다. 트리/메시지/커밋 순서 보존과 원본 refs 불변 확인.
+- `VERIFICATION_PREFIX=metronome-qa1 node docs/verify-metronome-upgrade.mjs`로 이전 실제 배포의 합성 기록을 준비했다. 배포 성공 신호 `docs/metronome-qa1-deploy-ready.local`을 전달해 사용자 확인 SW 업데이트와 오프라인 새 BPM 저장/재열기·기존 기록 전체 일치를 검사한다. 기존 검증 도구에 결과/신호 파일 접두사 옵션만 추가해 과거 증거와 분리했다.
+
+실제 아이폰의 소리·무음 스위치·전화 복귀, Windows WebKit 네이티브 오디오, 실제 VoiceOver와 O-1~O-6은 기존 보고서의 관찰/미확인 상태로 유지한다. desktop 에뮬레이션에서는 safe-area env 값이 0이며 실제 iPhone safe-area와 시스템 키보드의 물리 화면은 별도 실물 확인 대상이다.
+
+- 첫 배포 Actions build/deploy 모두 success (`metronome-qa1-actions.json`). 실제 URL의 Chromium light/dark 및 WebKit light/dark 대비·컴팩트 표시·화면별 정지/가림 없음 검사 통과. 실제 대비는 위 preview 수치와 동일했다. Chromium의 측정 박자 변경 경계 간격은 0.5초이며 다음 첫 강세를 확인했다.
+- WebKit UI mock의 첫 실제 URL 실행에서 0.536초 간격으로 네이티브 오디오용 ±10ms 단언에 실패했다. 네이티브 AudioContext가 없는 mock의 main-thread 시계를 실제 오디오로 오해하지 않도록 간격은 기록하고 엄격한 오디오 간격 단언은 native Chromium에만 적용했다. 첫 강세/순서/컴팩트 UI 검사는 mock에서도 유지한다. 제품 타이밍 코드나 O-1 정책은 바꾸지 않았다. 이 검증 도구 수정도 main에 포함한다.
+- 이전 실제 SW 프로필의 사용자 확인 업데이트 후 10개 저장소의 14개 합성 레코드가 정확히 보존됐다. 오프라인 새 페이지에서 BPM 137 저장 후 다시 닫고 열어 137과 기존 데이터 전체 일치를 확인했다 (`metronome-qa1-upgrade.json`, `metronome-qa1-screenshots/deployed-upgrade-offline-390x844.png`).

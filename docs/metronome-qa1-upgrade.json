@@ -1,0 +1,27 @@
+{
+  "app": "https://starlight00-debug.github.io/mylife/",
+  "startedAt": "2026-12-22T05:07:47.229Z",
+  "checks": [
+    "User-approved PWA update from prior live version preserves every existing record exactly",
+    "Offline cold reopening runs new metronome UI, persists new BPM and preserves all prior records"
+  ],
+  "errors": [],
+  "recordCounts": {
+    "exercises": 5,
+    "golfPracticeItems": 1,
+    "golfPractices": 1,
+    "golfProblems": 1,
+    "golfSolutions": 1,
+    "gymSessions": 1,
+    "gymSets": 1,
+    "pianoPieces": 1,
+    "pianoPractices": 1,
+    "settings": 1
+  },
+  "deployment": {
+    "deployed": true,
+    "at": "2026-12-22T05:09:35.9612668Z",
+    "workflowRun": "https://github.com/Starlight00-debug/mylife/actions/runs/50978171701",
+    "publicCommit": "337c06a0ba2539b2105ce53e282278b0d90bf8c6"
+  }
+}

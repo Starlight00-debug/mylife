@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import { watch } from "node:fs";
 import assert from "node:assert/strict";
 const app = "https://starlight00-debug.github.io/mylife/";
+const prefix = process.env.VERIFICATION_PREFIX ?? "metronome";
 const browser = await chromium.launch();
 const context = await browser.newContext({
   viewport: { width: 390, height: 844 },
@@ -66,7 +67,7 @@ try {
     Object.entries(before).map(([n, rows]) => [n, rows.length]),
   );
   await fs.writeFile(
-    "docs/metronome-profile-ready.local",
+    `docs/${prefix}-profile-ready.local`,
     JSON.stringify({ ready: true }) + "\n",
   );
   console.log("WAITING: old deployed SW and 14 synthetic records prepared");
@@ -81,7 +82,7 @@ try {
     const read = async () => {
       try {
         const value = JSON.parse(
-          await fs.readFile("docs/metronome-deploy-ready.local", "utf8"),
+          await fs.readFile(`docs/${prefix}-deploy-ready.local`, "utf8"),
         );
         if (value.deployed) {
           clearTimeout(timeout);
@@ -141,7 +142,7 @@ try {
     "Offline cold reopening runs new metronome UI, persists new BPM and preserves all prior records",
   );
   await page.screenshot({
-    path: "docs/metronome-screenshots/deployed-upgrade-offline-390x844.png",
+    path: `docs/${prefix}-screenshots/deployed-upgrade-offline-390x844.png`,
   });
   assert.deepEqual(result.errors, []);
 } catch (e) {
@@ -149,7 +150,7 @@ try {
   throw e;
 } finally {
   await fs.writeFile(
-    "docs/metronome-upgrade.json",
+    `docs/${prefix}-upgrade.json`,
     JSON.stringify(result, null, 2) + "\n",
   );
   await context.close();

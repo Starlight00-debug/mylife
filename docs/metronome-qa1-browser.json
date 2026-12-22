@@ -1,6 +1,6 @@
 {
-  "url": "http://127.0.0.1:4173/mylife/",
-  "at": "2026-12-22T05:05:56.850Z",
+  "url": "https://starlight00-debug.github.io/mylife/",
+  "at": "2026-12-22T05:11:24.356Z",
   "round": 1,
   "browsers": [
     {
@@ -177,47 +177,48 @@
       "minimumUnselected": 12.513545077236827,
       "meterStarts": [
         {
-          "time": 0.050666666666666665,
+          "time": 0.04,
           "frequency": 2400,
           "cancelled": false
         },
         {
-          "time": 0.5506666666666666,
+          "time": 0.54,
           "frequency": 1800,
           "cancelled": false
         },
         {
-          "time": 1.0506666666666666,
+          "time": 1.04,
           "frequency": 2400,
           "cancelled": false
         }
       ],
+      "meterInterval": 0.5,
       "audio": {
         "simulated": false,
-        "meterChanged": 0.64,
+        "meterChanged": 0.6213333333333333,
         "starts": [
           {
-            "time": 0.050666666666666665,
+            "time": 0.04,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 0.5506666666666666,
+            "time": 0.54,
             "frequency": 1800,
             "cancelled": false
           },
           {
-            "time": 1.0506666666666666,
+            "time": 1.04,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 1.5506666666666666,
+            "time": 1.54,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 1.9256666666666666,
+            "time": 1.915,
             "frequency": 1200,
             "cancelled": false
           }
@@ -505,6 +506,7 @@
           "cancelled": false
         }
       ],
+      "meterInterval": 0.5,
       "audio": {
         "simulated": false,
         "meterChanged": 0.64,
@@ -803,47 +805,48 @@
       "minimumUnselected": 12.513545077236827,
       "meterStarts": [
         {
-          "time": 0.086,
+          "time": 0.187,
           "frequency": 2400,
           "cancelled": false
         },
         {
-          "time": 0.586,
+          "time": 0.687,
           "frequency": 1800,
           "cancelled": false
         },
         {
-          "time": 1.0859999999999999,
+          "time": 1.187,
           "frequency": 2400,
           "cancelled": false
         }
       ],
+      "meterInterval": 0.5,
       "audio": {
         "simulated": true,
-        "meterChanged": 0.68,
+        "meterChanged": 0.791,
         "starts": [
           {
-            "time": 0.086,
+            "time": 0.187,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 0.586,
+            "time": 0.687,
             "frequency": 1800,
             "cancelled": false
           },
           {
-            "time": 1.0859999999999999,
+            "time": 1.187,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 1.5859999999999999,
+            "time": 1.687,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 1.9609999999999999,
+            "time": 2.0620000000000003,
             "frequency": 1200,
             "cancelled": false
           }
@@ -1116,47 +1119,48 @@
       "minimumUnselected": 11.179929054907054,
       "meterStarts": [
         {
-          "time": 0.046,
+          "time": 0.05,
           "frequency": 2400,
           "cancelled": false
         },
         {
-          "time": 0.546,
+          "time": 0.55,
           "frequency": 1800,
           "cancelled": false
         },
         {
-          "time": 1.046,
+          "time": 1.05,
           "frequency": 2400,
           "cancelled": false
         }
       ],
+      "meterInterval": 0.5,
       "audio": {
         "simulated": true,
-        "meterChanged": 0.635,
+        "meterChanged": 0.656,
         "starts": [
           {
-            "time": 0.046,
+            "time": 0.05,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 0.546,
+            "time": 0.55,
             "frequency": 1800,
             "cancelled": false
           },
           {
-            "time": 1.046,
+            "time": 1.05,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 1.546,
+            "time": 1.55,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 1.921,
+            "time": 1.925,
             "frequency": 1200,
             "cancelled": false
           }

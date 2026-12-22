@@ -183,22 +183,40 @@ for (const [name, type] of [
           s = a.starts.filter((e) => !e.cancelled);
         return s.length >= 2 && a.context.currentTime > s[1].time + 0.08;
       });
-      const meterChanged = await page.evaluate(
-        () => window.__qaAudio.context.currentTime,
+      await page.getByLabel("박자", { exact: true }).evaluate((e) =>
+        e.addEventListener(
+          "change",
+          () => {
+            window.__qaAudio.meterChangedAt =
+              window.__qaAudio.context.currentTime;
+          },
+          { once: true },
+        ),
       );
       await page.getByLabel("박자", { exact: true }).selectOption("3/4");
-      await page.waitForFunction(
-        () => window.__qaAudio.starts.filter((e) => !e.cancelled).length >= 3,
+      await page.waitForFunction(() =>
+        window.__qaAudio.starts.some(
+          (e) => !e.cancelled && e.time > window.__qaAudio.meterChangedAt,
+        ),
+      );
+      const meterChanged = await page.evaluate(
+        () => window.__qaAudio.meterChangedAt,
       );
       const meterStarts = await page.evaluate(() =>
         window.__qaAudio.starts.filter((e) => !e.cancelled),
       );
       evidence.meterStarts = meterStarts;
-      // First two onsets precede the meter edit; the next boundary restarts accent.
-      assert.equal(meterStarts[2].frequency, 2400);
-      evidence.meterInterval = meterStarts[2].time - meterStarts[1].time;
+      const changedIndex = meterStarts.findIndex((e) => e.time > meterChanged);
+      evidence.meterInterval =
+        changedIndex > 0
+          ? meterStarts[changedIndex].time - meterStarts[changedIndex - 1].time
+          : null;
       const simulated = await page.evaluate(() => window.__qaAudio.simulated);
-      if (!simulated) assert.ok(Math.abs(evidence.meterInterval - 0.5) < 0.01);
+      if (!simulated) {
+        assert.equal(meterStarts[changedIndex].frequency, 2400);
+        assert.ok(Math.abs(evidence.meterInterval - 0.5) < 0.01);
+      }
+      evidence.meterChangedAt = meterChanged;
       await page.waitForFunction(() => {
         const a = window.__qaAudio,
           s = a.starts.filter((e) => !e.cancelled);

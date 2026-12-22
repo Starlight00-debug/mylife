@@ -37,5 +37,7 @@
 실제 아이폰의 소리·무음 스위치·전화 복귀, Windows WebKit 네이티브 오디오, 실제 VoiceOver와 O-1~O-6은 기존 보고서의 관찰/미확인 상태로 유지한다. desktop 에뮬레이션에서는 safe-area env 값이 0이며 실제 iPhone safe-area와 시스템 키보드의 물리 화면은 별도 실물 확인 대상이다.
 
 - 첫 배포 Actions build/deploy 모두 success (`metronome-qa1-actions.json`). 실제 URL의 Chromium light/dark 및 WebKit light/dark 대비·컴팩트 표시·화면별 정지/가림 없음 검사 통과. 실제 대비는 위 preview 수치와 동일했다. Chromium의 측정 박자 변경 경계 간격은 0.5초이며 다음 첫 강세를 확인했다.
-- WebKit UI mock의 첫 실제 URL 실행에서 0.536초 간격으로 네이티브 오디오용 ±10ms 단언에 실패했다. 네이티브 AudioContext가 없는 mock의 main-thread 시계를 실제 오디오로 오해하지 않도록 간격은 기록하고 엄격한 오디오 간격 단언은 native Chromium에만 적용했다. 첫 강세/순서/컴팩트 UI 검사는 mock에서도 유지한다. 제품 타이밍 코드나 O-1 정책은 바꾸지 않았다. 이 검증 도구 수정도 main에 포함한다.
+- WebKit UI mock의 첫 실제 URL 실행에서 0.536초 간격으로 네이티브 오디오용 ±10ms 단언에 실패했다. 또한 후속 반복에서 드라이버가 박자 선택을 마치기 전에 세 번째 음이 지나 고정 음 인덱스 가정이 실패했다. 실제 change 이벤트의 Context 시각으로 다음 경계를 찾도록 검사를 수정했다. 첫 강세/엄격한 간격은 native Chromium 및 단위 테스트에서 검사하며, 네이티브 AudioContext가 없는 WebKit mock은 시각/순서를 기록하고 UI 동작만 검증한다. 제품 타이밍 코드나 O-1 정책은 바꾸지 않았다. 검증 도구 수정도 main에 포함한다.
 - 이전 실제 SW 프로필의 사용자 확인 업데이트 후 10개 저장소의 14개 합성 레코드가 정확히 보존됐다. 오프라인 새 페이지에서 BPM 137 저장 후 다시 닫고 열어 137과 기존 데이터 전체 일치를 확인했다 (`metronome-qa1-upgrade.json`, `metronome-qa1-screenshots/deployed-upgrade-offline-390x844.png`).
+
+- 검증 도구 구분 반영 원본 `ea8b2391607446e460b88200d94fee785a7be4cb` → 최종 배포 `511f896e704d589c5882ddd7c7bfc7ce0692b826`, [최종 Actions](https://github.com/Starlight00-debug/mylife/actions/runs/50979118302) build/deploy success. 55개 테스트/typecheck/build/공개 감사도 성공했다. 첫 배포와 `src/` diff는 0이며 UI/오디오 제품 산출물 변경 없이 검증 도구/증거만 추가했다. 이전 SW→새 제품 업데이트 증거의 배포 식별은 첫 배포 커밋을 유지한다.

@@ -1,6 +1,6 @@
 {
   "url": "https://starlight00-debug.github.io/mylife/",
-  "at": "2026-12-22T05:11:24.356Z",
+  "at": "2026-12-22T05:18:38.503Z",
   "round": 1,
   "browsers": [
     {
@@ -177,48 +177,49 @@
       "minimumUnselected": 12.513545077236827,
       "meterStarts": [
         {
-          "time": 0.04,
+          "time": 0.050666666666666665,
           "frequency": 2400,
           "cancelled": false
         },
         {
-          "time": 0.54,
+          "time": 0.5506666666666666,
           "frequency": 1800,
           "cancelled": false
         },
         {
-          "time": 1.04,
+          "time": 1.0506666666666666,
           "frequency": 2400,
           "cancelled": false
         }
       ],
       "meterInterval": 0.5,
+      "meterChangedAt": 0.672,
       "audio": {
         "simulated": false,
-        "meterChanged": 0.6213333333333333,
+        "meterChanged": 0.672,
         "starts": [
           {
-            "time": 0.04,
+            "time": 0.050666666666666665,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 0.54,
+            "time": 0.5506666666666666,
             "frequency": 1800,
             "cancelled": false
           },
           {
-            "time": 1.04,
+            "time": 1.0506666666666666,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 1.54,
+            "time": 1.5506666666666666,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 1.915,
+            "time": 1.9256666666666666,
             "frequency": 1200,
             "cancelled": false
           }
@@ -507,9 +508,10 @@
         }
       ],
       "meterInterval": 0.5,
+      "meterChangedAt": 0.672,
       "audio": {
         "simulated": false,
-        "meterChanged": 0.64,
+        "meterChanged": 0.672,
         "starts": [
           {
             "time": 0.050666666666666665,
@@ -805,48 +807,59 @@
       "minimumUnselected": 12.513545077236827,
       "meterStarts": [
         {
-          "time": 0.187,
+          "time": 0.219,
           "frequency": 2400,
           "cancelled": false
         },
         {
-          "time": 0.687,
+          "time": 0.719,
           "frequency": 1800,
           "cancelled": false
         },
         {
-          "time": 1.187,
+          "time": 1.2839999999999998,
+          "frequency": 1800,
+          "cancelled": false
+        },
+        {
+          "time": 1.7839999999999998,
           "frequency": 2400,
           "cancelled": false
         }
       ],
       "meterInterval": 0.5,
+      "meterChangedAt": 1.299,
       "audio": {
         "simulated": true,
-        "meterChanged": 0.791,
+        "meterChanged": 1.299,
         "starts": [
           {
-            "time": 0.187,
+            "time": 0.219,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 0.687,
+            "time": 0.719,
             "frequency": 1800,
             "cancelled": false
           },
           {
-            "time": 1.187,
+            "time": 1.2839999999999998,
+            "frequency": 1800,
+            "cancelled": false
+          },
+          {
+            "time": 1.7839999999999998,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 1.687,
+            "time": 2.312,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 2.0620000000000003,
+            "time": 2.687,
             "frequency": 1200,
             "cancelled": false
           }
@@ -1119,48 +1132,64 @@
       "minimumUnselected": 11.179929054907054,
       "meterStarts": [
         {
-          "time": 0.05,
+          "time": 0.091,
           "frequency": 2400,
           "cancelled": false
         },
         {
-          "time": 0.55,
+          "time": 0.591,
           "frequency": 1800,
           "cancelled": false
         },
         {
-          "time": 1.05,
+          "time": 1.091,
+          "frequency": 1800,
+          "cancelled": false
+        },
+        {
+          "time": 1.591,
           "frequency": 2400,
           "cancelled": false
         }
       ],
       "meterInterval": 0.5,
+      "meterChangedAt": 1.379,
       "audio": {
         "simulated": true,
-        "meterChanged": 0.656,
+        "meterChanged": 1.379,
         "starts": [
           {
-            "time": 0.05,
+            "time": 0.091,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 0.55,
+            "time": 0.591,
             "frequency": 1800,
             "cancelled": false
           },
           {
-            "time": 1.05,
+            "time": 1.091,
+            "frequency": 1800,
+            "cancelled": false
+          },
+          {
+            "time": 1.591,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 1.55,
+            "time": 2.146,
+            "frequency": 1800,
+            "cancelled": false
+          },
+          {
+            "time": 2.646,
             "frequency": 2400,
             "cancelled": false
           },
           {
-            "time": 1.925,
+            "time": 3.021,
             "frequency": 1200,
             "cancelled": false
           }

@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22T04:10:11.099Z",
+  "previous": "80",
+  "attemptedDelete": "",
+  "afterDelete": "80",
+  "bpmCauseReproduced": true,
+  "oldCodeGain": 0.18,
+  "realIphoneSilenceCause": "Unconfirmed: session route/mute behavior, interruption and physical output require owner device verification"
+}

@@ -551,3 +551,65 @@ small {
 .section-head h3 {
   margin: 0;
 }
+.metro-controls {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+.metro-tempo {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 52px;
+  align-items: end;
+  gap: 10px;
+}
+.metro-tempo input {
+  font-size: 22px;
+  text-align: center;
+  min-width: 0;
+}
+.metro-spin {
+  min-width: 48px;
+  min-height: 52px;
+  font-size: 24px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.metro-rhythms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.metro-rhythms button {
+  min-height: 64px;
+  background: var(--paper, #f7f8f4);
+  color: #234b3a;
+  border: 1px solid #c8d5ca;
+}
+.metro-rhythms button[aria-pressed="true"] {
+  background: #315f4c;
+  color: white;
+}
+.metro-pattern {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.metro-pattern-beat {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+}
+.metro-pattern i {
+  display: block;
+  height: 7px;
+  background: currentColor;
+  border-radius: 2px;
+}
+.metronome details input {
+  font-size: 16px;
+}

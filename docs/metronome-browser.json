@@ -1,0 +1,173 @@
+{
+  "url": "http://127.0.0.1:4173/mylife/",
+  "at": "2026-12-22T04:21:33.724Z",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browsers": [
+    {
+      "name": "chromium",
+      "errors": [],
+      "checks": [
+        "Touch BPM blank replacement/clamping; 48px ±1; hold repeat/acceleration; release/leave/cancel/blur/pagehide/hidden stop",
+        "One running AudioContext; live BPM/rhythm changes have ordered non-overlapping onsets; suspended recovery; stop cancels scheduling",
+        "Custom rhythm save/delete, persisted BPM/meter/rhythm/volume and every prior synthetic record preserved",
+        "Actual click renderer OfflineAudioContext 44.1/48kHz, 300 BPM six subdivisions: near-full-scale unclipped; volume 0 silent"
+      ],
+      "spinHold": {
+        "requestedMs": 2300,
+        "start": 80,
+        "beforeRelease": 127
+      },
+      "audio": {
+        "contexts": 1,
+        "starts": [
+          {
+            "time": 0.04,
+            "now": 0,
+            "frequency": 2400,
+            "cancelled": true
+          },
+          {
+            "time": 0.04,
+            "now": 0,
+            "frequency": 2400,
+            "cancelled": true
+          },
+          {
+            "time": 0.04,
+            "now": 0,
+            "frequency": 2400,
+            "cancelled": false
+          },
+          {
+            "time": 0.12333333333333332,
+            "now": 0,
+            "frequency": 1200,
+            "cancelled": false
+          },
+          {
+            "time": 0.3733333333333333,
+            "now": 0.33066666666666666,
+            "frequency": 1800,
+            "cancelled": false
+          },
+          {
+            "time": 0.4566666666666666,
+            "now": 0.33066666666666666,
+            "frequency": 1200,
+            "cancelled": false
+          },
+          {
+            "time": 0.7066666666666666,
+            "now": 0.6506666666666666,
+            "frequency": 1800,
+            "cancelled": false
+          },
+          {
+            "time": 0.7899999999999999,
+            "now": 0.6613333333333333,
+            "frequency": 1200,
+            "cancelled": false
+          },
+          {
+            "time": 0.8733333333333332,
+            "now": 0.6613333333333333,
+            "frequency": 1200,
+            "cancelled": false
+          },
+          {
+            "time": 0.9566666666666666,
+            "now": 0.6613333333333333,
+            "frequency": 1200,
+            "cancelled": false
+          },
+          {
+            "time": 1.0399999999999998,
+            "now": 0.992,
+            "frequency": 1800,
+            "cancelled": false
+          },
+          {
+            "time": 1.123333333333333,
+            "now": 0.992,
+            "frequency": 1200,
+            "cancelled": false
+          },
+          {
+            "time": 1.2066666666666666,
+            "now": 0.992,
+            "frequency": 1200,
+            "cancelled": false
+          },
+          {
+            "time": 1.2899999999999998,
+            "now": 0.992,
+            "frequency": 1200,
+            "cancelled": false
+          }
+        ],
+        "resumes": [
+          {
+            "gesture": true,
+            "state": "running"
+          }
+        ],
+        "mediaPlays": 1,
+        "audioSession": null,
+        "state": "running"
+      },
+      "waveform": [
+        {
+          "sampleRate": 44100,
+          "volume": 100,
+          "peak": 0.9799439907073975,
+          "rms": 0.20528565613633631,
+          "clippedSamples": 0
+        },
+        {
+          "sampleRate": 44100,
+          "volume": 0,
+          "peak": 0,
+          "rms": 0,
+          "clippedSamples": 0
+        },
+        {
+          "sampleRate": 48000,
+          "volume": 100,
+          "peak": 0.9800000190734863,
+          "rms": 0.2052879020468527,
+          "clippedSamples": 0
+        },
+        {
+          "sampleRate": 48000,
+          "volume": 0,
+          "peak": 0,
+          "rms": 0,
+          "clippedSamples": 0
+        }
+      ]
+    },
+    {
+      "name": "webkit",
+      "errors": [],
+      "checks": [
+        "Touch BPM blank replacement/clamping; 48px ±1; hold repeat/acceleration; release/leave/cancel/blur/pagehide/hidden stop",
+        "Custom rhythm save/delete, persisted BPM/meter/rhythm/volume and every prior synthetic record preserved"
+      ],
+      "spinHold": {
+        "requestedMs": 2300,
+        "start": 80,
+        "beforeRelease": 131
+      },
+      "audio": {
+        "unavailable": true,
+        "reason": "This installed Windows WebKit build exposes no AudioContext; native audio cannot be verified here"
+      },
+      "waveform": []
+    }
+  ],
+  "realIphoneSoundVerified": false,
+  "systemVolumeOrMuteChanged": false
+}

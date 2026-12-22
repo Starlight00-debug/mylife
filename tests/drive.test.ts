@@ -12,6 +12,7 @@ import { base, db, names, setSetting } from "../src/data";
 import { exportBackup } from "../src/backup";
 let drive: typeof import("../src/drive");
 let requestedScope = "";
+let includeGrantedScopes: boolean | undefined;
 beforeAll(async () => {
   vi.stubEnv("VITE_GOOGLE_CLIENT_ID", "unit-test-placeholder");
   drive = await import("../src/drive");
@@ -24,9 +25,11 @@ beforeEach(async () => {
         oauth2: {
           initTokenClient: (options: {
             scope: string;
+            include_granted_scopes?: boolean;
             callback: (r: unknown) => void;
           }) => {
             requestedScope = options.scope;
+            includeGrantedScopes = options.include_granted_scopes;
             return {
               requestAccessToken: () =>
                 options.callback({
@@ -55,6 +58,12 @@ const json = (value: unknown) =>
     headers: { "Content-Type": "application/json" },
   });
 describe("Google Drive adapter with mocked GIS and HTTP (no real authentication)", () => {
+  it("explicitly disables cumulative grants and requests only Drive appdata", () => {
+    expect(includeGrantedScopes).toBe(false);
+    expect(requestedScope.split(/\s+/)).toEqual([
+      "https://www.googleapis.com/auth/drive.appdata",
+    ]);
+  });
   it("requests only appdata scope and never persists the access token", async () => {
     expect(requestedScope).toBe(
       "https://www.googleapis.com/auth/drive.appdata",

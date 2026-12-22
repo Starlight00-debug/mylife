@@ -346,6 +346,10 @@ try {
       "Client ID mismatch; values withheld",
     );
     assert.deepEqual(request.scopes, [scope]);
+    assert.equal(
+      new URL(request.sanitizedUrl).searchParams.get("include_granted_scopes"),
+      "false",
+    );
   }
   const email = popup
     .locator(
@@ -367,6 +371,9 @@ try {
       ? (await email.inputValue()) === ""
       : null,
     nestedUrlScopes: windowScopes,
+    nestedIncludeGrantedScopes: nested.searchParams.get(
+      "include_granted_scopes",
+    ),
     permissionConsentScreenVerified: false,
   };
   if (
@@ -386,11 +393,12 @@ try {
     result.popup.signInTextVisible && result.popup.emailFieldVisible,
     "A normal unsigned-in login form was not observable",
   );
+  assert.equal(result.popup.nestedIncludeGrantedScopes, "false");
   check(
     "Real Google sign-in popup opens in a fresh unsigned-in context without origin_mismatch or invalid_client",
   );
   check(
-    "Actual OAuth request uses the configured ID and only drive.appdata; no account or consent action performed",
+    "Actual OAuth request and popup URL disable cumulative grants and use only drive.appdata; no account or consent action performed",
   );
   await popup.close();
   await context.close();

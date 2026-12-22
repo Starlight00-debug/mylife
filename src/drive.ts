@@ -17,6 +17,7 @@ type GIS = {
       initTokenClient: (options: {
         client_id: string;
         scope: string;
+        include_granted_scopes: boolean;
         callback: (r: TokenResponse) => void;
         error_callback: (e: { type: string }) => void;
       }) => TokenClient;
@@ -80,6 +81,7 @@ export async function connect(silent = false) {
     const client = window.google!.accounts.oauth2.initTokenClient({
       client_id: clientId,
       scope,
+      include_granted_scopes: false,
       callback: (r) => {
         if (r.error || !r.access_token) {
           reject(new Error(r.error ?? "인증 실패"));

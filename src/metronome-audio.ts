@@ -87,6 +87,7 @@ export class BeatClock {
   count = 0;
   group = 0;
   rhythm = "";
+  meter = "";
   constructor(start: number) {
     this.next = start;
   }
@@ -94,9 +95,11 @@ export class BeatClock {
     const r =
       [...rhythms, ...config.custom].find((r) => r.id === config.rhythm) ??
       rhythms[0];
-    if (this.rhythm !== r.id) {
+    if (this.rhythm !== r.id || this.meter !== config.meter) {
+      this.count = 0;
       this.group = 0;
       this.rhythm = r.id;
+      this.meter = config.meter;
     }
     const grouped = r.beats.length > 1;
     const step = grouped
@@ -253,6 +256,7 @@ export class MetroAudio {
         count: clock.count,
         group: clock.group,
         rhythm: clock.rhythm,
+        meter: clock.meter,
       });
       const pending = {
         clock: checkpoint,

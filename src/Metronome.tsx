@@ -93,7 +93,12 @@ function Spin({
     </button>
   );
 }
-export function Metronome() {
+export type MetroView = { playing: boolean; bpm: number; visible: boolean };
+export type MetroControls = {
+  onState?: (state: MetroView) => void;
+  stopSignal?: number;
+};
+export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
   const [config, setConfig] = useState<MetroSettings>(defaults),
     [raw, setRaw] = useState("80"),
     [ready, setReady] = useState(false);
@@ -106,6 +111,28 @@ export function Metronome() {
   const current = useRef(config),
     engine = useRef<MetroAudio | null>(null);
   const draft = useRef("80");
+  const host = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) =>
+      setVisible(
+        entry.isIntersecting &&
+          entry.intersectionRect.height > 0 &&
+          entry.intersectionRect.width > 0,
+      ),
+    );
+    if (host.current) observer.observe(host.current);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    onState?.({ playing, bpm: config.bpm, visible });
+  }, [playing, config.bpm, visible, onState]);
+  useEffect(() => {
+    if (!stopSignal) return;
+    engine.current?.close();
+    engine.current = null;
+    setPlaying(false);
+  }, [stopSignal]);
   useEffect(() => {
     let mounted = true;
     void setting("metronome").then((value) => {
@@ -149,189 +176,196 @@ export function Metronome() {
     update({ bpm });
   };
   return (
-    <Card className="metronome">
-      <div className="section-head">
-        <h3>나의 리듬, 메트로놈</h3>
-        <span className="pill" aria-live="off">
-          {playing ? `${beat + 1} 박` : "준비"}
-        </span>
-      </div>
-      <fieldset disabled={!ready} className="metro-controls">
-        <div className="metro-tempo">
-          <Spin direction={-1} change={change} />
-          <Field label="템포 (BPM)">
-            <input
-              type="text"
-              inputMode="numeric"
-              pattern="-?[0-9]*"
-              enterKeyHint="done"
-              value={raw}
-              onChange={(e) => {
-                if (/^-?\d*$/.test(e.target.value)) {
-                  draft.current = e.target.value;
-                  setRaw(e.target.value);
-                }
-              }}
-              onBlur={commit}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.blur();
-              }}
-            />
-          </Field>
-          <Spin direction={1} change={change} />
+    <div ref={host}>
+      <Card className="metronome">
+        <div className="section-head">
+          <h3>나의 리듬, 메트로놈</h3>
+          <span className="pill" aria-live="off">
+            {playing ? `${beat + 1} 박` : "준비"}
+          </span>
         </div>
-        <div className="split">
-          <Field label="박자">
-            <select
-              value={config.meter}
-              onChange={(e) => update({ meter: e.target.value })}
-            >
-              {["2/4", "3/4", "4/4", "6/8"].map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label={`음량 (${config.volume})`}>
-            <input
-              aria-label="메트로놈 음량"
-              type="range"
-              min="0"
-              max="100"
-              value={config.volume}
-              onChange={(e) => update({ volume: Number(e.target.value) })}
-            />
-          </Field>
-        </div>
-        <p className="muted">BPM 20~300 · 6/8은 8분음표 한 개가 한 박</p>
-        <div className="metro-rhythms" role="group" aria-label="리듬">
-          {[...rhythms, ...config.custom].map((r) => (
-            <button
-              type="button"
-              key={r.id}
-              aria-pressed={r.id === config.rhythm}
-              onClick={() => update({ rhythm: r.id })}
-            >
-              <span>{r.name}</span>
-              <span
-                className="metro-pattern"
-                aria-label={r.beats.map((b) => b.join(" + ")).join(" / ")}
+        <fieldset disabled={!ready} className="metro-controls">
+          <div className="metro-tempo">
+            <Spin direction={-1} change={change} />
+            <Field label="템포 (BPM)">
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="-?[0-9]*"
+                enterKeyHint="done"
+                value={raw}
+                onChange={(e) => {
+                  if (/^-?\d*$/.test(e.target.value)) {
+                    draft.current = e.target.value;
+                    setRaw(e.target.value);
+                  }
+                }}
+                onBlur={commit}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
+                }}
+              />
+            </Field>
+            <Spin direction={1} change={change} />
+          </div>
+          <div className="split">
+            <Field label="박자">
+              <select
+                value={config.meter}
+                onChange={(e) => update({ meter: e.target.value })}
               >
-                {r.beats.map((b, i) => (
-                  <span className="metro-pattern-beat" key={i}>
-                    {b.map((length, j) => (
-                      <i key={j} style={{ flex: length }} />
-                    ))}
-                  </span>
+                {["2/4", "3/4", "4/4", "6/8"].map((m) => (
+                  <option key={m}>{m}</option>
                 ))}
-              </span>
-            </button>
-          ))}
-        </div>
-        <details>
-          <summary>직접 만들기</summary>
-          <Field label="리듬 이름">
-            <input value={name} onChange={(e) => setName(e.target.value)} />
-          </Field>
-          <Field label="박마다 음 수 (1~6, 최대 8박)">
-            <input
-              value={pattern}
-              onChange={(e) => setPattern(e.target.value)}
-              placeholder="1-3-1"
-            />
-          </Field>
-          <button
-            type="button"
-            onClick={() => {
-              const r = customRhythm(name, pattern);
-              if (!r) {
-                setError(
-                  "이름과 1~6의 음 수를 최대 8박까지 입력하세요. 예: 1-3-1",
-                );
-                return;
-              }
-              update({ custom: [...current.current.custom, r], rhythm: r.id });
-              setName("");
-              setError("");
-            }}
-          >
-            리듬 저장
-          </button>
-          {config.custom.map((r) => (
-            <div className="section-head" key={r.id}>
-              <span>{r.name}</span>
+              </select>
+            </Field>
+            <Field label={`음량 (${config.volume})`}>
+              <input
+                aria-label="메트로놈 음량"
+                type="range"
+                min="0"
+                max="100"
+                value={config.volume}
+                onChange={(e) => update({ volume: Number(e.target.value) })}
+              />
+            </Field>
+          </div>
+          <p className="muted">BPM 20~300 · 6/8은 8분음표 한 개가 한 박</p>
+          <div className="metro-rhythms" role="group" aria-label="리듬">
+            {[...rhythms, ...config.custom].map((r) => (
               <button
                 type="button"
-                className="text-button danger"
-                aria-label={`${r.name} 리듬 삭제`}
-                onClick={() =>
-                  update({
-                    custom: current.current.custom.filter((c) => c.id !== r.id),
-                    ...(current.current.rhythm === r.id
-                      ? { rhythm: "basic" }
-                      : {}),
-                  })
-                }
+                key={r.id}
+                aria-pressed={r.id === config.rhythm}
+                onClick={() => update({ rhythm: r.id })}
               >
-                삭제
+                <span>{r.name}</span>
+                <span
+                  className="metro-pattern"
+                  aria-label={r.beats.map((b) => b.join(" + ")).join(" / ")}
+                >
+                  {r.beats.map((b, i) => (
+                    <span className="metro-pattern-beat" key={i}>
+                      {b.map((length, j) => (
+                        <i key={j} style={{ flex: length }} />
+                      ))}
+                    </span>
+                  ))}
+                </span>
               </button>
-            </div>
-          ))}
-        </details>
-        <button
-          type="button"
-          disabled={starting}
-          onClick={() => {
-            commit();
-            if (playing) {
-              engine.current?.close();
-              engine.current = null;
-              setPlaying(false);
-              return;
-            }
-            try {
-              const audio = new MetroAudio(
-                () => current.current,
-                (p) => setBeat(p.beat),
-                () =>
+            ))}
+          </div>
+          <details>
+            <summary>직접 만들기</summary>
+            <Field label="리듬 이름">
+              <input value={name} onChange={(e) => setName(e.target.value)} />
+            </Field>
+            <Field label="박마다 음 수 (1~6, 최대 8박)">
+              <input
+                value={pattern}
+                onChange={(e) => setPattern(e.target.value)}
+                placeholder="1-3-1"
+              />
+            </Field>
+            <button
+              type="button"
+              onClick={() => {
+                const r = customRhythm(name, pattern);
+                if (!r) {
                   setError(
-                    "오디오가 중단되었습니다. 시작 버튼으로 다시 시도하세요.",
-                  ),
-              );
-              engine.current = audio;
-              setStarting(true);
-              setError("");
-              void audio
-                .start()
-                .then(() => {
-                  if (engine.current === audio) setPlaying(true);
-                })
-                .catch(() => {
-                  if (engine.current === audio) {
-                    audio.close();
-                    engine.current = null;
-                    setError(
-                      "오디오를 시작하지 못했습니다. 시작 버튼으로 다시 시도하세요.",
-                    );
+                    "이름과 1~6의 음 수를 최대 8박까지 입력하세요. 예: 1-3-1",
+                  );
+                  return;
+                }
+                update({
+                  custom: [...current.current.custom, r],
+                  rhythm: r.id,
+                });
+                setName("");
+                setError("");
+              }}
+            >
+              리듬 저장
+            </button>
+            {config.custom.map((r) => (
+              <div className="section-head" key={r.id}>
+                <span>{r.name}</span>
+                <button
+                  type="button"
+                  className="text-button danger"
+                  aria-label={`${r.name} 리듬 삭제`}
+                  onClick={() =>
+                    update({
+                      custom: current.current.custom.filter(
+                        (c) => c.id !== r.id,
+                      ),
+                      ...(current.current.rhythm === r.id
+                        ? { rhythm: "basic" }
+                        : {}),
+                    })
                   }
-                })
-                .finally(() => setStarting(false));
-            } catch {
-              setError("이 브라우저에서 오디오를 시작할 수 없습니다.");
-            }
-          }}
-        >
-          {starting
-            ? "오디오 준비 중"
-            : playing
-              ? "메트로놈 정지"
-              : "메트로놈 시작"}
-        </button>
-      </fieldset>
-      <p className="muted">
-        강박·보통 박·박 사이 음을 구분해요. 여러 박 리듬은 묶음 첫 음이
-        강박이에요.
-      </p>
-      {error && <p role="alert">{error}</p>}
-    </Card>
+                >
+                  삭제
+                </button>
+              </div>
+            ))}
+          </details>
+          <button
+            type="button"
+            disabled={starting}
+            onClick={() => {
+              commit();
+              if (playing) {
+                engine.current?.close();
+                engine.current = null;
+                setPlaying(false);
+                return;
+              }
+              try {
+                const audio = new MetroAudio(
+                  () => current.current,
+                  (p) => setBeat(p.beat),
+                  () =>
+                    setError(
+                      "오디오가 중단되었습니다. 시작 버튼으로 다시 시도하세요.",
+                    ),
+                );
+                engine.current = audio;
+                setStarting(true);
+                setError("");
+                void audio
+                  .start()
+                  .then(() => {
+                    if (engine.current === audio) setPlaying(true);
+                  })
+                  .catch(() => {
+                    if (engine.current === audio) {
+                      audio.close();
+                      engine.current = null;
+                      setError(
+                        "오디오를 시작하지 못했습니다. 시작 버튼으로 다시 시도하세요.",
+                      );
+                    }
+                  })
+                  .finally(() => setStarting(false));
+              } catch {
+                setError("이 브라우저에서 오디오를 시작할 수 없습니다.");
+              }
+            }}
+          >
+            {starting
+              ? "오디오 준비 중"
+              : playing
+                ? "메트로놈 정지"
+                : "메트로놈 시작"}
+          </button>
+        </fieldset>
+        <p className="muted">
+          강박·보통 박·박 사이 음을 구분해요. 여러 박 리듬은 묶음 첫 음이
+          강박이에요.
+        </p>
+        {error && <p role="alert">{error}</p>}
+      </Card>
+    </div>
   );
 }

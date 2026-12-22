@@ -128,6 +128,62 @@ it("changes tempo/rhythm at the next beat without duplicate boundaries or restar
   ).toEqual([1.5, 1.625]);
   expect(clock.next).toBe(2);
 });
+it("restarts meter and rhythm on the next boundary with exactly one first accent, while BPM alone keeps beat position", () => {
+  const clock = new BeatClock(0),
+    base = { ...defaults, bpm: 120 };
+  expect(clock.take(base)[0]).toMatchObject({
+    time: 0,
+    kind: "accent",
+    beat: 0,
+  });
+  expect(clock.take(base)[0]).toMatchObject({
+    time: 0.5,
+    kind: "beat",
+    beat: 1,
+  });
+  expect(clock.take({ ...base, meter: "3/4" })[0]).toMatchObject({
+    time: 1,
+    kind: "accent",
+    beat: 0,
+  });
+  expect(clock.take({ ...base, meter: "3/4", bpm: 60 })[0]).toMatchObject({
+    time: 1.5,
+    kind: "beat",
+    beat: 1,
+  });
+  const grouped = clock.take({ ...base, meter: "3/4", rhythm: "1-3-1" });
+  expect(grouped).toEqual([{ time: 2.5, kind: "accent", beat: 0 }]);
+  expect(clock.take({ ...base, meter: "6/8", rhythm: "1-3-1" })).toEqual([
+    { time: 3, kind: "accent", beat: 0 },
+  ]);
+  const dotted = clock.take({ ...base, meter: "6/8", rhythm: "dotted" });
+  expect(dotted).toEqual([
+    { time: 3.5, kind: "accent", beat: 0 },
+    { time: 3.875, kind: "sub", beat: 0 },
+  ]);
+  expect(new Set([...grouped, ...dotted].map((p) => p.time)).size).toBe(3);
+});
+it("keeps the pending boundary and timing when restoring a queued meter/rhythm checkpoint", () => {
+  const c = { ...defaults, bpm: 120 },
+    clock = new BeatClock(0);
+  clock.take(c);
+  clock.take(c);
+  const queued = Object.assign(new BeatClock(clock.next), {
+    count: clock.count,
+    group: clock.group,
+    rhythm: clock.rhythm,
+    meter: clock.meter,
+  });
+  const old = clock.take(c);
+  const replacement = queued.take({ ...c, meter: "6/8", rhythm: "dotted" });
+  expect(replacement[0]).toEqual({
+    time: old[0].time,
+    kind: "accent",
+    beat: 0,
+  });
+  expect(replacement.map((p) => p.time)).toEqual([1, 1.375]);
+  expect(queued.next).toBe(clock.next);
+});
 it("replans an already queued future beat for last-moment edits without stopping the sounding beat", () => {
   const future = { stop: vi.fn() },
     sounding = { stop: vi.fn() },

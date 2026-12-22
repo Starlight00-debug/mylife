@@ -1,0 +1,1262 @@
+{
+  "url": "http://127.0.0.1:4173/mylife/",
+  "at": "2026-12-22T05:05:56.850Z",
+  "round": 1,
+  "browsers": [
+    {
+      "name": "chromium",
+      "theme": "light",
+      "errors": [],
+      "contrast": [
+        {
+          "name": "기본",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "8분",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "셋잇단",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "16분",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "붓점",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "반붓점",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "1-3-1",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "대비 확인",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "기본",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "8분",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "셋잇단",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "16분",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "붓점",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "반붓점",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "1-3-1",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "대비 확인",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        }
+      ],
+      "checks": [
+        "Meter next boundary first accent; live rhythm changes preserve ordered, non-overlapping scheduled onsets",
+        "Playback survives home/workout/settings/scroll; compact BPM and stop; no duplicate with visible card; content clipped above dock at 320/375/390/430 and landscape; remote stop cancels scheduling"
+      ],
+      "minimumSelected": 7.312390941434526,
+      "minimumUnselected": 12.513545077236827,
+      "meterStarts": [
+        {
+          "time": 0.050666666666666665,
+          "frequency": 2400,
+          "cancelled": false
+        },
+        {
+          "time": 0.5506666666666666,
+          "frequency": 1800,
+          "cancelled": false
+        },
+        {
+          "time": 1.0506666666666666,
+          "frequency": 2400,
+          "cancelled": false
+        }
+      ],
+      "audio": {
+        "simulated": false,
+        "meterChanged": 0.64,
+        "starts": [
+          {
+            "time": 0.050666666666666665,
+            "frequency": 2400,
+            "cancelled": false
+          },
+          {
+            "time": 0.5506666666666666,
+            "frequency": 1800,
+            "cancelled": false
+          },
+          {
+            "time": 1.0506666666666666,
+            "frequency": 2400,
+            "cancelled": false
+          },
+          {
+            "time": 1.5506666666666666,
+            "frequency": 2400,
+            "cancelled": false
+          },
+          {
+            "time": 1.9256666666666666,
+            "frequency": 1200,
+            "cancelled": false
+          }
+        ]
+      },
+      "geometry": [
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 296
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 320,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 351
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 375,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 366
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 390,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 406
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 430,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 260,
+            "bottom": 307,
+            "left": 86,
+            "right": 758
+          },
+          "nav": {
+            "top": 315,
+            "bottom": 390
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 260
+          },
+          "width": 844,
+          "checkedControls": 7
+        }
+      ]
+    },
+    {
+      "name": "chromium",
+      "theme": "dark",
+      "errors": [],
+      "contrast": [
+        {
+          "name": "기본",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "8분",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "셋잇단",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "16분",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "붓점",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "반붓점",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "1-3-1",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "대비 확인",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "기본",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "8분",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "셋잇단",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "16분",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "붓점",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "반붓점",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "1-3-1",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "대비 확인",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        }
+      ],
+      "checks": [
+        "Meter next boundary first accent; live rhythm changes preserve ordered, non-overlapping scheduled onsets",
+        "Playback survives home/workout/settings/scroll; compact BPM and stop; no duplicate with visible card; content clipped above dock at 320/375/390/430 and landscape; remote stop cancels scheduling"
+      ],
+      "minimumSelected": 7.312390941434526,
+      "minimumUnselected": 11.179929054907054,
+      "meterStarts": [
+        {
+          "time": 0.050666666666666665,
+          "frequency": 2400,
+          "cancelled": false
+        },
+        {
+          "time": 0.5506666666666666,
+          "frequency": 1800,
+          "cancelled": false
+        },
+        {
+          "time": 1.0506666666666666,
+          "frequency": 2400,
+          "cancelled": false
+        }
+      ],
+      "audio": {
+        "simulated": false,
+        "meterChanged": 0.64,
+        "starts": [
+          {
+            "time": 0.050666666666666665,
+            "frequency": 2400,
+            "cancelled": false
+          },
+          {
+            "time": 0.5506666666666666,
+            "frequency": 1800,
+            "cancelled": false
+          },
+          {
+            "time": 1.0506666666666666,
+            "frequency": 2400,
+            "cancelled": false
+          },
+          {
+            "time": 1.5506666666666666,
+            "frequency": 2400,
+            "cancelled": false
+          },
+          {
+            "time": 1.9256666666666666,
+            "frequency": 1200,
+            "cancelled": false
+          }
+        ]
+      },
+      "geometry": [
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 296
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 320,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 351
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 375,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 366
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 390,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 406
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 430,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 260,
+            "bottom": 307,
+            "left": 86,
+            "right": 758
+          },
+          "nav": {
+            "top": 315,
+            "bottom": 390
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 260
+          },
+          "width": 844,
+          "checkedControls": 7
+        }
+      ]
+    },
+    {
+      "name": "webkit",
+      "theme": "light",
+      "errors": [],
+      "contrast": [
+        {
+          "name": "기본",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "8분",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "셋잇단",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "16분",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "붓점",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "반붓점",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "1-3-1",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "대비 확인",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "기본",
+          "selected": false,
+          "color": "rgb(35, 56, 47)",
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(35, 56, 47)",
+          "textRatio": 12.513545077236827,
+          "barRatio": 12.513545077236827
+        },
+        {
+          "name": "8분",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "셋잇단",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "16분",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "붓점",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "반붓점",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "1-3-1",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "대비 확인",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(227, 232, 223)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        }
+      ],
+      "checks": [
+        "Meter next boundary first accent; live rhythm changes preserve ordered, non-overlapping scheduled onsets",
+        "Playback survives home/workout/settings/scroll; compact BPM and stop; no duplicate with visible card; content clipped above dock at 320/375/390/430 and landscape; remote stop cancels scheduling"
+      ],
+      "minimumSelected": 7.312390941434526,
+      "minimumUnselected": 12.513545077236827,
+      "meterStarts": [
+        {
+          "time": 0.086,
+          "frequency": 2400,
+          "cancelled": false
+        },
+        {
+          "time": 0.586,
+          "frequency": 1800,
+          "cancelled": false
+        },
+        {
+          "time": 1.0859999999999999,
+          "frequency": 2400,
+          "cancelled": false
+        }
+      ],
+      "audio": {
+        "simulated": true,
+        "meterChanged": 0.68,
+        "starts": [
+          {
+            "time": 0.086,
+            "frequency": 2400,
+            "cancelled": false
+          },
+          {
+            "time": 0.586,
+            "frequency": 1800,
+            "cancelled": false
+          },
+          {
+            "time": 1.0859999999999999,
+            "frequency": 2400,
+            "cancelled": false
+          },
+          {
+            "time": 1.5859999999999999,
+            "frequency": 2400,
+            "cancelled": false
+          },
+          {
+            "time": 1.9609999999999999,
+            "frequency": 1200,
+            "cancelled": false
+          }
+        ]
+      },
+      "geometry": [
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 296
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 320,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 351
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 375,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 366
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 390,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 406
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 430,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 260,
+            "bottom": 307,
+            "left": 86,
+            "right": 758
+          },
+          "nav": {
+            "top": 315,
+            "bottom": 390
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 260
+          },
+          "width": 844,
+          "checkedControls": 7
+        }
+      ]
+    },
+    {
+      "name": "webkit",
+      "theme": "dark",
+      "errors": [],
+      "contrast": [
+        {
+          "name": "기본",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "8분",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "셋잇단",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "16분",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "붓점",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "반붓점",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "1-3-1",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "대비 확인",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "기본",
+          "selected": false,
+          "color": "rgb(229, 234, 227)",
+          "background": "rgb(34, 49, 41)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(229, 234, 227)",
+          "textRatio": 11.179929054907054,
+          "barRatio": 11.179929054907054
+        },
+        {
+          "name": "8분",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "셋잇단",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "16분",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "붓점",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "반붓점",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "1-3-1",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        },
+        {
+          "name": "대비 확인",
+          "selected": true,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(49, 95, 76)",
+          "border": "rgb(52, 72, 58)",
+          "bar": "rgb(255, 255, 255)",
+          "textRatio": 7.312390941434526,
+          "barRatio": 7.312390941434526
+        }
+      ],
+      "checks": [
+        "Meter next boundary first accent; live rhythm changes preserve ordered, non-overlapping scheduled onsets",
+        "Playback survives home/workout/settings/scroll; compact BPM and stop; no duplicate with visible card; content clipped above dock at 320/375/390/430 and landscape; remote stop cancels scheduling"
+      ],
+      "minimumSelected": 7.312390941434526,
+      "minimumUnselected": 11.179929054907054,
+      "meterStarts": [
+        {
+          "time": 0.046,
+          "frequency": 2400,
+          "cancelled": false
+        },
+        {
+          "time": 0.546,
+          "frequency": 1800,
+          "cancelled": false
+        },
+        {
+          "time": 1.046,
+          "frequency": 2400,
+          "cancelled": false
+        }
+      ],
+      "audio": {
+        "simulated": true,
+        "meterChanged": 0.635,
+        "starts": [
+          {
+            "time": 0.046,
+            "frequency": 2400,
+            "cancelled": false
+          },
+          {
+            "time": 0.546,
+            "frequency": 1800,
+            "cancelled": false
+          },
+          {
+            "time": 1.046,
+            "frequency": 2400,
+            "cancelled": false
+          },
+          {
+            "time": 1.546,
+            "frequency": 2400,
+            "cancelled": false
+          },
+          {
+            "time": 1.921,
+            "frequency": 1200,
+            "cancelled": false
+          }
+        ]
+      },
+      "geometry": [
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 296
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 320,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 351
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 375,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 366
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 390,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 714,
+            "bottom": 761,
+            "left": 24,
+            "right": 406
+          },
+          "nav": {
+            "top": 769,
+            "bottom": 844
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 714
+          },
+          "width": 430,
+          "checkedControls": 7
+        },
+        {
+          "mini": {
+            "top": 260,
+            "bottom": 307,
+            "left": 86,
+            "right": 758
+          },
+          "nav": {
+            "top": 315,
+            "bottom": 390
+          },
+          "scroll": {
+            "top": 0,
+            "bottom": 260
+          },
+          "width": 844,
+          "checkedControls": 7
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Windows WebKit audio is simulated for UI-only playback state; no real iPhone sound or system settings checked."
+  ]
+}

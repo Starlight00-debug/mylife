@@ -1,4 +1,4 @@
-import { Metronome } from "./Metronome";
+import { Metronome, type MetroControls } from "./Metronome";
 import { useState } from "react";
 import {
   base,
@@ -27,10 +27,12 @@ const newPractice = (): Practice => ({
 export default function Piano({
   quick = "",
   tick = 0,
+  onState,
+  stopSignal,
 }: {
   quick?: string;
   tick?: number;
-}) {
+} & MetroControls) {
   const pieces = useRows("pianoPieces"),
     practices = useRows("pianoPractices"),
     start = Number(useSetting("week", "1"));
@@ -47,7 +49,7 @@ export default function Piano({
           setDraft((d) => ({ ...(d ?? newPractice()), minutes }))
         }
       />
-      <Metronome />
+      <Metronome onState={onState} stopSignal={stopSignal} />
       {message && (
         <p className="notice" role="status">
           {message}

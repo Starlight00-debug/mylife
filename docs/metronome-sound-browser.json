@@ -1,6 +1,6 @@
 {
-  "url": "http://127.0.0.1:4173/mylife/",
-  "at": "2026-12-22T10:09:35.378Z",
+  "url": "https://starlight00-debug.github.io/mylife/",
+  "at": "2026-12-22T10:20:05.486Z",
   "browsers": [
     {
       "name": "chromium",
@@ -13,14 +13,14 @@
       ],
       "playingSelection": {
         "before": {
-          "at": 0.2613333333333333,
+          "at": 0.752,
           "events": [
             {
               "context": 0,
               "time": 0.050666666666666665,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 1.4285999999642371,
+              "globalStart": 2.2539000000357627,
               "peak": 0.009800000116229057
             },
             {
@@ -28,7 +28,7 @@
               "time": 1.0506666666666666,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 2.437599999964237,
+              "globalStart": 3.2609999999999997,
               "peak": 0.007400000002235174
             },
             {
@@ -36,7 +36,7 @@
               "time": 2.050666666666667,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 3.442899999976158,
+              "globalStart": 4.266300000011921,
               "peak": 0.007400000002235174
             }
           ],
@@ -49,7 +49,7 @@
               "time": 0.050666666666666665,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 1.4285999999642371,
+              "globalStart": 2.2539000000357627,
               "peak": 0.009800000116229057
             },
             {
@@ -57,7 +57,7 @@
               "time": 1.0506666666666666,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 2.4505666666428247,
+              "globalStart": 3.272866666654746,
               "peak": 0.007400000002235174
             },
             {
@@ -65,7 +65,7 @@
               "time": 2.050666666666667,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 3.446966666618983,
+              "globalStart": 4.27406666670243,
               "peak": 0.007400000002235174
             }
           ],
@@ -73,14 +73,14 @@
         }
       },
       "zeroWhilePlaying": {
-        "at": 1.1813333333333333,
+        "at": 1.6506666666666667,
         "future": [
           {
             "time": 2.050666666666667,
             "peak": 0
           }
         ],
-        "stopped": 6
+        "stopped": 4
       },
       "cache": {
         "controlled": true,
@@ -100,14 +100,14 @@
       ],
       "playingSelection": {
         "before": {
-          "at": 0.2613333333333333,
+          "at": 0.6213333333333333,
           "events": [
             {
               "context": 0,
               "time": 0.050666666666666665,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 1.0931333333452542,
+              "globalStart": 1.336300000011921,
               "peak": 0.009800000116229057
             },
             {
@@ -115,7 +115,7 @@
               "time": 1.0506666666666666,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 2.0929666666785876,
+              "globalStart": 2.3443000000119207,
               "peak": 0.007400000002235174
             },
             {
@@ -123,7 +123,7 @@
               "time": 2.050666666666667,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 3.095666666666667,
+              "globalStart": 3.349300000011921,
               "peak": 0.007400000002235174
             }
           ],
@@ -136,7 +136,7 @@
               "time": 0.050666666666666665,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 1.0931333333452542,
+              "globalStart": 1.336300000011921,
               "peak": 0.009800000116229057
             },
             {
@@ -144,7 +144,7 @@
               "time": 1.0506666666666666,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 2.0928666666547455,
+              "globalStart": 2.39836666671435,
               "peak": 0.007400000002235174
             },
             {
@@ -152,7 +152,7 @@
               "time": 2.050666666666667,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 3.0941666666666663,
+              "globalStart": 3.3998666667143502,
               "peak": 0.007400000002235174
             }
           ],
@@ -160,14 +160,14 @@
         }
       },
       "zeroWhilePlaying": {
-        "at": 1.08,
+        "at": 1.36,
         "future": [
           {
             "time": 2.050666666666667,
             "peak": 0
           }
         ],
-        "stopped": 6
+        "stopped": 5
       },
       "cache": {
         "controlled": true,
@@ -183,34 +183,130 @@
       "checks": [
         "Stopped selection previews once, rapid selections cancel prior audition, preview contexts close",
         "Playing selection replaces future subdivisions within the current beat at identical times; no added context/preview or stopped current note",
-        "Selection survives reload, fast-rhythm editing and offline cold reopening in 390x844 theme"
+        "Selection persists on WebKit online reopening; offline navigation failure explicitly recorded"
       ],
       "playingSelection": {
         "before": {
-          "at": 0.3460000000000001,
+          "at": 14.877000000000002,
           "events": [
             {
               "context": 0,
-              "time": 0.046000000000000006,
+              "time": 0.6270000000000033,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 1.504,
+              "globalStart": 37.89,
               "peak": 0.009800000116229057
             },
             {
               "context": 0,
-              "time": 1.046,
+              "time": 1.6270000000000033,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 2.5040000000000004,
+              "globalStart": 38.89,
               "peak": 0.007400000002235174
             },
             {
               "context": 0,
-              "time": 2.046,
+              "time": 2.6270000000000033,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 3.5039999999999996,
+              "globalStart": 39.89,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 3.7760000000000047,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 41.039,
+              "peak": 0.00860000029206276
+            },
+            {
+              "context": 0,
+              "time": 4.776000000000005,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 42.039,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 5.776000000000005,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 43.039,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 7.877000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 45.14,
+              "peak": 0.00860000029206276
+            },
+            {
+              "context": 0,
+              "time": 8.877000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 46.14,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 9.877000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 47.14,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 11.557000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 48.82,
+              "peak": 0.00860000029206276
+            },
+            {
+              "context": 0,
+              "time": 12.557000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 49.82,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 13.557000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 50.82,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 14.557000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 51.82000000000001,
+              "peak": 0.009800000116229057
+            },
+            {
+              "context": 0,
+              "time": 15.557000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 52.82000000000001,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 16.557000000000002,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 53.82000000000001,
               "peak": 0.007400000002235174
             }
           ],
@@ -220,26 +316,122 @@
           "events": [
             {
               "context": 0,
-              "time": 0.046000000000000006,
+              "time": 0.6270000000000033,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 1.504,
+              "globalStart": 37.89,
               "peak": 0.009800000116229057
             },
             {
               "context": 0,
-              "time": 1.046,
-              "duration": 0.06,
+              "time": 1.6270000000000033,
+              "duration": 0.15,
               "cancelled": false,
-              "globalStart": 2.5039999999999996,
+              "globalStart": 38.89,
               "peak": 0.007400000002235174
             },
             {
               "context": 0,
-              "time": 2.046,
+              "time": 2.6270000000000033,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 39.89,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 3.7760000000000047,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 41.039,
+              "peak": 0.00860000029206276
+            },
+            {
+              "context": 0,
+              "time": 4.776000000000005,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 42.039,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 5.776000000000005,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 43.039,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 7.877000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 45.14,
+              "peak": 0.00860000029206276
+            },
+            {
+              "context": 0,
+              "time": 8.877000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 46.14,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 9.877000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 47.14,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 11.557000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 48.82,
+              "peak": 0.00860000029206276
+            },
+            {
+              "context": 0,
+              "time": 12.557000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 49.82,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 13.557000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 50.82,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 14.557000000000004,
+              "duration": 0.15,
+              "cancelled": false,
+              "globalStart": 51.82000000000001,
+              "peak": 0.009800000116229057
+            },
+            {
+              "context": 0,
+              "time": 15.557000000000004,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 3.5039999999999996,
+              "globalStart": 52.82,
+              "peak": 0.007400000002235174
+            },
+            {
+              "context": 0,
+              "time": 16.557000000000002,
+              "duration": 0.06,
+              "cancelled": false,
+              "globalStart": 53.81999999999999,
               "peak": 0.007400000002235174
             }
           ],
@@ -247,20 +439,21 @@
         }
       },
       "zeroWhilePlaying": {
-        "at": 1.5530000000000002,
+        "at": 19.521,
         "future": [
           {
-            "time": 2.046,
+            "time": 19.951,
             "peak": 0
           }
         ],
-        "stopped": 5
+        "stopped": 4
       },
       "cache": {
         "controlled": true,
         "indexCached": false
       },
-      "offlineVerified": true,
+      "offlineVerified": false,
+      "offlineError": "page.goto: FetchEvent.respondWith received an error: TypeError: Load failed\nCall log:\n\u001b[2m  - navigating to \"https://starlight00-debug.github.io/mylife/\", waiting until \"load\"\u001b[22m\n",
       "simulatedAudio": true
     },
     {
@@ -270,34 +463,34 @@
       "checks": [
         "Stopped selection previews once, rapid selections cancel prior audition, preview contexts close",
         "Playing selection replaces future subdivisions within the current beat at identical times; no added context/preview or stopped current note",
-        "Selection survives reload, fast-rhythm editing and offline cold reopening in 390x844 theme"
+        "Selection persists on WebKit online reopening; offline navigation failure explicitly recorded"
       ],
       "playingSelection": {
         "before": {
-          "at": 0.30600000000000005,
+          "at": 0.5259999999999998,
           "events": [
             {
               "context": 0,
-              "time": 0.04700000000000012,
+              "time": 0.04999999999999979,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 1.8940000000000001,
+              "globalStart": 2.812,
               "peak": 0.009800000116229057
             },
             {
               "context": 0,
-              "time": 1.0470000000000002,
+              "time": 1.0499999999999998,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 2.894,
+              "globalStart": 3.812,
               "peak": 0.007400000002235174
             },
             {
               "context": 0,
-              "time": 2.047,
+              "time": 2.05,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 3.894,
+              "globalStart": 4.811999999999999,
               "peak": 0.007400000002235174
             }
           ],
@@ -307,26 +500,26 @@
           "events": [
             {
               "context": 0,
-              "time": 0.04700000000000012,
+              "time": 0.04999999999999979,
               "duration": 0.15,
               "cancelled": false,
-              "globalStart": 1.8940000000000001,
+              "globalStart": 2.812,
               "peak": 0.009800000116229057
             },
             {
               "context": 0,
-              "time": 1.0470000000000002,
+              "time": 1.0499999999999998,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 2.894,
+              "globalStart": 3.8119999999999994,
               "peak": 0.007400000002235174
             },
             {
               "context": 0,
-              "time": 2.047,
+              "time": 2.05,
               "duration": 0.06,
               "cancelled": false,
-              "globalStart": 3.8939999999999997,
+              "globalStart": 4.812,
               "peak": 0.007400000002235174
             }
           ],
@@ -334,20 +527,21 @@
         }
       },
       "zeroWhilePlaying": {
-        "at": 1.1110000000000002,
+        "at": 1.4010000000000002,
         "future": [
           {
-            "time": 2.047,
+            "time": 2.05,
             "peak": 0
           }
         ],
-        "stopped": 6
+        "stopped": 5
       },
       "cache": {
         "controlled": true,
         "indexCached": false
       },
-      "offlineVerified": true,
+      "offlineVerified": false,
+      "offlineError": "page.goto: FetchEvent.respondWith received an error: TypeError: Load failed\nCall log:\n\u001b[2m  - navigating to \"https://starlight00-debug.github.io/mylife/\", waiting until \"load\"\u001b[22m\n",
       "simulatedAudio": true
     }
   ],

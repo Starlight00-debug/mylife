@@ -166,7 +166,22 @@ try {
     await page.getByRole("button", { name: "종소리", exact: true }).click();
   await bpm.fill("137");
   await bpm.press("Tab");
-  await page.waitForTimeout(200);
+  await bpm.press("Enter");
+  await page.waitForFunction(async (soundUpgrade) => {
+    const db = await new Promise((resolve) => {
+      const r = indexedDB.open("mylife");
+      r.onsuccess = () => resolve(r.result);
+    });
+    const rows = await new Promise((resolve) => {
+      const r = db.transaction("settings").objectStore("settings").getAll();
+      r.onsuccess = () => resolve(r.result);
+    });
+    db.close();
+    const value = JSON.parse(
+      rows.find((s) => s.key === "metronome")?.value ?? "{}",
+    );
+    return value.bpm === 137 && (!soundUpgrade || value.sound === "bell");
+  }, soundUpgrade);
   await page.close();
   page = await context.newPage();
   await page.goto(app);

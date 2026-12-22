@@ -47,3 +47,11 @@ Chromium은 실제 AudioContext를 계측한다. Windows WebKit에는 네이티�
 - UI 미리듣기 검사는 별도 익명 프로필의 **앱 음량 1**로 수행했고 canonical RMS/peak 표와 빠른 리듬 합성은 **100/0**에서 측정했다. 시스템 볼륨은 변경하지 않았다.
 - 이전 실제 배포의 14개 합성 기록과 sound 필드 없는 메트로놈 설정을 준비한 프로필을 사용자 확인 SW 업데이트했다. 업데이트 직후 전 레코드가 같고 소리 기본값은 우드블록이었다. 오프라인에서 종소리를 선택하고 BPM 137을 저장한 후 새 페이지를 열어 둘 다 유지됨과 다른 기록 전체 일치를 확인했다 (`metronome-sound-upgrade.json`, `metronome-sound-screenshots/deployed-upgrade-offline-390x844.png`).
 - 원본 refs·이력은 보존하고 별도 공개용 main만 noreply 메타데이터로 만들었다. 트리·메시지·순서 보존/조상 관계 확인 후 main 한 개를 fast-forward push했다. force push/원본 refs 공개는 없다. 최종 문서 전용 main head와 배포 head는 구별한다.
+
+### 최종 0 음량 보강 배포
+
+- 원본 `3eed240e783f7a216635efeb9f169d322d4d55a7` → 최종 배포 `ac8ec7a99cc75c0332b2c486d08a3ec161bfeea2`, [Actions](https://github.com/Starlight00-debug/mylife/actions/runs/51031902150) build/deploy success. **CI 기본 명령에서도 76개 테스트/typecheck/build/공개 감사가 통과**했다 (`metronome-sounds-actions.json`).
+- 실제 URL Chromium/WebKit light/dark 390×844의 미리듣기·현재 박 미래 음 교체·현재/예약 음 0 처리·선택 재열기·오프라인 검사가 모두 통과했다. Windows WebKit은 UI mock이며 네이티브 오디오 미확인이다. UI 앱 음량은 1 및 0, 위 PCM 비교 표는 100으로 조건을 구분한다. 파형 생성 함수는 0 보강 전후 동일하여 9개 peak/RMS 표는 그대로다.
+- 기존 종소리 설정을 넣은 실제 이전 버전→최종 버전의 사용자 확인 SW 업데이트 직후, 전 레코드와 종소리 선택이 유지됐다. 이어진 보조 BPM137 검사는 200ms 뒤 닫은 다음 95가 남아 실패했다. 실패 원본은 `metronome-sound-final-upgrade.json`에 보존한다. 완료 입력과 DB 커밋을 확인하지 않은 검사였으므로 이를 오프라인 저장 성공으로 계산하지 않았다.
+- 이후 `node docs/verify-metronome-sound-reopen.mjs`로 완료(Enter) 및 실제 DB의 sound=bell/bpm=137/volume=0 커밋을 확인한 뒤 새 오프라인 페이지를 열었다. 선택·BPM·기존 다른 기록 14개가 유지되는 검사가 통과했다 (`metronome-sound-reopen.json`, `metronome-sound-final-screenshots/offline-reopen-verified.png`). 업데이트 도구도 향후 고정 200ms 대신 완료/커밋을 확인하도록 수정했다. 제품 저장 API나 DB 스키마는 변경하지 않았다.
+- 앞선 오실레이터 전용 item18 계측 스크립트는 당시 증거용이다. 현재 AudioBufferSource 소리의 검증 명령은 이 문서의 sounds/sound-ui 스크립트이다. QA 요청은 하지 않았고, 남은 확인은 실제 아이폰 청감이다.

@@ -13,6 +13,7 @@ assert.ok(
 const signal = "docs/drive-client-deploy-ready.local";
 const output = "docs/drive-client-browser.json";
 const popupOnly = process.argv.includes("--popup-only");
+const configuredBaseline = process.argv.includes("--configured-baseline");
 await fs.mkdir("docs/drive-client-screenshots", { recursive: true });
 if (!popupOnly) await fs.rm(signal, { force: true });
 let result = {
@@ -109,9 +110,15 @@ try {
       3,
     );
     await page.getByRole("button", { name: "설정", exact: true }).click();
-    await page
-      .getByText("구글 클라이언트 ID가 설정되지 않음", { exact: true })
-      .waitFor();
+    if (configuredBaseline) {
+      await page
+        .getByRole("button", { name: "Google 연결", exact: true })
+        .waitFor();
+    } else {
+      await page
+        .getByText("구글 클라이언트 ID가 설정되지 않음", { exact: true })
+        .waitFor();
+    }
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
@@ -165,14 +172,20 @@ try {
         await navigator.serviceWorker.getRegistration("/mylife/")
       ).update();
     });
-    await page
-      .getByRole("button", { name: "앱 업데이트", exact: true })
-      .waitFor({ timeout: 90000 });
-    page.once("dialog", (dialog) => dialog.accept());
-    await Promise.all([
-      page.waitForEvent("load"),
-      page.getByRole("button", { name: "앱 업데이트", exact: true }).click(),
-    ]);
+    if (configuredBaseline) {
+      // Audit-only releases may leave the app bundle and active SW unchanged.
+      await page.reload();
+      await page.getByRole("navigation").waitFor();
+    } else {
+      await page
+        .getByRole("button", { name: "앱 업데이트", exact: true })
+        .waitFor({ timeout: 90000 });
+      page.once("dialog", (dialog) => dialog.accept());
+      await Promise.all([
+        page.waitForEvent("load"),
+        page.getByRole("button", { name: "앱 업데이트", exact: true }).click(),
+      ]);
+    }
     await page.getByRole("button", { name: "설정", exact: true }).click();
     await page
       .getByRole("button", { name: "Google 연결", exact: true })
@@ -194,7 +207,9 @@ try {
       path: "docs/drive-client-screenshots/1-configured-settings.png",
     });
     check(
-      "User-approved PWA update enables Google connection and preserves every existing record",
+      configuredBaseline
+        ? "Audit-only deployment retains configured Google connection and every existing record"
+        : "User-approved PWA update enables Google connection and preserves every existing record",
     );
     const manifest = await page.evaluate(
       async () => await (await fetch("/mylife/manifest.webmanifest")).json(),

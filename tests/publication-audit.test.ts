@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import { resolve, join, dirname, basename } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -127,4 +127,85 @@ it("fails closed if an explicit exception has no configured ID", async () => {
   const r = await audit(true, "");
   expect(r.status).toBe(1);
   expect(r.stderr).toContain("missing or malformed");
+});
+
+// Construct credential-shaped fixtures only at runtime. Never use actual secrets.
+const secretCases = [
+  {
+    name: "OAuth prefix",
+    category: "google-oauth-client-secret",
+    payload: () => JSON.stringify("GOC" + "SPX-" + "Aa1_-".repeat(4)),
+  },
+  {
+    name: "client secret JSON without the prefix",
+    category: "google-oauth-client-secret-json",
+    payload: () =>
+      JSON.stringify(
+        { ["client" + "_secret"]: "synthetic-" + "x".repeat(24) },
+        null,
+        2,
+      ),
+  },
+  {
+    name: "refresh token candidate",
+    category: "google-refresh-token",
+    payload: () => JSON.stringify("1" + "//" + "Aa1_-".repeat(8)),
+  },
+];
+for (const specimen of secretCases) {
+  describe(specimen.name, () => {
+    it.each(["build", "source", "history"] as const)(
+      "rejects the %s location with the approved ID exception enabled",
+      async (location) => {
+        const payload = specimen.payload();
+        if (location === "build")
+          await writeFile(join(fixture, "dist/credential.json"), payload);
+        else {
+          await writeFile(join(fixture, "credential.json"), payload);
+          git("add", "credential.json");
+          if (location === "history") {
+            git("commit", "-m", "Synthetic credential regression fixture");
+            git("rm", "credential.json");
+            git("commit", "-m", "Remove synthetic fixture from current tree");
+          }
+        }
+        const r = await audit();
+        expect(r.status).toBe(1);
+        expect(r.report.passed).toBe(false);
+        const scope =
+          location === "build"
+            ? "build-file"
+            : location === "source"
+              ? "tracked-file"
+              : "history-blob";
+        expect(
+          r.report.findings.some(
+            (f) => f.category === specimen.category && f.scope === scope,
+          ),
+        ).toBe(true);
+        expect(r.report.approvedBuildClientIdOccurrences).toBe(1);
+        expect(r.stdout).not.toContain(payload);
+        if (location === "history")
+          expect(
+            r.report.findings.some(
+              (f) =>
+                f.scope === "tracked-file" && f.category === specimen.category,
+            ),
+          ).toBe(false);
+      },
+    );
+  });
+}
+it("keeps empty JSON values and short token-prefix mentions out of secret findings", async () => {
+  await writeFile(
+    join(fixture, "dist/template.json"),
+    JSON.stringify({
+      ["client" + "_secret"]: "",
+      note: "GOC" + "SPX-" + "a".repeat(19),
+      refresh: "1" + "//" + "b".repeat(19),
+    }),
+  );
+  const r = await audit();
+  expect(r.status).toBe(0);
+  expect(r.report.findings).toEqual([]);
 });

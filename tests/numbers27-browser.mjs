@@ -173,11 +173,50 @@ for (const [engine, type] of [
       );
       await page.getByRole("button", { name: "설정", exact: true }).tap();
       const rest = label("기본 휴식 (초)");
+      await rest.evaluate((element) => {
+        window.restEvents = [];
+        for (const type of [
+          "pointerdown",
+          "focus",
+          "pointerup",
+          "click",
+          "keydown",
+          "beforeinput",
+          "input",
+          "blur",
+        ])
+          element.addEventListener(type, (event) =>
+            window.restEvents.push({
+              type,
+              selection: [element.selectionStart, element.selectionEnd],
+              value: element.value,
+              pointerType: event.pointerType ?? null,
+            }),
+          );
+      });
       await rest.tap();
       await page.keyboard.press("Backspace");
       assert.equal(await rest.inputValue(), "");
       await page.getByRole("heading", { name: "기록 설정", exact: true }).tap();
       assert.equal(await rest.inputValue(), "90");
+      run.rapidEntry = [];
+      for (let attempt = 0; attempt < 10; attempt++) {
+        await rest.tap();
+        if (attempt % 2) await page.keyboard.type("120");
+        else await page.keyboard.insertText("120");
+        assert.equal(await rest.inputValue(), "120");
+        await page
+          .getByRole("heading", { name: "기록 설정", exact: true })
+          .tap();
+        await rest.tap();
+        await page.keyboard.type("90");
+        assert.equal(await rest.inputValue(), "90");
+        await page
+          .getByRole("heading", { name: "기록 설정", exact: true })
+          .tap();
+        run.rapidEntry.push("120 → 90");
+      }
+      run.restEvents = await page.evaluate(() => window.restEvents);
       await rest.tap();
       await page.keyboard.type("120");
       await page.waitForTimeout(150);

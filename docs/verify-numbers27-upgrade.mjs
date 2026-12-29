@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 const dir = "docs/numbers27-evidence",
   state = "node_modules/.tmp/numbers27-upgrade.local";
 const mode = process.argv[2];
+const expectedAsset = process.env.EXPECTED_ASSET;
 const context = await chromium.launchPersistentContext(
   "node_modules/.tmp/numbers27-upgrade-profile",
   {
@@ -84,14 +85,24 @@ try {
         if (!error.message.includes("ERR_ABORTED")) throw error;
         await page.waitForLoadState("domcontentloaded");
       }
-      if (await page.locator(".metro-tempo input[placeholder]").count()) break;
+      if (
+        expectedAsset
+          ? (await page
+              .locator('script[type="module"]')
+              .getAttribute("src")) === expectedAsset
+          : await page.locator(".metro-tempo input[placeholder]").count()
+      )
+        break;
       await page.waitForTimeout(1500);
     }
-    await page.locator(".metro-tempo input[placeholder]").waitFor();
+    await page
+      .locator(".metro-tempo input[placeholder]")
+      .waitFor({ state: "attached" });
     const asset = await page
       .locator('script[type="module"]')
       .getAttribute("src");
     assert.notEqual(asset, previous.asset);
+    if (expectedAsset) assert.equal(asset, expectedAsset);
     assert.deepEqual(await records(), previous.before);
     await page.getByRole("button", { name: "설정", exact: true }).click();
     await page.locator(".settings-credit").waitFor();
@@ -103,7 +114,9 @@ try {
     await reopened.setOffline(true);
     const offline = reopened.pages()[0] ?? (await reopened.newPage());
     await offline.goto(url);
-    await offline.locator(".metro-tempo input[placeholder]").waitFor();
+    await offline
+      .locator(".metro-tempo input[placeholder]")
+      .waitFor({ state: "attached" });
     const preserved = await offline.evaluate(async () => {
       const db = await new Promise((resolve) => {
         const r = indexedDB.open("mylife");

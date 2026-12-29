@@ -27,7 +27,9 @@
 - `npm.cmd run test:browser`: 기존 11시나리오를 실행했습니다. 3탭/헬스/골프/피아노/JSON 복원/기존 BPM/설치 조건/업데이트 회귀를 확인합니다.
 - `node tests/numbers27-browser.mjs`: Chromium/WebKit × 390×844 × 라이트/다크의 실제 touch 포인터·focus·click 순서와 선택 범위를 기록합니다. 키보드로 전체 선택을 흉내 내지 않고, tap 후 selectionStart/End를 검사하고 브라우저의 실제 입력으로 20/0.5/00020/지우기·blur·재터치 커서 이동을 확인합니다. 미완료/완료 0·빈 횟수의 서로 다른 저장 규칙, 저장된 0 재표시, 초안의 탭 이동 보존, 빠른 즉시 저장 숫자 입력, 골프 공 개수, 필수 연습 시간의 빈칸/범위 제한, BPM 빈칸 복원·보정과 피아노 목표 BPM도 검사합니다.
 - 테스트 중 저장된 0 재열기가 새 입력처럼 비어 보이는 결함을 찾아 새 세트의 표시 전용 상태를 저장 후 지우도록 수정했습니다. 오류 안내/필드 이동은 React 렌더 뒤 animation frame에서 이루어지므로 브라우저 검사는 실제 focus 완료를 기다립니다.
+- 첫 실제 배포 검증의 WebKit 다크에서 빠른 재진입 때 `90 → 90120` 한 건을 관찰했습니다. 별도 반복 10회는 재현되지 않았으므로 이를 일반 원인으로 단정하지 않습니다. 선택의 프레임 타이밍에만 의존하지 않게 첫 keydown/beforeinput에서도 선택을 보강하고, 재터치 시에는 이 보강 상태를 즉시 해제했습니다. 각 엔진/테마에서 빠른 `120 → 90` 10회씩, keydown 없는 실제 텍스트 삽입도 절반 섞어 검증합니다. 첫 시도 결과는 deployed-initial.json에 보존하며 최종 실제 URL 결과와 구분합니다.
 - `node docs/verify-numbers27-upgrade.mjs prepare`는 구 배포 자산과 예시 기록을 별도 persistent Chromium 프로필에 보존하고, 배포 후 `verify`는 실제 업데이트·전체 테이블 동일·브라우저 프로세스 종료 후 재시작 보존을 검사합니다.
+- 업데이트 검증 중 숨겨진 BPM 입력을 visible로 기다린 테스트 오류는 attached 확인으로 수정했습니다. `EXPECTED_ASSET`을 현재 dist/index.html의 모듈 경로로 지정하면 중간 버전이 아닌 정확한 최신 배포까지 확인합니다.
 - 실제 URL 재현은 `PREVIEW_URL=https://starlight00-debug.github.io/mylife/` 및 `EVIDENCE_NAME=deployed` 환경변수로 동일 숫자 시나리오를 실행합니다. 모든 기록은 별도 비로그인 컨텍스트의 예시이며 실제 사용자 데이터/세션을 사용하지 않습니다.
 
 ## 관찰과 미확인

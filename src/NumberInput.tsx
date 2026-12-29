@@ -28,15 +28,18 @@ export default function NumberInput({
   const previousValue = useRef(value);
   const firstTap = useRef(false),
     frame = useRef(0);
+  const replaceOnEdit = useRef(false);
   const cancel = () => {
     cancelAnimationFrame(frame.current);
     frame.current = 0;
   };
   const select = (element: HTMLInputElement) => {
     cancel();
+    replaceOnEdit.current = true;
     element.select();
     const text = element.value;
     frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
       if (document.activeElement === element && element.value === text)
         element.select();
     });
@@ -74,9 +77,11 @@ export default function NumberInput({
       onPointerDown={(event) => {
         cancel();
         firstTap.current = document.activeElement !== event.currentTarget;
+        replaceOnEdit.current = firstTap.current;
       }}
       onPointerCancel={() => {
         firstTap.current = false;
+        replaceOnEdit.current = false;
         cancel();
       }}
       onFocus={(event) => {
@@ -92,6 +97,7 @@ export default function NumberInput({
       onChange={(event) => {
         cancel();
         firstTap.current = false;
+        replaceOnEdit.current = false;
         const next = normalizeNumberText(
           event.target.value,
           step !== "any",
@@ -103,12 +109,23 @@ export default function NumberInput({
         onChange?.(event);
       }}
       onKeyDown={(event) => {
+        if (replaceOnEdit.current) event.currentTarget.select();
+        replaceOnEdit.current = false;
         cancel();
         onKeyDown?.(event);
+      }}
+      onBeforeInput={(event) => {
+        // Mobile first input can arrive without keydown after touch selection.
+        if (replaceOnEdit.current) {
+          event.currentTarget.select();
+          replaceOnEdit.current = false;
+          cancel();
+        }
       }}
       onBlur={(event) => {
         cancel();
         firstTap.current = false;
+        replaceOnEdit.current = false;
         if (restoreEmpty && raw === "") setRaw(String(value));
         onBlur?.(event);
       }}

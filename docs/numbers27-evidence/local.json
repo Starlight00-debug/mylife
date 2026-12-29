@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173/mylife/",
-  "at": "2026-12-29T13:07:27.166Z",
+  "at": "2026-12-29T13:18:08.054Z",
   "viewport": [
     390,
     844
@@ -258,6 +258,2049 @@
           ]
         }
       ],
+      "selectionChecks": [
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          3,
+          3
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "retappedRange": [
+        0,
+        0,
+        3
+      ],
+      "rapidEntry": [
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90"
+      ],
+      "restEvents": [
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        }
+      ],
       "offline": "passed"
     },
     {
@@ -510,6 +2553,2049 @@
             0,
             0
           ]
+        }
+      ],
+      "selectionChecks": [
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          3,
+          3
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "retappedRange": [
+        0,
+        0,
+        3
+      ],
+      "rapidEntry": [
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90"
+      ],
+      "restEvents": [
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
         }
       ],
       "offline": "passed"
@@ -766,6 +4852,2049 @@
           ]
         }
       ],
+      "selectionChecks": [
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          3,
+          3
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "retappedRange": [
+        0,
+        0,
+        3
+      ],
+      "rapidEntry": [
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90"
+      ],
+      "restEvents": [
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        }
+      ],
       "offline": "failed: page.reload: FetchEvent.respondWith received an error: TypeError: Load failed\nCall log:\n\u001b[2m  - waiting for navigation until \"load\"\u001b[22m\n"
     },
     {
@@ -1018,6 +7147,2049 @@
             0,
             0
           ]
+        }
+      ],
+      "selectionChecks": [
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          3,
+          3
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "retappedRange": [
+        0,
+        0,
+        3
+      ],
+      "rapidEntry": [
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90",
+        "120 → 90"
+      ],
+      "restEvents": [
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "1",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "12",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "pointerdown",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "selection": [
+            3,
+            3
+          ],
+          "value": "120",
+          "pointerType": "touch"
+        },
+        {
+          "type": "focus",
+          "selection": [
+            0,
+            0
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "click",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": "mouse"
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            0,
+            3
+          ],
+          "value": "120",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "keydown",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "beforeinput",
+          "selection": [
+            1,
+            1
+          ],
+          "value": "9",
+          "pointerType": null
+        },
+        {
+          "type": "input",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
+        },
+        {
+          "type": "blur",
+          "selection": [
+            2,
+            2
+          ],
+          "value": "90",
+          "pointerType": null
         }
       ],
       "offline": "failed: page.reload: FetchEvent.respondWith received an error: TypeError: Load failed\nCall log:\n\u001b[2m  - waiting for navigation until \"load\"\u001b[22m\n"

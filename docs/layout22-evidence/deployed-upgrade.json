@@ -1,0 +1,20 @@
+{
+  "url": "https://starlight00-debug.github.io/mylife/",
+  "at": "2026-12-29T11:59:28.108Z",
+  "oldAsset": "/mylife/assets/index-qSV2S0Zh.js",
+  "newAsset": "/mylife/assets/index-BToU_zRN.js",
+  "allRecordsByteEqual": true,
+  "tables": {
+    "exercises": 5,
+    "golfPracticeItems": 1,
+    "golfPractices": 1,
+    "golfProblems": 1,
+    "golfSolutions": 1,
+    "gymSessions": 1,
+    "gymSets": 1,
+    "pianoPieces": 1,
+    "pianoPractices": 1,
+    "settings": 1
+  },
+  "persistentBrowserRestartOffline": "passed"
+}

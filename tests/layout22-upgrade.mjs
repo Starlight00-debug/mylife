@@ -14,6 +14,7 @@ const context = await chromium.launchPersistentContext(
   },
 );
 const page = context.pages()[0] ?? (await context.newPage());
+page.on("dialog", (dialog) => dialog.accept());
 const url = "https://starlight00-debug.github.io/mylife/";
 const records = () =>
   page.evaluate(async () => {
@@ -77,7 +78,12 @@ try {
         .getByRole("button", { name: /업데이트|새로고침/ })
         .filter({ visible: true });
       if (await update.count()) await update.first().click();
-      await page.reload();
+      try {
+        await page.reload();
+      } catch (error) {
+        if (!error.message.includes("ERR_ABORTED")) throw error;
+        await page.waitForLoadState("domcontentloaded");
+      }
       if (await page.locator(".home-title").count()) break;
       await page.waitForTimeout(1500);
     }

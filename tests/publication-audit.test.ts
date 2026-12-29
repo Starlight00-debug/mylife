@@ -209,3 +209,85 @@ it("keeps empty JSON values and short token-prefix mentions out of secret findin
   expect(r.status).toBe(0);
   expect(r.report.findings).toEqual([]);
 });
+
+describe("owner-reviewed compressed PNG false positive", () => {
+  const path = "docs/layout22-evidence/chromium-piano-dark-390x844.png";
+  async function picture() {
+    const data = await readFile(resolve(path));
+    await mkdir(dirname(join(fixture, path)), { recursive: true });
+    return data;
+  }
+  it("permits only the exact approved PNG and reports the reviewed byte span in source/history", async () => {
+    await writeFile(join(fixture, path), await picture());
+    git("add", path);
+    git("commit", "-m", "Reviewed generated screenshot");
+    const r = await audit();
+    expect(r.status).toBe(0);
+    expect(
+      r.report.reviewedPngFalsePositives.map((v) => [v.scope, v.span]),
+    ).toEqual([
+      ["history-blob", [831, 837]],
+      ["tracked-file", [831, 837]],
+    ]);
+  });
+  it("rejects the identical bytes under another path", async () => {
+    await writeFile(join(fixture, "wrong.png"), await picture());
+    git("add", "wrong.png");
+    const r = await audit();
+    expect(r.status).toBe(1);
+    expect(
+      r.report.findings.some(
+        (v) => v.path === "wrong.png" && v.category === "email-value",
+      ),
+    ).toBe(true);
+    expect(r.report.reviewedPngFalsePositives).toEqual([]);
+  });
+  it("rejects changed bytes and detects additional email/ID/secret patterns in the same file", async () => {
+    const suffix = Buffer.from(
+      JSON.stringify([
+        "synthetic" + "@" + "example.test",
+        different,
+        "GOC" + "SPX-" + "Aa1_-".repeat(4),
+      ]),
+    );
+    await writeFile(
+      join(fixture, path),
+      Buffer.concat([await picture(), suffix]),
+    );
+    git("add", path);
+    const r = await audit();
+    expect(r.status).toBe(1);
+    expect(r.report.reviewedPngFalsePositives).toEqual([]);
+    for (const category of [
+      "email-value",
+      "google-oauth-client-id",
+      "google-oauth-client-secret",
+    ])
+      expect(
+        r.report.findings.some(
+          (v) => v.path === path && v.category === category,
+        ),
+      ).toBe(true);
+  });
+  it("does not exempt a different category or match location even with the approved path/hash", async () => {
+    const r = spawnSync(
+      "python",
+      [
+        "-c",
+        [
+          "import sys,pathlib",
+          "sys.path.insert(0,'scripts')",
+          "from publication_review import is_reviewed_png_match as allowed",
+          `p=${JSON.stringify(path)}`,
+          "data=pathlib.Path(p).read_bytes()",
+          "assert allowed(data,p,'email-value',831,837)",
+          "assert not allowed(data,p,'google-oauth-client-secret',831,837)",
+          "assert not allowed(data,p,'email-value',832,838)",
+          "assert not allowed(data,p,'email-value',0,6)",
+        ].join(";"),
+      ],
+      { encoding: "utf8" },
+    );
+    expect(r.status).toBe(0);
+  });
+});

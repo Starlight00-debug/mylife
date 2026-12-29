@@ -5,6 +5,7 @@ import os
 import pathlib
 import re
 import subprocess
+from publication_review import is_reviewed_png_match
 
 parser=argparse.ArgumentParser()
 parser.add_argument('--repo',default='.')
@@ -35,6 +36,7 @@ if args.allow_configured_google_client_id and not re.fullmatch(patterns['google-
 findings=[]
 reviewed=[]
 approved_build_occurrences=[]
+reviewed_png_occurrences=[]
 def scan(data,scope,path):
     for label,pattern in patterns.items():
         matches=re.findall(pattern,data)
@@ -45,6 +47,9 @@ def scan(data,scope,path):
         count=len(matches)
         if count:findings.append({'scope':scope,'path':path,'category':label,'count':count})
     for match in re.finditer(email,data):
+        if is_reviewed_png_match(data,path,'email-value',match.start(),match.end()):
+            reviewed_png_occurrences.append({'scope':scope,'path':path,'category':'reviewed-compressed-png-email-false-positive','span':[match.start(),match.end()]})
+            continue
         value=match.group()
         if value.endswith(b'@users.noreply.github.com'):continue
         prefix=data[max(0,match.start()-160):match.start()]
@@ -76,7 +81,7 @@ for name in filter(None,git('ls-files','-z').decode().split('\0')):
 build=0
 for path in (repo/args.build_dir).rglob('*'):
     if path.is_file():build+=1;scan(path.read_bytes(),'build-file',str(path.relative_to(repo)))
-result={'head':git('rev-parse','HEAD').decode().strip(),'commitsScanned':commits,'historyBlobsScanned':blobs,'trackedFilesScanned':tracked,'buildFilesScanned':build,'findings':findings,'reviewedPublicDependencyContacts':len(reviewed),'approvedBuildClientIdOccurrences':sum(item['count'] for item in approved_build_occurrences),'passed':not findings,'limitations':['Pattern matching is not proof that every possible secret is absent.','Generated example screenshots and source fixtures were reviewed separately.','Configured public client ID exception is exact-match and build-file-only; the value is never reported.']}
+result={'head':git('rev-parse','HEAD').decode().strip(),'commitsScanned':commits,'historyBlobsScanned':blobs,'trackedFilesScanned':tracked,'buildFilesScanned':build,'findings':findings,'reviewedPublicDependencyContacts':len(reviewed),'reviewedPngFalsePositives':reviewed_png_occurrences,'approvedBuildClientIdOccurrences':sum(item['count'] for item in approved_build_occurrences),'passed':not findings,'limitations':['Pattern matching is not proof that every possible secret is absent.','Generated example screenshots and source fixtures were reviewed separately.','Configured public client ID exception is exact-match and build-file-only; the value is never reported.']}
 pathlib.Path(args.output).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps(result,ensure_ascii=False,indent=2))
 raise SystemExit(1 if findings else 0)

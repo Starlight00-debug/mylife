@@ -13,7 +13,7 @@
 
 ## 로컬 검증
 
-- `npm.cmd test -- --maxWorkers=1 --testTimeout=30000`: 6파일 80개 통과. 새 4개 테스트는 공백/미등록 부위/삭제 및 누락 종목/현지 날짜와 다중 오늘/현재 부위 재분류/미완료·유산소/구 DB 및 구 백업 왕복 보존을 검사합니다. Windows 전체 이력 감사 fixture에 넉넉한 제한을 적용한 실행이며 CI의 기본 테스트도 별도 확인합니다.
+- `npm.cmd test -- --maxWorkers=1 --testTimeout=30000`: 최종 6파일 **84개 통과**. 새 헬스 테스트 4개는 공백/미등록 부위/삭제 및 누락 종목/현지 날짜와 다중 오늘/현재 부위 재분류/미완료·유산소/구 DB 및 구 백업 왕복 보존을 검사합니다. PNG 검토 범위 회귀 4개도 추가했습니다. Windows 전체 이력 감사 fixture에 넉넉한 제한을 적용한 실행이며 CI의 기본 `npm test` 84개도 통과했습니다.
 - `npm.cmd run typecheck`, `npm.cmd run build`, `node scripts/verify-pages-build.mjs`: 통과. 배포 빌드는 기존 Actions 변수의 ID를 사용하며 실제 값은 소스/문서에 복사하지 않습니다. `/mylife/` base·manifest·SW를 유지합니다.
 - 빈 ID 빌드로 `npm.cmd run test:browser`: 기존 전체 시나리오 11개 통과. 3탭, 헬스/피아노/골프, JSON 복원, 설치 조건, 업데이트 적용, 오프라인 저장, WebKit smoke를 확인한 뒤 승인된 ID 빌드로 되돌렸습니다. 결과는 `layout22-evidence/existing-browser.json`입니다.
 - `node tests/layout22-browser.mjs`: Chromium/WebKit, 390×844, 라이트/다크 모두 통과. 홈/헬스/골프/피아노/설정의 가로 넘침·제목/문구 잘림, 표시 버튼 높이 40px 이상과 입력 16px 이상을 검사했습니다. KST가 UTC와 다른 날짜를 사용해 오늘 정렬을 확인했고, 초안 펼치기/탭 이동 보존·유산소 저장 후 위치 이동·페이지 종료 후 재열기·오프라인 유지도 통과했습니다. Chromium에서 앱 음량 0으로 정지 표시 공간도 확인했습니다. 시스템 음량은 바꾸지 않았습니다.
@@ -28,7 +28,32 @@
 
 첫 공개 감사는 생성 PNG의 압축 IDAT 바이트에서 이메일 모양 1건을 탐지해 중단했다. 공개 push 전에 개발1에게 보고했고, 경로·SHA256·email-value·정확한 IDAT 바이트 구간 모두 일치하는 최소 예외만 승인을 받았다. 해시와 검토 근거는 decisions.md에 기록했다. 추가 회귀는 동일 PNG의 경로 변경/내용 변경/다른 패턴/다른 위치를 차단하고 같은 파일 안 추가 ID·비밀값도 검출함을 확인한다. 전체 이미지나 폴더를 제외하거나 이메일 정규식을 약화하지 않는다. 원본 이력과 기존 사본은 보존했다.
 
-배포 완료 후 SHA·Actions·실제 URL 및 업데이트 검증 결과를 이곳에 기록합니다. 공개 이력은 원본과 분리하고 트리·메시지·부모 순서·원본 refs 보존 및 전체 공개 감사를 통과한 main만 fast-forward합니다. 사본 위치와 절차는 [Pages 절차](pages-deployment.md), 결정은 [decisions.md](decisions.md)를 따릅니다.
+공개 저장소는 https://github.com/Starlight00-debug/mylife, 실제 앱은 https://starlight00-debug.github.io/mylife/ 입니다. 공개 이력은 원본과 분리하고 트리·메시지·부모 순서·원본 refs 보존 및 전체 공개 감사를 통과한 main만 fast-forward했습니다. 원본 refs 공개·이력 재작성·force push는 하지 않았습니다. 사본 위치와 절차는 [Pages 절차](pages-deployment.md), 결정은 [decisions.md](decisions.md)를 따릅니다.
+
+- 화면 구현 원본 `0f7edd49e4501044afabe32bed81d9632e4485cc`, 승인된 감사 보완 원본 `a9286cf48e476fdfa3eb002246b0daa16b802156` → 공개 `da40bce3fa233646b710336590efe68998f18bbf`. [첫 배포 Actions 52515499045](https://github.com/Starlight00-debug/mylife/actions/runs/52515499045) 성공.
+- 실제 업데이트 검증 스크립트는 앱의 승인된 자동 새로고침과 수동 reload가 경합하는 `ERR_ABORTED`를 처리하도록 보완했습니다. 앱 동작 변경은 없습니다. 검증/증거 원본 `e061a565132730681813eb58babda3a6d41386b3` → 공개/최종 배포 `6679cec2fc3ff0dd1ac6f056dfec880904eacc3b`. [최종 Actions 52516058419](https://github.com/Starlight00-debug/mylife/actions/runs/52516058419)의 테스트·빌드·전체 공개 감사·Pages 배포 **모두 성공**입니다. `layout22-evidence/actions.json`에 각 단계 결과를 보존했습니다. 동일 앱 자산의 최종 배포 이후 실제 URL HTTP/manifest/SW 검사도 다시 통과했습니다.
+- 새 사본은 `C:/Claudework/mylife_배포사본/layout22-20261229-app`, `layout22-20261229-reviewed`, `layout22-20261229-verified`의 서로 다른 새 폴더에 생성했습니다. 앞선 사본을 재사용하거나 이동·삭제하지 않았습니다. 원본 전체 감사 및 공개 32커밋/360 blob/179 추적 파일/10 빌드 파일 감사는 탐지 0건입니다. 승인된 정확한 Google ID 빌드 예외 1건과 검토한 PNG의 지정 구간만 별도로 기록합니다.
+- 실제 URL에서 동일한 모바일 시나리오 **Chromium/WebKit 모두 통과**했습니다. 홈·헬스·골프·피아노·설정의 양테마 표시, 3탭, 기존 기록 상세/분류, 저장·종료·재열기, 오프라인과 정지 표시를 확인했습니다. `layout22-evidence/deployed.json` 및 16개 PNG가 실제 사이트 결과입니다. 로컬과 실제 캡처 바이트도 동일했습니다.
+- `layout22-evidence/deployed-upgrade.json`: 구 설치 자산 `/mylife/assets/index-qSV2S0Zh.js` → 새 자산 `/mylife/assets/index-BToU_zRN.js`. 기존 예시 10개 테이블의 전체 행/설정이 바이트 기준 동일했고, 독립 persistent Chromium 프로필의 브라우저 프로세스 종료 후 **오프라인 재시작 통과**입니다. 실제 사용자 브라우저 데이터는 사용하지 않았습니다.
+- `layout22-evidence/live-pwa.json`: 실제 HTTP 200, 로컬 승인 ID 빌드와 같은 자산, `/mylife/` manifest·서비스 워커 scope, 활성 controller 및 온라인 새로고침을 확인했습니다. 승인된 JavaScript 출처 `https://starlight00-debug.github.io`, Actions 변수 ID 및 `include_granted_scopes=false`는 유지했습니다.
+
+## 캡처 전체 절대 경로 (실제 URL, 390×844)
+
+| 화면 | Chromium 라이트 | Chromium 다크 |
+|---|---|---|
+| 홈 | `C:/Claudework/mylife/docs/layout22-evidence/chromium-home-light-390x844.png` | `C:/Claudework/mylife/docs/layout22-evidence/chromium-home-dark-390x844.png` |
+| 헬스 | `C:/Claudework/mylife/docs/layout22-evidence/chromium-gym-light-390x844.png` | `C:/Claudework/mylife/docs/layout22-evidence/chromium-gym-dark-390x844.png` |
+| 피아노 | `C:/Claudework/mylife/docs/layout22-evidence/chromium-piano-light-390x844.png` | `C:/Claudework/mylife/docs/layout22-evidence/chromium-piano-dark-390x844.png` |
+| 설정 | `C:/Claudework/mylife/docs/layout22-evidence/chromium-settings-light-390x844.png` | `C:/Claudework/mylife/docs/layout22-evidence/chromium-settings-dark-390x844.png` |
+
+| 화면 | WebKit 라이트 | WebKit 다크 |
+|---|---|---|
+| 홈 | `C:/Claudework/mylife/docs/layout22-evidence/webkit-home-light-390x844.png` | `C:/Claudework/mylife/docs/layout22-evidence/webkit-home-dark-390x844.png` |
+| 헬스 | `C:/Claudework/mylife/docs/layout22-evidence/webkit-gym-light-390x844.png` | `C:/Claudework/mylife/docs/layout22-evidence/webkit-gym-dark-390x844.png` |
+| 피아노 | `C:/Claudework/mylife/docs/layout22-evidence/webkit-piano-light-390x844.png` | `C:/Claudework/mylife/docs/layout22-evidence/webkit-piano-dark-390x844.png` |
+| 설정 | `C:/Claudework/mylife/docs/layout22-evidence/webkit-settings-light-390x844.png` | `C:/Claudework/mylife/docs/layout22-evidence/webkit-settings-dark-390x844.png` |
+
+보고서 전체 경로는 `C:/Claudework/mylife/docs/layout22.md`입니다. 위 JSON과 CI 로그 링크가 명령·브라우저 증거이며, 최종 문서 전용 커밋은 앱 자산을 바꾸지 않고 Pages 워크플로의 docs 제외 규칙을 유지합니다. 최종 문서 원본/공개 SHA는 개발1 반환 보고에 별도 제공합니다.
 
 ## 미확인 범위
 

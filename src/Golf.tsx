@@ -1,3 +1,4 @@
+import NumberInput from "./NumberInput";
 import { useEffect, useState } from "react";
 import {
   base,
@@ -176,8 +177,7 @@ export default function Golf({
                     </select>
                   </Field>
                   <Field label="연습 시간 (분)">
-                    <input
-                      type="number"
+                    <NumberInput
                       min="1"
                       max="1440"
                       required
@@ -215,9 +215,10 @@ export default function Golf({
                         />
                       </Field>
                       <Field label="공 개수">
-                        <input
-                          type="number"
-                          required
+                        <NumberInput
+                          emptyZero={
+                            !practices.find((p) => p.id === draft.id)?.balls[i]
+                          }
                           min="0"
                           step="1"
                           value={b.count}

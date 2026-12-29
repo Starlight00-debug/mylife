@@ -1,3 +1,4 @@
+import NumberInput from "./NumberInput";
 import { Metronome, type MetroControls } from "./Metronome";
 import { useState } from "react";
 import {
@@ -119,8 +120,7 @@ export default function Piano({
                 </select>
               </Field>
               <Field label="목표 BPM">
-                <input
-                  type="number"
+                <NumberInput
                   required
                   min="20"
                   max="400"
@@ -213,9 +213,9 @@ export default function Piano({
             ))}
             <div className="split">
               <Field label="연습 시간 (분)">
-                <input
+                <NumberInput
                   required
-                  type="number"
+
                   min="1"
                   max="1440"
                   value={draft.minutes}
@@ -225,9 +225,9 @@ export default function Piano({
                 />
               </Field>
               <Field label="연습 BPM">
-                <input
+                <NumberInput
                   required
-                  type="number"
+
                   min="20"
                   max="400"
                   value={draft.bpm}

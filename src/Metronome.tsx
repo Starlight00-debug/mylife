@@ -1,3 +1,4 @@
+import NumberInput from "./NumberInput";
 import { useEffect, useRef, useState } from "react";
 import { setSetting, setting } from "./data";
 import { Card, Field } from "./ui";
@@ -220,8 +221,9 @@ export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
           <div className="metro-tempo">
             <Spin direction={-1} change={change} />
             <Field label="템포 (BPM)">
-              <input
-                type="text"
+              <NumberInput
+                signed
+                step="1"
                 inputMode="numeric"
                 pattern="-?[0-9]*"
                 enterKeyHint="done"

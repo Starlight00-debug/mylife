@@ -1,0 +1,16 @@
+[
+  {
+    "engine": "chromium",
+    "before": "0",
+    "after": "020",
+    "type": "number",
+    "at": "2026-12-29T13:06:25.226Z"
+  },
+  {
+    "engine": "webkit",
+    "before": "0",
+    "after": "020",
+    "type": "number",
+    "at": "2026-12-29T13:06:27.869Z"
+  }
+]

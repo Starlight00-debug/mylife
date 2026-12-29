@@ -1,3 +1,4 @@
+import NumberInput from "./NumberInput";
 import Dexie from "dexie";
 import { useEffect, useState } from "react";
 import { db, setSetting, today, useSetting } from "./data";
@@ -308,8 +309,9 @@ export default function Settings() {
           </select>
         </Field>
         <Field label="기본 휴식 (초)">
-          <input
-            type="number"
+          <NumberInput
+            restoreEmpty
+
             min="1"
             max="3600"
             value={rest}

@@ -1,0 +1,768 @@
+{
+  "url": "http://127.0.0.1:4173/mylife/",
+  "at": "2026-12-29T13:05:32.147Z",
+  "viewport": [
+    390,
+    844
+  ],
+  "runs": [
+    {
+      "engine": "chromium",
+      "theme": "light",
+      "checks": [
+        "native touch/focus/pointerup/click preserves full selection; real typing replaces 20/0.5/00020; retap caret; clear+blur and tab draft; completed blank/zero reps blocks and focuses exact field; blank weight saves0",
+        "incomplete blank reps and cardio time/distance save0; reopening saved zeros shows0; saved decimal edit works",
+        "immediate setting empty blur restores90; BPM tap replace/leading zeros/blank restore/clamp and piano target numeric field regressions",
+        "golf required minutes blank remains invalid; blank optional ball count saves0",
+        "saved zero/decimal/golf values persist after close/reopen and offline reload; no phase2 fields or horizontal overflow"
+      ],
+      "touchOrder": [
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "focus",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            1,
+            1
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "focus",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            1,
+            1
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            3,
+            3
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            3,
+            3
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            3,
+            3
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "focus",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            3
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            1,
+            1
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "focus",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "theme": "dark",
+      "checks": [
+        "native touch/focus/pointerup/click preserves full selection; real typing replaces 20/0.5/00020; retap caret; clear+blur and tab draft; completed blank/zero reps blocks and focuses exact field; blank weight saves0",
+        "incomplete blank reps and cardio time/distance save0; reopening saved zeros shows0; saved decimal edit works",
+        "immediate setting empty blur restores90; BPM tap replace/leading zeros/blank restore/clamp and piano target numeric field regressions",
+        "golf required minutes blank remains invalid; blank optional ball count saves0",
+        "saved zero/decimal/golf values persist after close/reopen and offline reload; no phase2 fields or horizontal overflow"
+      ],
+      "touchOrder": [
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "focus",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            1,
+            1
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "focus",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            1,
+            1
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            3,
+            3
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            3,
+            3
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            3,
+            3
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "focus",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            3
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            1,
+            1
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "focus",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "theme": "light",
+      "checks": [
+        "native touch/focus/pointerup/click preserves full selection; real typing replaces 20/0.5/00020; retap caret; clear+blur and tab draft; completed blank/zero reps blocks and focuses exact field; blank weight saves0",
+        "incomplete blank reps and cardio time/distance save0; reopening saved zeros shows0; saved decimal edit works",
+        "immediate setting empty blur restores90; BPM tap replace/leading zeros/blank restore/clamp and piano target numeric field regressions",
+        "golf required minutes blank remains invalid; blank optional ball count saves0"
+      ],
+      "touchOrder": [
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "focus",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "mouse",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            1,
+            1
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "focus",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "mouse",
+          "selection": [
+            0,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            1,
+            1
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            3,
+            3
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            3,
+            3
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            3,
+            3
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "mouse",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "focus",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "mouse",
+          "selection": [
+            0,
+            3
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            1,
+            1
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "pointerType": "touch",
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "pointerup",
+          "pointerType": "touch",
+          "selection": [
+            2,
+            2
+          ]
+        },
+        {
+          "type": "focus",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "click",
+          "pointerType": "mouse",
+          "selection": [
+            0,
+            2
+          ]
+        },
+        {
+          "type": "input",
+          "pointerType": null,
+          "selection": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

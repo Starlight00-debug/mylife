@@ -1,3 +1,4 @@
+import NumberInput from "./NumberInput";
 import { useEffect, useState } from "react";
 import {
   base,
@@ -11,6 +12,7 @@ import {
   type GymSet,
 } from "./data";
 import { Card, Chart, Empty, Field } from "./ui";
+import { completedSetNeedsReps } from "./number-input";
 import { oneRM } from "./logic";
 import GymHistory from "./GymHistory";
 import { bodyParts, groupByPart, sameExerciseName } from "./gym-history";
@@ -28,6 +30,7 @@ export default function Gym({
     sets = useRows("gymSets"),
     unit = useSetting("unit", "kg"),
     defaultRest = Number(useSetting("rest", "90"));
+  const [blankSets, setBlankSets] = useState<Set<string>>(() => new Set());
   const [draft, setDraft] = useState<Session | null>(null),
     [rows, setRows] = useState<GymSet[]>([]),
     [search, setSearch] = useState(""),
@@ -71,10 +74,12 @@ export default function Gym({
   };
   const addSet = (exerciseId: string) => {
     if (!draft) return;
+    const identity = base();
+    setBlankSets((ids) => new Set([...ids, identity.id]));
     setRows((r) => [
       ...r,
       {
-        ...base(),
+        ...identity,
         sessionId: draft.id,
         exerciseId,
         order: r.length,
@@ -91,6 +96,20 @@ export default function Gym({
   const persist = async () => {
     if (!draft || !rows.length) {
       setMessage("종목을 한 개 이상 추가해 주세요.");
+      return;
+    }
+    const invalid = rows.find(
+      (row) =>
+        allExercises.find((e) => e.id === row.exerciseId)?.kind !== "cardio" &&
+        completedSetNeedsReps(row),
+    );
+    if (invalid) {
+      setMessage("횟수를 입력하세요");
+      requestAnimationFrame(() => {
+        const input = document.getElementById(`gym-reps-${invalid.id}`);
+        input?.focus();
+        input?.scrollIntoView({ block: "center" });
+      });
       return;
     }
     try {
@@ -124,6 +143,7 @@ export default function Gym({
         },
       );
       setReveal(draft.id);
+      setBlankSets(new Set());
       refresh();
       setDraft(null);
       setRows([]);
@@ -393,10 +413,10 @@ export default function Gym({
                     .map((s, i) => (
                       <div className="set-row" key={s.id}>
                         <small>{i + 1}</small>
-                        <input
+                        <NumberInput
                           aria-label={`${ex.name} ${i + 1} ${ex.kind === "cardio" ? "시간" : "무게"}`}
-                          required
-                          type="number"
+                          emptyZero={blankSets.has(s.id)}
+
                           min="0"
                           step="any"
                           value={
@@ -413,10 +433,11 @@ export default function Gym({
                             )
                           }
                         />
-                        <input
+                        <NumberInput
                           aria-label={`${ex.name} ${i + 1} ${ex.kind === "cardio" ? "거리" : "횟수"}`}
-                          required
-                          type="number"
+                          id={`gym-reps-${s.id}`}
+                          emptyZero={blankSets.has(s.id)}
+
                           min="0"
                           step={ex.kind === "cardio" ? "any" : "1"}
                           value={ex.kind === "cardio" ? s.distanceKm : s.reps}
@@ -456,8 +477,8 @@ export default function Gym({
                     ＋ 세트 추가
                   </button>
                   <Field label="종목 휴식 (초)">
-                    <input
-                      type="number"
+                    <NumberInput
+                      restoreEmpty
                       min="1"
                       max="3600"
                       value={ex.restSec}

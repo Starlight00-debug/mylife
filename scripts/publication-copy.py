@@ -18,6 +18,9 @@ parser.add_argument('--report', required=True)
 args = parser.parse_args()
 source = pathlib.Path(args.source).resolve()
 destination = pathlib.Path(args.destination).resolve()
+publication_root = pathlib.Path('C:/Claudework/mylife_배포사본').resolve()
+if destination.parent != publication_root:
+    raise SystemExit('Use a new unique direct child of C:/Claudework/mylife_배포사본; preserve existing copies.')
 if destination == source or source in destination.parents or pathlib.Path.home() == destination or pathlib.Path.home() in destination.parents:
     raise SystemExit('Use a new destination outside the source and home directories.')
 if destination.exists():

@@ -158,7 +158,10 @@ export async function remove<N extends Name>(n: N, row: Records[N]) {
 }
 const listeners = new Set<() => void>();
 export const refresh = () => listeners.forEach((fn) => fn());
-export function useRows<N extends Name>(n: N): Records[N][] {
+export function useRows<N extends Name>(
+  n: N,
+  includeDeleted = false,
+): Records[N][] {
   const [rows, setRows] = useState<Records[N][]>([]);
   useEffect(() => {
     let mounted = true;
@@ -167,7 +170,8 @@ export function useRows<N extends Name>(n: N): Records[N][] {
         .records(n)
         .toArray()
         .then((r) => {
-          if (mounted) setRows(r.filter((x) => !x.deletedAt));
+          if (mounted)
+            setRows(includeDeleted ? r : r.filter((x) => !x.deletedAt));
         })
         .catch(console.error);
     };
@@ -177,7 +181,7 @@ export function useRows<N extends Name>(n: N): Records[N][] {
       mounted = false;
       listeners.delete(load);
     };
-  }, [n]);
+  }, [n, includeDeleted]);
   return rows;
 }
 export async function setSetting(key: string, value: string) {

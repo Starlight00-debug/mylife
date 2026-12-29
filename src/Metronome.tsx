@@ -240,6 +240,58 @@ export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
             </Field>
             <Spin direction={1} change={change} />
           </div>
+          <button
+            type="button"
+            disabled={starting}
+            onClick={() => {
+              commit();
+              if (playing) {
+                engine.current?.close();
+                engine.current = null;
+                setPlaying(false);
+                return;
+              }
+              try {
+                preview.current?.close();
+                preview.current = null;
+                const audio = new MetroAudio(
+                  () => current.current,
+                  (p) => setBeat(p.beat),
+                  () =>
+                    setError(
+                      "오디오가 중단되었습니다. 시작 버튼으로 다시 시도하세요.",
+                    ),
+                );
+                engine.current = audio;
+                setStarting(true);
+                setError("");
+                void audio
+                  .start()
+                  .then(() => {
+                    if (engine.current === audio) setPlaying(true);
+                  })
+                  .catch(() => {
+                    if (engine.current === audio) {
+                      audio.close();
+                      engine.current = null;
+                      setError(
+                        "오디오를 시작하지 못했습니다. 시작 버튼으로 다시 시도하세요.",
+                      );
+                    }
+                  })
+                  .finally(() => setStarting(false));
+              } catch {
+                setError("이 브라우저에서 오디오를 시작할 수 없습니다.");
+              }
+            }}
+          >
+            {starting
+              ? "오디오 준비 중"
+              : playing
+                ? "메트로놈 정지"
+                : "메트로놈 시작"}
+          </button>
+          {error && <p role="alert">{error}</p>}
           <div className="split">
             <Field label="박자">
               <select
@@ -354,63 +406,11 @@ export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
               </div>
             ))}
           </details>
-          <button
-            type="button"
-            disabled={starting}
-            onClick={() => {
-              commit();
-              if (playing) {
-                engine.current?.close();
-                engine.current = null;
-                setPlaying(false);
-                return;
-              }
-              try {
-                preview.current?.close();
-                preview.current = null;
-                const audio = new MetroAudio(
-                  () => current.current,
-                  (p) => setBeat(p.beat),
-                  () =>
-                    setError(
-                      "오디오가 중단되었습니다. 시작 버튼으로 다시 시도하세요.",
-                    ),
-                );
-                engine.current = audio;
-                setStarting(true);
-                setError("");
-                void audio
-                  .start()
-                  .then(() => {
-                    if (engine.current === audio) setPlaying(true);
-                  })
-                  .catch(() => {
-                    if (engine.current === audio) {
-                      audio.close();
-                      engine.current = null;
-                      setError(
-                        "오디오를 시작하지 못했습니다. 시작 버튼으로 다시 시도하세요.",
-                      );
-                    }
-                  })
-                  .finally(() => setStarting(false));
-              } catch {
-                setError("이 브라우저에서 오디오를 시작할 수 없습니다.");
-              }
-            }}
-          >
-            {starting
-              ? "오디오 준비 중"
-              : playing
-                ? "메트로놈 정지"
-                : "메트로놈 시작"}
-          </button>
         </fieldset>
         <p className="muted">
           강박·보통 박·박 사이 음을 구분해요. 여러 박 리듬은 묶음 첫 음이
           강박이에요.
         </p>
-        {error && <p role="alert">{error}</p>}
       </Card>
     </div>
   );

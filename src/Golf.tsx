@@ -60,6 +60,7 @@ export default function Golf({
       setDraft((d) => d ?? newPractice());
       setMode("연습 기록");
     }
+    if (quick === "오늘 골프") setMode("연습 기록");
     if (quick === "문제점") setMode("문제점 관리");
   }, [quick, tick]);
   const selectedProblem = problems.find((p) => p.id === selected);

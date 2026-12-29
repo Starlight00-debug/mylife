@@ -90,10 +90,10 @@ export function PracticeTimer({
           {timer.running ? "집중하는 중" : "나의 속도로"}
         </span>
       </div>
-      <div className="timer" aria-live="off">
-        {formatTime(timer.seconds)}
-      </div>
-      <div className="row">
+      <div className="practice-timer-row">
+        <div className="timer" aria-live="off">
+          {formatTime(timer.seconds)}
+        </div>
         <button
           type="button"
           onClick={timer.running ? timer.pause : timer.start}

@@ -23,7 +23,7 @@ Google OAuth 승인 JavaScript 출처: https://starlight00-debug.github.io. Goog
 
 ## 현재 배포 절차
 
-원본에서 일반 커밋한 뒤 scripts/publication-copy.py로 홈 밖의 새 공개용 복사본을 생성합니다. trees/messages/parent order와 원본 refs 보존 검사를 통과해야 합니다. 전체 감사는 scripts/audit-publication.py --require-public-identities로 실행하고, 공개용 main만 기존 공개 main에 fast-forward push합니다. 원본에는 공개 원격을 등록하지 않습니다. 원본에서 공개 main을 pull/merge하지 않고 reset/rebase/filter/force push를 하지 않습니다. SHA 차이는 작성자 메타데이터와 부모 SHA 치환에서 발생합니다.
+원본에서 일반 커밋한 뒤 scripts/publication-copy.py로 `C:/Claudework/mylife_배포사본/<새 고유 폴더>`에 새 공개용 복사본을 생성합니다. 스크립트도 이 루트의 새 직계 하위 폴더만 허용합니다. 이곳으로 이동된 기존 사본은 삭제·수정·이동하지 않습니다. trees/messages/parent order와 원본 refs 보존 검사를 통과해야 합니다. 전체 감사는 scripts/audit-publication.py --require-public-identities로 실행하고, 공개용 main만 기존 공개 main에 fast-forward push합니다. 원본에는 공개 원격을 등록하지 않습니다. 원본에서 공개 main을 pull/merge하지 않고 reset/rebase/filter/force push를 하지 않습니다. SHA 차이는 작성자 메타데이터와 부모 SHA 치환에서 발생합니다.
 
 .github/workflows/pages.yml은 Node 26에서 npm ci·typecheck·단위 테스트·build·경로 검사·전체 공개 이력/산출물 감사를 수행한 뒤 dist만 Pages에 배포합니다. 승인된 공식 Actions의 SHA 고정은 유지합니다. VITE_GOOGLE_CLIENT_ID는 저장소 vars 표현식으로 전달하고 base·manifest id/scope/start_url·SW는 /mylife/입니다. 문서/캡처만 바뀐 후속 push는 같은 앱 산출물을 다시 배포하지 않습니다.
 

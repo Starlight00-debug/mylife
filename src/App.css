@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light dark;
   font-family:
     Inter,
     -apple-system,
@@ -12,7 +13,7 @@
   font-weight: 400;
   --paper: #fff;
   --ink: #23382f;
-  --muted: #748077;
+  --muted: #5b695f;
   --line: #e3e8df;
   --green: #315e48;
   --soft: #edf1e8;
@@ -84,14 +85,14 @@ a {
   border: 1px solid var(--line);
 }
 header {
-  height: 86px;
-  padding: calc(18px + env(safe-area-inset-top)) 24px 18px;
+  min-height: calc(58px + env(safe-area-inset-top));
+  padding: calc(4px + env(safe-area-inset-top)) 16px 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 .brand {
-  font-size: 28px;
+  font-size: 25px;
   letter-spacing: -1.6px;
   font-weight: 750;
   text-decoration: none;
@@ -115,27 +116,28 @@ header {
   font-size: 22px;
 }
 main {
-  padding: 12px 24px calc(110px + env(safe-area-inset-bottom));
+  padding: 4px 16px 12px;
 }
 h1 {
-  font-size: 35px;
+  font-size: 27px;
   font-weight: 650;
   line-height: 1.35;
   letter-spacing: -1.5px;
-  margin: 11px 0 12px;
+  margin: 6px 0 8px;
 }
 h2 {
   font-size: 18px;
   letter-spacing: -0.6px;
-  margin: 25px 0 14px;
+  margin: 16px 0 8px;
 }
 h3 {
   font-size: 16px;
-  margin: 0 0 10px;
+  margin: 0 0 6px;
 }
 p {
   font-size: 14px;
   line-height: 1.7;
+  margin: 8px 0;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -144,11 +146,11 @@ p {
   font-weight: 700;
   letter-spacing: 1.6px;
   color: var(--green);
-  margin: 6px 0 12px;
+  margin: 4px 0 6px;
 }
 .subtitle {
   font-size: 12px;
-  margin-bottom: 25px;
+  margin-bottom: 12px;
 }
 .accent {
   color: var(--orange);
@@ -157,8 +159,8 @@ p {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 20px;
-  padding: 20px;
-  margin: 14px 0;
+  padding: 12px;
+  margin: 8px 0;
   min-width: 0;
 }
 .card h2:first-child {
@@ -168,8 +170,8 @@ p {
   background: var(--green);
   border: 0;
   color: #fff;
-  padding: 22px;
-  margin-bottom: 30px;
+  padding: 16px;
+  margin-bottom: 16px;
 }
 .section-head {
   display: flex;
@@ -180,7 +182,7 @@ p {
 .stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin: 24px 0 20px;
+  margin: 16px 0 12px;
 }
 .stats > div {
   display: flex;
@@ -229,7 +231,7 @@ p {
   background: var(--paper);
   border: 1px solid var(--line);
   color: var(--ink);
-  padding: 17px;
+  padding: 12px;
   border-radius: 17px;
 }
 .quick:last-child {
@@ -262,7 +264,7 @@ p {
   color: var(--muted);
 }
 .backup-note {
-  margin: 24px 0;
+  margin: 12px 0;
   font-size: 11px;
   color: var(--muted);
   display: flex;
@@ -275,7 +277,7 @@ p {
   color: var(--green);
   padding: 8px 3px;
   font-size: 12px;
-  min-height: 36px;
+  min-height: 40px;
 }
 .danger {
   color: #ac504b;
@@ -289,7 +291,7 @@ nav {
   grid-template-columns: repeat(3, 1fr);
   background: var(--paper);
   border-top: 1px solid var(--line);
-  padding: 10px 8px calc(12px + env(safe-area-inset-bottom));
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
 }
 nav button {
   background: transparent;
@@ -299,12 +301,12 @@ nav button {
   display: flex;
   align-items: center;
   flex-direction: column;
-  gap: 4px;
-  min-height: 47px;
+  gap: 2px;
+  min-height: 44px;
 }
 nav button span {
   font-size: 23px;
-  height: 26px;
+  height: 24px;
   font-weight: 400;
 }
 nav button[aria-current] {
@@ -314,8 +316,8 @@ nav button[aria-current] {
 .field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  margin: 13px 0;
+  gap: 4px;
+  margin: 8px 0;
   min-width: 0;
 }
 .field > label {
@@ -327,7 +329,7 @@ select,
 textarea {
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 11px;
+  padding: 9px;
   background: var(--paper);
   color: var(--ink);
   min-width: 0;
@@ -344,7 +346,7 @@ input[type="checkbox"] {
   accent-color: var(--green);
 }
 input[type="file"] {
-  font-size: 12px;
+  font-size: 16px;
 }
 .row {
   display: flex;
@@ -377,7 +379,7 @@ input[type="file"] {
   background: var(--soft);
   padding: 5px;
   border-radius: 13px;
-  margin: 20px 0;
+  margin: 10px 0;
 }
 .segmented button {
   flex: 1;
@@ -437,7 +439,7 @@ input[type="file"] {
   font-size: 42px;
   letter-spacing: -2px;
   font-variant-numeric: tabular-nums;
-  margin: 20px 0;
+  margin: 8px 0;
   color: var(--ink);
 }
 .set-row {
@@ -572,7 +574,7 @@ small {
   margin: 0;
   min-width: 0;
   display: grid;
-  gap: 16px;
+  gap: 8px;
 }
 .metro-tempo {
   display: grid;
@@ -641,4 +643,94 @@ small {
 }
 .metronome details input {
   font-size: 16px;
+}
+.home-title {
+  font-size: clamp(23px, 6.8vw, 28px);
+  white-space: nowrap;
+}
+button.hero-note {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border-radius: 0;
+  padding: 8px 0 0;
+}
+.practice-timer-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.practice-timer-row .timer {
+  margin: 0 auto 0 0;
+  font-size: 34px;
+}
+.practice-timer-row button {
+  padding: 9px 10px;
+}
+.history-part {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 8px;
+}
+.history-part h3 {
+  color: var(--green);
+  font-size: 13px;
+}
+.history-exercise {
+  font-size: 14px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.history-exercise ol {
+  padding-left: 24px;
+  margin: 4px 0;
+  line-height: 1.8;
+}
+.gym-history {
+  scroll-margin-top: 8px;
+}
+.gym-history summary {
+  line-height: 1.5;
+  padding: 6px 0;
+}
+.today-summary {
+  width: 100%;
+  background: var(--soft);
+  color: var(--ink);
+  text-align: left;
+  font-size: 13px;
+}
+.exercise-group {
+  margin: 10px 0;
+}
+.exercise-group h3 {
+  font-size: 13px;
+  color: var(--muted);
+}
+.settings-credit {
+  text-align: center;
+  color: var(--muted);
+  padding: 16px 0 8px;
+}
+.settings-credit::before {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 1px;
+  background: var(--line);
+  margin: 0 auto 14px;
+}
+.settings-credit p {
+  color: inherit;
+  white-space: nowrap;
+  margin: 4px 0;
+}
+.settings-credit p:first-child {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+}
+.settings-credit p:last-child {
+  font-size: 12px;
 }

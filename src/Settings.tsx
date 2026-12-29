@@ -340,6 +340,10 @@ export default function Settings() {
           백업을 함께 활용하세요.
         </p>
       </Card>
+      <footer className="settings-credit" aria-label="제작 정보">
+        <p>Crafted in Orca, with Claude</p>
+        <p>mylife · since December 2026</p>
+      </footer>
     </>
   );
 }

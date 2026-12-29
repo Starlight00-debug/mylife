@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { MetroView } from "./Metronome";
 import { seed, today, useRows, useSetting } from "./data";
+import { todayWorkout } from "./gym-history";
 import { summary } from "./logic";
 import { Card } from "./ui";
 import Workout from "./Workout";
@@ -93,10 +94,8 @@ export default function App() {
           </div>
           <div hidden={settings || tab !== "홈"}>
             <p className="eyebrow">YOUR EVERYDAY, A LITTLE BETTER</p>
-            <h1>
-              나를 위한
-              <br />
-              작은 기록들<span className="accent">.</span>
+            <h1 className="home-title">
+              나를 위한 작은 기록들<span className="accent">.</span>
             </h1>
             <p className="subtitle">
               {new Date(now).toLocaleDateString("ko-KR", {
@@ -127,11 +126,18 @@ export default function App() {
                   <span>피아노와 함께</span>
                 </div>
               </div>
-              <p className="hero-note">
-                {stats.activeToday
-                  ? "✓ 오늘의 운동을 기록했어요"
-                  : "오늘의 첫 기록을 기다리고 있어요"}
-              </p>
+              {stats.activeToday ? (
+                <button
+                  className="hero-note"
+                  onClick={() =>
+                    go("운동", todayWorkout(sessions, golf, today()))
+                  }
+                >
+                  ✓ 오늘의 운동을 기록했어요
+                </button>
+              ) : (
+                <p className="hero-note">오늘의 첫 기록을 기다리고 있어요</p>
+              )}
             </Card>
             <h2>지금, 시작해 볼까요?</h2>
             <div className="quick-grid">

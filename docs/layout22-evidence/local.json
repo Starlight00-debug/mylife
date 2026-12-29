@@ -1,0 +1,131 @@
+{
+  "url": "http://127.0.0.1:4173/mylife/",
+  "at": "2026-12-29T11:51:35.575Z",
+  "viewport": [
+    390,
+    844
+  ],
+  "checks": [
+    "chromium: local KST day differs from UTC; all today records open newest first; past collapsed; deleted/orphan/unfinished sets visible",
+    "chromium: editing only current bodyPart regroups old sets without converting stored values",
+    "chromium: collapsed today summaries and home routes preserve draft; whitespace duplicate/blank names rejected",
+    "chromium: cardio save scrolls to newly saved record; today list retains all records",
+    "chromium: closing and reopening app page retains newly saved IndexedDB records",
+    "chromium: all five screens light/dark fit 390x844; touch heights/input fonts; timer and metro above fold; settings exact credit/contrast and footer clearance",
+    "chromium: zero-volume metro stop strip reserves layout space above tabs without covering scroll content",
+    "chromium: offline reload preserves saved gym data",
+    "webkit: local KST day differs from UTC; all today records open newest first; past collapsed; deleted/orphan/unfinished sets visible",
+    "webkit: editing only current bodyPart regroups old sets without converting stored values",
+    "webkit: collapsed today summaries and home routes preserve draft; whitespace duplicate/blank names rejected",
+    "webkit: cardio save scrolls to newly saved record; today list retains all records",
+    "webkit: closing and reopening app page retains newly saved IndexedDB records",
+    "webkit: all five screens light/dark fit 390x844; touch heights/input fonts; timer and metro above fold; settings exact credit/contrast and footer clearance",
+    "webkit: offline reload preserves saved gym data"
+  ],
+  "screenshots": [
+    "docs/layout22-evidence/chromium-home-light-390x844.png",
+    "docs/layout22-evidence/chromium-gym-light-390x844.png",
+    "docs/layout22-evidence/chromium-piano-light-390x844.png",
+    "docs/layout22-evidence/chromium-settings-light-390x844.png",
+    "docs/layout22-evidence/chromium-home-dark-390x844.png",
+    "docs/layout22-evidence/chromium-gym-dark-390x844.png",
+    "docs/layout22-evidence/chromium-piano-dark-390x844.png",
+    "docs/layout22-evidence/chromium-settings-dark-390x844.png",
+    "docs/layout22-evidence/webkit-home-light-390x844.png",
+    "docs/layout22-evidence/webkit-gym-light-390x844.png",
+    "docs/layout22-evidence/webkit-piano-light-390x844.png",
+    "docs/layout22-evidence/webkit-settings-light-390x844.png",
+    "docs/layout22-evidence/webkit-home-dark-390x844.png",
+    "docs/layout22-evidence/webkit-gym-dark-390x844.png",
+    "docs/layout22-evidence/webkit-piano-dark-390x844.png",
+    "docs/layout22-evidence/webkit-settings-dark-390x844.png"
+  ],
+  "engines": {
+    "chromium": {
+      "themes": {
+        "light": {
+          "timerStart": {
+            "x": 197.6875,
+            "y": 203.125,
+            "width": 48,
+            "height": 44
+          },
+          "metronomeStart": {
+            "x": 29,
+            "y": 401.125,
+            "width": 332,
+            "height": 45
+          },
+          "creditContrast": {
+            "foreground": "rgb(91, 105, 95)",
+            "background": "rgb(247, 248, 244)",
+            "ratio": 5.422673480327193
+          }
+        },
+        "dark": {
+          "timerStart": {
+            "x": 197.6875,
+            "y": 203.125,
+            "width": 48,
+            "height": 44
+          },
+          "metronomeStart": {
+            "x": 29,
+            "y": 401.125,
+            "width": 332,
+            "height": 45
+          },
+          "creditContrast": {
+            "foreground": "rgb(165, 179, 167)",
+            "background": "rgb(23, 35, 29)",
+            "ratio": 7.420063268404914
+          }
+        }
+      },
+      "offline": "passed"
+    },
+    "webkit": {
+      "themes": {
+        "light": {
+          "timerStart": {
+            "x": 197.6875,
+            "y": 203.125,
+            "width": 48,
+            "height": 44
+          },
+          "metronomeStart": {
+            "x": 29,
+            "y": 401.125,
+            "width": 332,
+            "height": 45
+          },
+          "creditContrast": {
+            "foreground": "rgb(91, 105, 95)",
+            "background": "rgb(247, 248, 244)",
+            "ratio": 5.422673480327193
+          }
+        },
+        "dark": {
+          "timerStart": {
+            "x": 197.6875,
+            "y": 203.125,
+            "width": 48,
+            "height": 44
+          },
+          "metronomeStart": {
+            "x": 29,
+            "y": 401.125,
+            "width": 332,
+            "height": 45
+          },
+          "creditContrast": {
+            "foreground": "rgb(165, 179, 167)",
+            "background": "rgb(23, 35, 29)",
+            "ratio": 7.420063268404914
+          }
+        }
+      },
+      "offline": "passed"
+    }
+  }
+}

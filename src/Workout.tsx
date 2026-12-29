@@ -10,8 +10,9 @@ export default function Workout({
 }) {
   const [mode, setMode] = useState("헬스");
   useEffect(() => {
-    if (quick === "헬스") setMode("헬스");
-    if (quick === "골프" || quick === "문제점") setMode("골프");
+    if (quick === "헬스" || quick === "오늘 헬스") setMode("헬스");
+    if (quick === "골프" || quick === "오늘 골프" || quick === "문제점")
+      setMode("골프");
   }, [quick, tick]);
   return (
     <>

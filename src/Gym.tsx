@@ -3,7 +3,6 @@ import {
   base,
   db,
   refresh,
-  remove,
   save,
   today,
   useRows,
@@ -11,8 +10,10 @@ import {
   type Session,
   type GymSet,
 } from "./data";
-import { Card, Chart, Delete, Empty, Field } from "./ui";
+import { Card, Chart, Empty, Field } from "./ui";
 import { oneRM } from "./logic";
+import GymHistory from "./GymHistory";
+import { bodyParts, groupByPart, sameExerciseName } from "./gym-history";
 import { RestTimer } from "./timers";
 export default function Gym({
   quick = "",
@@ -21,7 +22,8 @@ export default function Gym({
   quick?: string;
   tick?: number;
 }) {
-  const exercises = useRows("exercises"),
+  const allExercises = useRows("exercises", true),
+    exercises = allExercises.filter((e) => !e.deletedAt),
     sessions = useRows("gymSessions"),
     sets = useRows("gymSets"),
     unit = useSetting("unit", "kg"),
@@ -32,7 +34,18 @@ export default function Gym({
     [part, setPart] = useState("가슴"),
     [detail, setDetail] = useState(""),
     [period, setPeriod] = useState("90"),
-    [message, setMessage] = useState("");
+    [message, setMessage] = useState(""),
+    [reveal, setReveal] = useState("");
+  useEffect(() => {
+    if (!draft && reveal && sessions.some((s) => s.id === reveal)) {
+      const frame = requestAnimationFrame(() =>
+        document
+          .getElementById(`session-${reveal}`)
+          ?.scrollIntoView({ block: "start" }),
+      );
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [draft, reveal, sessions]);
   useEffect(() => {
     if (quick === "헬스")
       setDraft(
@@ -110,6 +123,7 @@ export default function Gym({
           );
         },
       );
+      setReveal(draft.id);
       refresh();
       setDraft(null);
       setRows([]);
@@ -172,43 +186,64 @@ export default function Gym({
               </Empty>
             </Card>
           )}
-          {[...sessions]
-            .sort((a, b) => b.date.localeCompare(a.date))
-            .map((s) => {
-              const ss = sets.filter((r) => r.sessionId === s.id);
-              return (
-                <Card key={s.id}>
-                  <div className="section-head">
-                    <h3>{s.date}</h3>
-                    <span className="pill">
-                      {new Set(ss.map((r) => r.exerciseId)).size}종목
-                    </span>
-                  </div>
-                  <p>
-                    {Math.round(
-                      ss
-                        .filter((r) => r.done)
-                        .reduce((n, r) => n + r.weightKg * r.reps, 0) * factor,
-                    ).toLocaleString()}{" "}
-                    {unit} · 총 볼륨
-                  </p>
-                  {s.memo && <p>{s.memo}</p>}
-                  <button className="text-button" onClick={() => edit(s)}>
-                    기록 편집 →
-                  </button>
-                  <Delete onClick={() => void remove("gymSessions", s)} />
-                </Card>
-              );
-            })}
+          <GymHistory
+            sessions={sessions}
+            sets={sets}
+            exercises={allExercises}
+            unit={unit}
+            edit={edit}
+            reveal={reveal}
+          />
+          <details className="card">
+            <summary>종목 부위 관리</summary>
+            <p className="muted">
+              부위만 바꿀 수 있어요. 과거 기록도 현재 부위로 표시해요.
+            </p>
+            {groupByPart(exercises, (e) => e.bodyPart).map(
+              ([group, entries]) => (
+                <section key={group}>
+                  <h3>{group}</h3>
+                  {entries.map((e) => (
+                    <Field key={e.id} label={`${e.name} 부위`}>
+                      <select
+                        value={e.bodyPart}
+                        onChange={(event) =>
+                          void save("exercises", {
+                            ...e,
+                            bodyPart: event.target.value,
+                          })
+                        }
+                      >
+                        {!bodyParts.includes(e.bodyPart) && (
+                          <option value={e.bodyPart}>
+                            {e.bodyPart.trim() || "기타"}
+                          </option>
+                        )}
+                        {bodyParts.map((part) => (
+                          <option key={part}>{part}</option>
+                        ))}
+                      </select>
+                    </Field>
+                  ))}
+                </section>
+              ),
+            )}
+          </details>
           <h2>종목별 성장</h2>
           <Field label="종목 선택">
             <select value={detail} onChange={(e) => setDetail(e.target.value)}>
               <option value="">종목을 골라 주세요</option>
-              {exercises.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.name}
-                </option>
-              ))}
+              {groupByPart(exercises, (e) => e.bodyPart).map(
+                ([group, entries]) => (
+                  <optgroup label={group} key={group}>
+                    {entries.map((e) => (
+                      <option key={e.id} value={e.id}>
+                        {e.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ),
+              )}
             </select>
           </Field>
           {exercise && (
@@ -253,248 +288,272 @@ export default function Gym({
           )}
         </>
       ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void persist();
-          }}
-        >
-          <Card>
-            <h2>헬스 기록</h2>
-            <Field label="운동 날짜">
-              <input
-                required
-                type="date"
-                value={draft.date}
-                onChange={(e) => setDraft({ ...draft, date: e.target.value })}
-              />
-            </Field>
-            <Field label="오늘의 메모">
-              <textarea
-                value={draft.memo}
-                onChange={(e) => setDraft({ ...draft, memo: e.target.value })}
-              />
-            </Field>
-          </Card>
-          {[...new Set(rows.map((s) => s.exerciseId))].map((id) => {
-            const ex = exercises.find((e) => e.id === id);
-            if (!ex) return null;
-            return (
-              <Card key={id}>
-                <div className="section-head">
-                  <h3>{ex.name}</h3>
-                  <span className="pill">{ex.bodyPart}</span>
-                </div>
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => {
-                    const prior = sessions
-                      .filter(
-                        (s) =>
-                          s.id !== draft.id &&
-                          s.date <= draft.date &&
-                          sets.some(
-                            (r) => r.sessionId === s.id && r.exerciseId === id,
-                          ),
-                      )
-                      .sort(
-                        (a, b) =>
-                          b.date.localeCompare(a.date) ||
-                          b.startedAt.localeCompare(a.startedAt),
-                      )[0];
-                    if (!prior) {
-                      setMessage("이 종목의 이전 기록이 없습니다.");
-                      return;
-                    }
-                    setRows((r) => [
-                      ...r.filter((s) => s.exerciseId !== id),
-                      ...sets
-                        .filter(
-                          (s) =>
-                            s.sessionId === prior.id && s.exerciseId === id,
-                        )
-                        .sort((a, b) => a.order - b.order)
-                        .map((s) => ({
-                          ...s,
-                          ...base(),
-                          sessionId: draft.id,
-                          done: false,
-                        })),
-                    ]);
-                    setMessage(`${prior.date} 기록을 불러왔어요.`);
-                  }}
-                >
-                  이전 기록 불러오기
-                </button>
-                <div className="set-row muted">
-                  <span>#</span>
-                  <span>
-                    {ex.kind === "cardio" ? "시간 (분)" : `무게 (${unit})`}
-                  </span>
-                  <span>{ex.kind === "cardio" ? "거리 (km)" : "횟수"}</span>
-                  <span>완료</span>
-                  <span />
-                </div>
-                {rows
-                  .filter((s) => s.exerciseId === id)
-                  .map((s, i) => (
-                    <div className="set-row" key={s.id}>
-                      <small>{i + 1}</small>
-                      <input
-                        aria-label={`${ex.name} ${i + 1} ${ex.kind === "cardio" ? "시간" : "무게"}`}
-                        required
-                        type="number"
-                        min="0"
-                        step="any"
-                        value={
-                          ex.kind === "cardio"
-                            ? s.durationMin
-                            : Number((s.weightKg * factor).toFixed(2))
-                        }
-                        onChange={(e) =>
-                          update(
-                            s.id,
-                            ex.kind === "cardio"
-                              ? { durationMin: Number(e.target.value) }
-                              : { weightKg: Number(e.target.value) / factor },
-                          )
-                        }
-                      />
-                      <input
-                        aria-label={`${ex.name} ${i + 1} ${ex.kind === "cardio" ? "거리" : "횟수"}`}
-                        required
-                        type="number"
-                        min="0"
-                        step={ex.kind === "cardio" ? "any" : "1"}
-                        value={ex.kind === "cardio" ? s.distanceKm : s.reps}
-                        onChange={(e) =>
-                          update(
-                            s.id,
-                            ex.kind === "cardio"
-                              ? { distanceKm: Number(e.target.value) }
-                              : { reps: Number(e.target.value) },
-                          )
-                        }
-                      />
-                      <input
-                        aria-label={`${ex.name} ${i + 1} 완료`}
-                        type="checkbox"
-                        checked={s.done}
-                        onChange={(e) =>
-                          update(s.id, { done: e.target.checked })
-                        }
-                      />
-                      <button
-                        aria-label="세트 삭제"
-                        type="button"
-                        onClick={() =>
-                          setRows((r) => r.filter((x) => x.id !== s.id))
-                        }
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => addSet(id)}
-                >
-                  ＋ 세트 추가
-                </button>
-                <Field label="종목 휴식 (초)">
-                  <input
-                    type="number"
-                    min="1"
-                    max="3600"
-                    value={ex.restSec}
-                    onChange={(e) => {
-                      if (Number(e.target.value) > 0)
-                        void save("exercises", {
-                          ...ex,
-                          restSec: Number(e.target.value),
-                        });
-                    }}
-                  />
-                </Field>
-                <RestTimer seconds={ex.restSec} />
-              </Card>
-            );
-          })}
-          <Card>
-            <h3>종목 추가</h3>
-            <Field label="종목 검색 또는 새 이름">
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="예: 벤치프레스"
-              />
-            </Field>
-            <div className="row">
-              {exercises
-                .filter((e) => e.name.includes(search))
-                .map((e) => (
+        <>
+          <GymHistory
+            compact
+            focus={quick === "오늘 헬스" ? tick : 0}
+            sessions={sessions}
+            sets={sets}
+            exercises={allExercises}
+            unit={unit}
+            edit={edit}
+          />
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void persist();
+            }}
+          >
+            <Card>
+              <h2>헬스 기록</h2>
+              <Field label="운동 날짜">
+                <input
+                  required
+                  type="date"
+                  value={draft.date}
+                  onChange={(e) => setDraft({ ...draft, date: e.target.value })}
+                />
+              </Field>
+              <Field label="오늘의 메모">
+                <textarea
+                  value={draft.memo}
+                  onChange={(e) => setDraft({ ...draft, memo: e.target.value })}
+                />
+              </Field>
+            </Card>
+            {[...new Set(rows.map((s) => s.exerciseId))].map((id) => {
+              const ex = allExercises.find((e) => e.id === id) ?? {
+                ...base(),
+                id,
+                name: "종목 정보 없음",
+                bodyPart: "기타",
+                kind: "strength" as const,
+                restSec: defaultRest,
+              };
+              return (
+                <Card key={id}>
+                  <div className="section-head">
+                    <h3>{ex.name}</h3>
+                    <span className="pill">{ex.bodyPart}</span>
+                  </div>
                   <button
                     type="button"
                     className="text-button"
-                    key={e.id}
-                    onClick={() => addSet(e.id)}
+                    onClick={() => {
+                      const prior = sessions
+                        .filter(
+                          (s) =>
+                            s.id !== draft.id &&
+                            s.date <= draft.date &&
+                            sets.some(
+                              (r) =>
+                                r.sessionId === s.id && r.exerciseId === id,
+                            ),
+                        )
+                        .sort(
+                          (a, b) =>
+                            b.date.localeCompare(a.date) ||
+                            b.startedAt.localeCompare(a.startedAt),
+                        )[0];
+                      if (!prior) {
+                        setMessage("이 종목의 이전 기록이 없습니다.");
+                        return;
+                      }
+                      setRows((r) => [
+                        ...r.filter((s) => s.exerciseId !== id),
+                        ...sets
+                          .filter(
+                            (s) =>
+                              s.sessionId === prior.id && s.exerciseId === id,
+                          )
+                          .sort((a, b) => a.order - b.order)
+                          .map((s) => ({
+                            ...s,
+                            ...base(),
+                            sessionId: draft.id,
+                            done: false,
+                          })),
+                      ]);
+                      setMessage(`${prior.date} 기록을 불러왔어요.`);
+                    }}
                   >
-                    ＋ {e.name}
+                    이전 기록 불러오기
                   </button>
-                ))}
-            </div>
-            <Field label="새 종목 부위">
-              <select value={part} onChange={(e) => setPart(e.target.value)}>
-                {["가슴", "등", "하체", "어깨", "팔", "코어", "유산소"].map(
-                  (x) => (
-                    <option key={x}>{x}</option>
-                  ),
-                )}
-              </select>
-            </Field>
-            <button
-              type="button"
-              disabled={
-                !search.trim() ||
-                exercises.some((e) => e.name === search.trim())
-              }
-              onClick={async () => {
-                const ex = {
-                  ...base(),
-                  name: search.trim(),
-                  bodyPart: part,
-                  kind:
-                    part === "유산소"
-                      ? ("cardio" as const)
-                      : ("strength" as const),
-                  restSec: defaultRest,
-                };
-                await save("exercises", ex);
-                addSet(ex.id);
-                setSearch("");
-              }}
-            >
-              새 종목 만들고 추가
-            </button>
-          </Card>
-          <div className="row">
-            <button type="submit">운동 저장</button>
-            <button
-              type="button"
-              className="text-button"
-              onClick={() => {
-                if (confirm("저장하지 않고 나갈까요?")) {
-                  setDraft(null);
-                  setRows([]);
+                  <div className="set-row muted">
+                    <span>#</span>
+                    <span>
+                      {ex.kind === "cardio" ? "시간 (분)" : `무게 (${unit})`}
+                    </span>
+                    <span>{ex.kind === "cardio" ? "거리 (km)" : "횟수"}</span>
+                    <span>완료</span>
+                    <span />
+                  </div>
+                  {rows
+                    .filter((s) => s.exerciseId === id)
+                    .map((s, i) => (
+                      <div className="set-row" key={s.id}>
+                        <small>{i + 1}</small>
+                        <input
+                          aria-label={`${ex.name} ${i + 1} ${ex.kind === "cardio" ? "시간" : "무게"}`}
+                          required
+                          type="number"
+                          min="0"
+                          step="any"
+                          value={
+                            ex.kind === "cardio"
+                              ? s.durationMin
+                              : Number((s.weightKg * factor).toFixed(2))
+                          }
+                          onChange={(e) =>
+                            update(
+                              s.id,
+                              ex.kind === "cardio"
+                                ? { durationMin: Number(e.target.value) }
+                                : { weightKg: Number(e.target.value) / factor },
+                            )
+                          }
+                        />
+                        <input
+                          aria-label={`${ex.name} ${i + 1} ${ex.kind === "cardio" ? "거리" : "횟수"}`}
+                          required
+                          type="number"
+                          min="0"
+                          step={ex.kind === "cardio" ? "any" : "1"}
+                          value={ex.kind === "cardio" ? s.distanceKm : s.reps}
+                          onChange={(e) =>
+                            update(
+                              s.id,
+                              ex.kind === "cardio"
+                                ? { distanceKm: Number(e.target.value) }
+                                : { reps: Number(e.target.value) },
+                            )
+                          }
+                        />
+                        <input
+                          aria-label={`${ex.name} ${i + 1} 완료`}
+                          type="checkbox"
+                          checked={s.done}
+                          onChange={(e) =>
+                            update(s.id, { done: e.target.checked })
+                          }
+                        />
+                        <button
+                          aria-label="세트 삭제"
+                          type="button"
+                          onClick={() =>
+                            setRows((r) => r.filter((x) => x.id !== s.id))
+                          }
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => addSet(id)}
+                  >
+                    ＋ 세트 추가
+                  </button>
+                  <Field label="종목 휴식 (초)">
+                    <input
+                      type="number"
+                      min="1"
+                      max="3600"
+                      value={ex.restSec}
+                      onChange={(e) => {
+                        if (Number(e.target.value) > 0)
+                          void save("exercises", {
+                            ...ex,
+                            restSec: Number(e.target.value),
+                          });
+                      }}
+                    />
+                  </Field>
+                  <RestTimer seconds={ex.restSec} />
+                </Card>
+              );
+            })}
+            <Card>
+              <h3>종목 추가</h3>
+              <Field label="종목 검색 또는 새 이름">
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="예: 벤치프레스"
+                />
+              </Field>
+              {groupByPart(
+                exercises.filter((e) => e.name.trim().includes(search.trim())),
+                (e) => e.bodyPart,
+              ).map(([group, entries]) => (
+                <section className="exercise-group" key={group}>
+                  <h3>{group}</h3>
+                  <div className="row">
+                    {entries.map((e) => (
+                      <button
+                        type="button"
+                        className="text-button"
+                        key={e.id}
+                        onClick={() => addSet(e.id)}
+                      >
+                        ＋ {e.name}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+              <Field label="새 종목 부위">
+                <select value={part} onChange={(e) => setPart(e.target.value)}>
+                  {["가슴", "등", "하체", "어깨", "팔", "코어", "유산소"].map(
+                    (x) => (
+                      <option key={x}>{x}</option>
+                    ),
+                  )}
+                </select>
+              </Field>
+              <button
+                type="button"
+                disabled={
+                  !search.trim() ||
+                  exercises.some((e) => sameExerciseName(e.name, search))
                 }
-              }}
-            >
-              취소
-            </button>
-          </div>
-        </form>
+                onClick={async () => {
+                  const ex = {
+                    ...base(),
+                    name: search.trim(),
+                    bodyPart: part,
+                    kind:
+                      part === "유산소"
+                        ? ("cardio" as const)
+                        : ("strength" as const),
+                    restSec: defaultRest,
+                  };
+                  await save("exercises", ex);
+                  addSet(ex.id);
+                  setSearch("");
+                }}
+              >
+                새 종목 만들고 추가
+              </button>
+            </Card>
+            <div className="row">
+              <button type="submit">운동 저장</button>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => {
+                  if (confirm("저장하지 않고 나갈까요?")) {
+                    setDraft(null);
+                    setRows([]);
+                  }
+                }}
+              >
+                취소
+              </button>
+            </div>
+          </form>
+        </>
       )}
     </>
   );

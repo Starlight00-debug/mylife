@@ -40,4 +40,26 @@ Windows WebKit에서 추가 오프라인 새로고침 중 `FetchEvent.respondWit
 
 ## 배포·증거
 
-원본/공개 이력 분리와 새 고유 공개 사본 절차는 [Pages 배포 절차](pages-deployment.md)를 유지합니다. 커밋·Actions 및 최종 실제 URL 결과는 완료 후 여기에 기록합니다. 캡처와 이벤트/검증 JSON은 `C:/Claudework/mylife/docs/numbers27-evidence/`에 있습니다.
+원본/공개 이력 분리와 새 고유 공개 사본 절차는 [Pages 배포 절차](pages-deployment.md)를 유지했습니다. 원본 refs와 기존 배포 사본을 보존했고 main만 fast-forward했습니다. 별도 녹음/AI 브랜치를 읽거나 수정·병합하지 않았으며 2차(item 28)는 착수하지 않았습니다. QA1 요청도 하지 않았습니다.
+
+| 구분 | 원본 main | 공개 main/배포 |
+|---|---|---|
+| 첫 구현 | `6a4693c1b512dc89b570225c94881c938d5d2bae` | `5f4043f1c37958bec28c8cc9414e6313dc203128` |
+| 최종 첫 입력 보강 | `5f8ed1b1691656dd58a51928165d31de33090bd1` | `1156c1691f94d2a87d0d67bef18db612daf7baff` |
+
+첫 Actions [52527829192](https://github.com/Starlight00-debug/mylife/actions/runs/52527829192), 최종 Actions [52529661959](https://github.com/Starlight00-debug/mylife/actions/runs/52529661959) 모두 성공했습니다. 최종 실행의 기본 `npm test` 93개·typecheck·build·Pages 경로 검사·전체 공개 감사·배포 각 단계는 `numbers27-evidence/actions.json`에 보존했습니다. 배포 SHA는 `1156c1691f94d2a87d0d67bef18db612daf7baff`이며 최종 문서 전용 원본/공개 SHA는 개발1 반환 보고에 별도로 제공합니다.
+
+실제 앱 https://starlight00-debug.github.io/mylife/ 에서 최종 입력 검증을 다시 통과했습니다. `deployed.json`의 4 run은 각각 핵심 5시나리오와 빠른 10회 왕복(총 40왕복/80교체)을 통과했습니다. 첫 터치 후 선택 범위는 `[0,2,2]`, `[0,3,3]`, `[0,1,1]`(start/end/length), 포커스 상태의 재터치는 `[0,0,3]`으로 커서만 이동했습니다. 매 run의 실제 pointerType=touch·focus·click·keydown·beforeinput·input 순서와 선택 범위를 함께 남겼습니다. `keyboard.type` 외에 keydown 없는 `keyboard.insertText`도 사용했으며 JS 이벤트를 직접 조작해 선택을 흉내 내지 않았습니다.
+
+최종 실제 URL의 Chromium/WebKit 양테마 **오프라인 재열기도 모두 통과**했습니다. 앞선 로컬/첫 배포 WebKit 오프라인 실패는 삭제하거나 성공으로 바꾸지 않고 이전 결과와 위 관찰 항목에 보존합니다. 한 번의 최종 성공을 실물 iPhone의 보장으로 일반화하지 않습니다. Chromium persistent 프로필은 구 자산 `/mylife/assets/index-BToU_zRN.js`에서 정확한 최신 `/mylife/assets/index-BV2Bd79x.js`로 갱신됐으며 기존 10개 테이블의 모든 행/설정은 바이트 기준 동일했습니다. 프로세스 종료 후 오프라인 재시작도 통과했습니다(`deployed-upgrade.json`). 실제 HTTP 200·manifest·활성 서비스 워커·로컬과 같은 자산 및 온라인 새로고침은 `live-pwa.json`에 기록했습니다.
+
+새 사본은 `C:/Claudework/mylife_배포사본/numbers27-20261229-app`, `numbers27-20261229-touch`의 고유 새 폴더입니다. 기존 사본을 재사용·수정·이동·삭제하지 않았습니다. 공개 35커밋/400 blob/204 추적 파일/10 빌드 파일 감사는 탐지 0건이었고 최종 문서도 push 전에 다시 검사했습니다. 기존 승인 ID의 빌드 전용 정확 일치 예외와 이전 승인 PNG의 정확 구간 예외를 그대로 유지했으며 감사 정책을 바꾸지 않았습니다. 개인정보 감사는 패턴 검사이므로 모든 형태의 비밀 부재를 보장하는 것은 아닙니다.
+
+보고서 전체 경로: `C:/Claudework/mylife/docs/numbers27.md`. 이벤트/검증 JSON과 캡처는 `C:/Claudework/mylife/docs/numbers27-evidence/`에 있습니다.
+
+| 엔진/테마 | 초안·안내 캡처 | 저장·재열기 캡처 |
+|---|---|---|
+| Chromium 라이트 | `C:/Claudework/mylife/docs/numbers27-evidence/chromium-light-draft-390x844.png` | `C:/Claudework/mylife/docs/numbers27-evidence/chromium-light-saved-390x844.png` |
+| Chromium 다크 | `C:/Claudework/mylife/docs/numbers27-evidence/chromium-dark-draft-390x844.png` | `C:/Claudework/mylife/docs/numbers27-evidence/chromium-dark-saved-390x844.png` |
+| WebKit 라이트 | `C:/Claudework/mylife/docs/numbers27-evidence/webkit-light-draft-390x844.png` | `C:/Claudework/mylife/docs/numbers27-evidence/webkit-light-saved-390x844.png` |
+| WebKit 다크 | `C:/Claudework/mylife/docs/numbers27-evidence/webkit-dark-draft-390x844.png` | `C:/Claudework/mylife/docs/numbers27-evidence/webkit-dark-saved-390x844.png` |

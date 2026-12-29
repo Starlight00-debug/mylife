@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-29T13:24:47.015Z",
+  "url": "https://starlight00-debug.github.io/mylife/",
+  "asset": "/mylife/assets/index-BV2Bd79x.js",
+  "manifest": {
+    "name": "mylife · 나를 위한 작은 기록들",
+    "short_name": "mylife",
+    "description": "운동과 피아노, 나의 일상을 기록하는 개인 다이어리",
+    "start_url": "/mylife/",
+    "display": "standalone",
+    "background_color": "#f7f8f4",
+    "theme_color": "#315e48",
+    "lang": "ko",
+    "scope": "/mylife/",
+    "id": "/mylife/",
+    "icons": [
+      {
+        "src": "/mylife/icon-192.png",
+        "sizes": "192x192",
+        "type": "image/png"
+      },
+      {
+        "src": "/mylife/icon-512.png",
+        "sizes": "512x512",
+        "type": "image/png"
+      },
+      {
+        "src": "/mylife/icon-512.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "maskable"
+      }
+    ]
+  },
+  "serviceWorker": "https://starlight00-debug.github.io/mylife/sw.js",
+  "scope": "https://starlight00-debug.github.io/mylife/",
+  "controlled": true,
+  "httpStatus": 200
+}

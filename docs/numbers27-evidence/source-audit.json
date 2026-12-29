@@ -1,0 +1,36 @@
+{
+  "head": "5f8ed1b1691656dd58a51928165d31de33090bd1",
+  "commitsScanned": 49,
+  "historyBlobsScanned": 598,
+  "trackedFilesScanned": 204,
+  "buildFilesScanned": 10,
+  "findings": [],
+  "reviewedPublicDependencyContacts": 4,
+  "reviewedPngFalsePositives": [
+    {
+      "scope": "history-blob",
+      "path": "docs/layout22-evidence/chromium-piano-dark-390x844.png",
+      "category": "reviewed-compressed-png-email-false-positive",
+      "span": [
+        831,
+        837
+      ]
+    },
+    {
+      "scope": "tracked-file",
+      "path": "docs/layout22-evidence/chromium-piano-dark-390x844.png",
+      "category": "reviewed-compressed-png-email-false-positive",
+      "span": [
+        831,
+        837
+      ]
+    }
+  ],
+  "approvedBuildClientIdOccurrences": 1,
+  "passed": true,
+  "limitations": [
+    "Pattern matching is not proof that every possible secret is absent.",
+    "Generated example screenshots and source fixtures were reviewed separately.",
+    "Configured public client ID exception is exact-match and build-file-only; the value is never reported."
+  ]
+}

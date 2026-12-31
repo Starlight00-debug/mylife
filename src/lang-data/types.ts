@@ -139,3 +139,32 @@ export interface EnTopic {
   readonly promptKo: string;
   readonly starters: readonly [EnTopicStarter, EnTopicStarter];
 }
+
+export type ZhPhraseCategory =
+  | "basic"
+  | "restaurant"
+  | "hotel"
+  | "transit"
+  | "directions"
+  | "shopping"
+  | "airport"
+  | "emergency";
+
+export interface ZhPhraseCategoryInfo {
+  readonly id: ZhPhraseCategory;
+  readonly label: string;
+  readonly description: string;
+}
+
+export interface ZhPhrase {
+  readonly id: string;
+  readonly category: ZhPhraseCategory;
+  /** 표준 중국어(보통화) 간체자 */
+  readonly text: string;
+  /** 성조 부호가 있는 병음 (不·一는 바뀐 성조, 3성 연속은 원래 성조) */
+  readonly reading: string;
+  /** 통일된 규칙으로 적은 한글 발음 */
+  readonly koreanReading: string;
+  /** 한국어 뜻 */
+  readonly meaning: string;
+}

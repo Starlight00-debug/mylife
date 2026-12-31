@@ -5,7 +5,7 @@ export const LIVE_LIMIT_SECONDS = 15 * 60;
 const LIVE_MODEL = "gemini-live-1";
 const LIVE_SOCKET =
   "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained";
-type LiveLanguage = "ja" | "en";
+export type LiveLanguage = "ja" | "en" | "zh";
 type LiveStatus = "connecting" | "listening" | "speaking";
 type LiveCallbacks = {
   status: (status: LiveStatus) => void;
@@ -48,10 +48,21 @@ type LiveMessage = {
 };
 
 function setup(language: LiveLanguage, topic: string) {
-  const target = language === "ja" ? "Japanese" : "English";
+  const target =
+    language === "ja"
+      ? "Japanese"
+      : language === "zh"
+        ? "Mandarin Chinese (Putonghua, Simplified Chinese)"
+        : "English";
   return {
     model: `models/${LIVE_MODEL}`,
-    generationConfig: { responseModalities: ["AUDIO"] },
+    generationConfig:
+      language === "zh"
+        ? {
+            responseModalities: ["AUDIO"],
+            speechConfig: { languageCode: "cmn-CN" },
+          }
+        : { responseModalities: ["AUDIO"] },
     systemInstruction: {
       parts: [
         {
@@ -159,7 +170,7 @@ export function startLiveTalk(
   lesson?: LiveLesson,
 ) {
   // Sound held back before playing, so late network chunks leave no gaps.
-  const lead = lesson ? 0.4 : language === "ja" ? 0.2 : 0;
+  const lead = lesson ? 0.4 : language === "en" ? 0 : 0.2;
   const abort = new AbortController();
   const sources = new Set<AudioBufferSourceNode>();
   let context: AudioContext | undefined;

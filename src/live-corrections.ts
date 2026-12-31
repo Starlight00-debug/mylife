@@ -9,18 +9,19 @@ export type LiveCorrection = {
 };
 
 export async function requestLiveCorrections(
-  lang: "ja" | "en",
+  lang: "ja" | "en" | "zh",
   transcript: readonly LiveLine[],
   options?: GeminiClientOptions,
 ): Promise<LiveCorrection[]> {
   if (!transcript.some((line) => line.speaker === "user" && line.text.trim()))
     return [];
+  const needsReading = lang === "ja" || lang === "zh";
   const text = { type: "STRING" };
   const properties = {
     said: text,
     better: text,
     reason: text,
-    ...(lang === "ja" && { reading: text }),
+    ...(needsReading && { reading: text }),
   };
   const reply = await sendGeminiRequest({
     feature: "language",
@@ -30,7 +31,9 @@ export async function requestLiveCorrections(
       "said에는 사용자가 실제로 한 말을 그대로, better에는 자연스러운 표현, reason에는 짧은 한국어 설명을 씁니다.",
       lang === "ja"
         ? "reading은 better의 히라가나 읽기입니다."
-        : "better는 영어로 씁니다.",
+        : lang === "zh"
+          ? "better는 표준 중국어(보통화) 간체자로 쓰고, reading은 better의 성조 부호가 있는 병음입니다."
+          : "better는 영어로 씁니다.",
     ].join(" "),
     contents: [{ role: "user", parts: [{ text: JSON.stringify(transcript) }] }],
     generationConfig: {
@@ -75,10 +78,10 @@ export async function requestLiveCorrections(
       !better ||
       !reason ||
       said === better ||
-      (lang === "ja" && !reading) ||
+      (needsReading && !reading) ||
       !saidInCall.some((line) => line.includes(said))
     )
       return [];
-    return [{ said, better, reason, ...(lang === "ja" && { reading }) }];
+    return [{ said, better, reason, ...(needsReading && { reading }) }];
   });
 }

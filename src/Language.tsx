@@ -436,11 +436,13 @@ export default function Language({
     void setSetting(key, value).catch(() => setFailed(true));
   }
   const [mode, setMode] = useState(review ? "카드" : "여행 문장");
+  const activeLang = lang === "en" || lang === "zh" ? lang : "ja";
   if (showLive)
     return (
       <div className="language">
         <LiveTalk
-          lang={lang === "en" ? "en" : "ja"}
+          key={activeLang}
+          lang={activeLang}
           onRecord={onRecord}
           back={() => setShowLive(false)}
         />
@@ -453,56 +455,77 @@ export default function Language({
         언어<span className="accent">.</span>
       </h1>
       <div className="segmented">
-        {["ja", "en"].map((l) => (
+        {(
+          [
+            ["ja", "일본어"],
+            ["zh", "중국어"],
+            ["en", "영어"],
+          ] as const
+        ).map(([code, label]) => (
           <button
-            key={l}
-            aria-pressed={lang === l}
-            className={lang === l ? "active" : ""}
+            key={code}
+            aria-pressed={activeLang === code}
+            className={activeLang === code ? "active" : ""}
             onClick={() => {
-              select(l);
-              remember("language", l);
+              select(code);
+              remember("language", code);
             }}
           >
-            {l === "ja" ? "일본어" : "영어"}
+            {label}
           </button>
         ))}
       </div>
-      <button
-        className="answer quiet"
-        type="button"
-        onClick={() => setShowLive(true)}
-      >
-        실시간 회화
-      </button>
       {failed && <p role="alert">언어 설정을 저장하지 못했어요.</p>}
-      {lang === "en" ? (
-        <English />
+      {activeLang === "zh" ? (
+        <LiveTalk
+          key="zh"
+          lang="zh"
+          embedded
+          onRecord={onRecord}
+          back={() => {
+            select("ja");
+            remember("language", "ja");
+          }}
+        />
       ) : (
         <>
-          <Modes
-            modes={["여행 문장", "대답 맞히기", "카드"]}
-            mode={mode}
-            setMode={setMode}
-          />
-          <label className="row">
-            <input
-              type="checkbox"
-              checked={hide}
-              onChange={() => {
-                setHidden(!hide);
-                remember("hideKoreanReading", hide ? "no" : "yes");
-              }}
-            />
-            한글 발음 가리기
-          </label>
-          {mode === "카드" ? (
-            <Cards hide={hide} />
+          <button
+            className="answer quiet"
+            type="button"
+            onClick={() => setShowLive(true)}
+          >
+            실시간 회화
+          </button>
+          {activeLang === "en" ? (
+            <English />
           ) : (
-            <Travel hide={hide} mode={mode} />
+            <>
+              <Modes
+                modes={["여행 문장", "대답 맞히기", "카드"]}
+                mode={mode}
+                setMode={setMode}
+              />
+              <label className="row">
+                <input
+                  type="checkbox"
+                  checked={hide}
+                  onChange={() => {
+                    setHidden(!hide);
+                    remember("hideKoreanReading", hide ? "no" : "yes");
+                  }}
+                />
+                한글 발음 가리기
+              </label>
+              {mode === "카드" ? (
+                <Cards hide={hide} />
+              ) : (
+                <Travel hide={hide} mode={mode} />
+              )}
+            </>
           )}
+          <LanguageHistory lang={activeLang} hide={hide} />
         </>
       )}
-      <LanguageHistory lang={lang === "en" ? "en" : "ja"} hide={hide} />
     </div>
   );
 }

@@ -8,7 +8,6 @@ import {
 } from "./ai";
 import GeminiSettings from "./GeminiSettings";
 import { EN_TOPICS } from "./lang-data/en-topics";
-import { JA_PHRASE_CATEGORIES } from "./lang-data/ja-phrases";
 import {
   requestLiveCorrections,
   type LiveCorrection,
@@ -16,17 +15,23 @@ import {
 } from "./live-corrections";
 import {
   advanceLesson,
-  LESSON_INSTRUCTION,
-  LESSON_REPEAT,
-  LESSON_SLOW,
+  lessonCategories,
   lessonGuide,
+  lessonInstruction,
+  lessonRepeat,
+  lessonSlow,
   lessonStep,
   lessonSummary,
   startLesson,
   type Lesson,
-} from "./ja-lesson";
-import type { JaPhrase } from "./lang-data/types";
-import { LIVE_LIMIT_SECONDS, startLiveTalk } from "./live-talk";
+  type LessonLanguage,
+  type LessonPhrase,
+} from "./live-lesson";
+import {
+  LIVE_LIMIT_SECONDS,
+  startLiveTalk,
+  type LiveLanguage,
+} from "./live-talk";
 
 const labels = {
   idle: "통화 준비",
@@ -35,10 +40,21 @@ const labels = {
   speaking: "말하는 중",
 };
 
-function Sentence({ phrase }: { phrase: JaPhrase }) {
+function Sentence({
+  phrase,
+  lang,
+}: {
+  phrase: LessonPhrase;
+  lang: LessonLanguage;
+}) {
   return (
     <>
-      <strong lang="ja">{phrase.text}</strong>
+      <strong lang={lang}>{phrase.text}</strong>
+      {lang === "zh" && (
+        <p className="pinyin" lang="zh-Latn">
+          {phrase.reading}
+        </p>
+      )}
       <p className="pronunciation">{phrase.koreanReading}</p>
       <p>{phrase.meaning}</p>
     </>
@@ -56,14 +72,14 @@ function LessonNow({ lesson }: { lesson: Lesson }) {
           <p>
             {lesson.situation} · {lessons.indexOf(step) + 1} / {lessons.length}
           </p>
-          <Sentence phrase={step.phrase} />
+          <Sentence phrase={step.phrase} lang={lesson.lang} />
         </>
       ) : (
         <>
           <p>{lesson.situation} 상황극 · 배운 문장만 써요</p>
           {step.phrases.map((phrase) => (
             <div className="lang-item" key={phrase.id}>
-              <Sentence phrase={phrase} />
+              <Sentence phrase={phrase} lang={lesson.lang} />
             </div>
           ))}
         </>
@@ -78,7 +94,7 @@ function LessonReview({ lesson }: { lesson: Lesson }) {
       <h2>배운 문장</h2>
       {lessonSummary(lesson).map(({ phrase, again }) => (
         <div className="lang-item" key={phrase.id}>
-          <Sentence phrase={phrase} />
+          <Sentence phrase={phrase} lang={lesson.lang} />
           {again && <p className="lesson-again">다시 연습해요</p>}
         </div>
       ))}
@@ -86,28 +102,37 @@ function LessonReview({ lesson }: { lesson: Lesson }) {
   );
 }
 
+const langNames: Record<LiveLanguage, string> = {
+  ja: "일본어",
+  zh: "중국어",
+  en: "영어",
+};
+
 export default function LiveTalk({
   lang,
   back,
   onRecord,
+  embedded = false,
 }: {
-  lang: "ja" | "en";
+  lang: LiveLanguage;
   back: () => void;
   onRecord: () => void;
+  embedded?: boolean;
 }) {
-  const topics =
-    lang === "ja"
-      ? JA_PHRASE_CATEGORIES.map((item) => ({
-          id: item.id,
-          label: item.label,
-          prompt: item.description,
-        }))
-      : EN_TOPICS.map((item) => ({
-          id: item.id,
-          label: item.titleKo,
-          prompt: item.promptEn,
-        }));
-  const [free, setFree] = useState(lang !== "ja");
+  const lessonLang: LessonLanguage | undefined =
+    lang === "en" ? undefined : lang;
+  const topics = lessonLang
+    ? lessonCategories(lessonLang).map((item) => ({
+        id: item.id,
+        label: item.label,
+        prompt: item.description,
+      }))
+    : EN_TOPICS.map((item) => ({
+        id: item.id,
+        label: item.titleKo,
+        prompt: item.promptEn,
+      }));
+  const [free, setFree] = useState(!lessonLang);
   const [lesson, showLesson] = useState<Lesson>();
   const [topicId, selectTopic] = useState("");
   const [status, setStatus] = useState<keyof typeof labels>("idle");
@@ -198,7 +223,10 @@ export default function LiveTalk({
 
   function begin() {
     if (call.current || request.current || !consent || !key) return;
-    let current = free ? undefined : startLesson(topicId || topics[0].id);
+    let current =
+      free || !lessonLang
+        ? undefined
+        : startLesson(topicId || topics[0].id, lessonLang);
     showLesson(current);
     connected.current = false;
     turnEnded.current = false;
@@ -250,17 +278,18 @@ export default function LiveTalk({
           else if (!current) void correct(lines.current);
         },
       },
-      current && {
-        instruction: LESSON_INSTRUCTION,
-        opening: () => (current ? lessonGuide(current) : ""),
-        advance(result) {
-          if (!current) return "";
-          current = advanceLesson(current, result);
-          showLesson(current);
-          return lessonGuide(current);
+      current &&
+        lessonLang && {
+          instruction: lessonInstruction(lessonLang),
+          opening: () => (current ? lessonGuide(current) : ""),
+          advance(result) {
+            if (!current) return "";
+            current = advanceLesson(current, result);
+            showLesson(current);
+            return lessonGuide(current);
+          },
+          finished: () => !current || !lessonStep(current),
         },
-        finished: () => !current || !lessonStep(current),
-      },
     );
   }
 
@@ -298,11 +327,17 @@ export default function LiveTalk({
 
   return (
     <section aria-labelledby="live-title">
-      <button className="answer quiet" type="button" onClick={back}>
-        언어 화면으로
-      </button>
-      <h1 id="live-title">{lang === "ja" ? "일본어" : "영어"} 실시간 회화</h1>
-      {lang === "ja" && (
+      {!embedded && (
+        <button className="answer quiet" type="button" onClick={back}>
+          언어 화면으로
+        </button>
+      )}
+      {embedded ? (
+        <h2 id="live-title">{langNames[lang]} 실시간 회화</h2>
+      ) : (
+        <h1 id="live-title">{langNames[lang]} 실시간 회화</h1>
+      )}
+      {lessonLang && (
         <div className="segmented">
           {["수업", "자유 회화"].map((label, index) => (
             <button
@@ -406,14 +441,14 @@ export default function LiveTalk({
             <button
               type="button"
               disabled={!inLesson}
-              onClick={() => call.current?.say(LESSON_REPEAT)}
+              onClick={() => call.current?.say(lessonRepeat(lesson.lang))}
             >
               다시 듣기
             </button>
             <button
               type="button"
               disabled={!inLesson}
-              onClick={() => call.current?.say(LESSON_SLOW)}
+              onClick={() => call.current?.say(lessonSlow(lesson.lang))}
             >
               천천히 듣기
             </button>
@@ -467,7 +502,14 @@ export default function LiveTalk({
                 <p>
                   <strong lang={lang}>{item.better}</strong>
                 </p>
-                {item.reading && <p lang="ja">{item.reading}</p>}
+                {item.reading && (
+                  <p
+                    className={lang === "zh" ? "pinyin" : undefined}
+                    lang={lang === "zh" ? "zh-Latn" : "ja"}
+                  >
+                    {item.reading}
+                  </p>
+                )}
                 <p>{item.reason}</p>
               </li>
             ))}

@@ -1231,7 +1231,7 @@ describe("D2 & Security: draft persistence, prioritized 10-cap eviction, QuotaEx
     const upgraded = new MyLifeDB(name);
     opened.push(upgraded);
     await upgraded.open();
-    expect(upgraded.verno).toBe(8);
+    expect(upgraded.verno).toBe(9);
     expect(await upgraded.records("pianoPieces").get(piece.id)).toEqual(piece);
 
     const key = syntheticApiKey();

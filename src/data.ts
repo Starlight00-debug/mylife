@@ -1,6 +1,7 @@
 import Dexie, { type Table } from "dexie";
 import type { LangCard } from "./language-cards";
 import type { LangDraft, LangSession } from "./language-sessions";
+import type { TalkScore } from "./talk-score";
 import { useEffect, useState } from "react";
 export interface Base {
   id: string;
@@ -179,6 +180,7 @@ export interface Records {
   settings: Setting;
   aiFeedbacks: AiFeedback;
   langSessions: LangSession;
+  talkScores: TalkScore;
 }
 export const v3Names = [
   "exercises",
@@ -198,6 +200,7 @@ export const names = [
   "langCards",
   "aiFeedbacks",
   "langSessions",
+  "talkScores",
 ] as const;
 export type Name = (typeof names)[number];
 export const localDate = (d: Date) =>
@@ -264,6 +267,7 @@ export class MyLifeDB extends Dexie {
             meal.photoId = null;
           });
       });
+    this.version(9).stores({ talkScores: "id,deletedAt,lang,date,&callId" });
   }
   localSecretsTable(): Table<LocalSecret, string> {
     return this.table("localSecrets");

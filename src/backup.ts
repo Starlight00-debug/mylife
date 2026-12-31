@@ -10,7 +10,8 @@ import {
 import { validateCard } from "./language-cards";
 import { validateLangSession } from "./language-sessions";
 import { validateMealRow } from "./meals-logic";
-export const schemaVersion = 8;
+import { validateTalkScore } from "./talk-score";
+export const schemaVersion = 9;
 const isDeviceOnlySettingKey = (key: unknown): boolean =>
   key === "favoriteDeviceIds" ||
   key === "geminiApiKey" ||
@@ -151,13 +152,27 @@ const required: Record<
     result: "object",
     messages: "object",
   },
+  talkScores: {
+    callId: "string",
+    lang: "string",
+    date: "string",
+    durationSec: "number",
+    metrics: "object",
+    scores: "object",
+    total: "number",
+    exampleRatio: "number",
+    strength: "string",
+    nextFocus: "string",
+    model: "string",
+    rubricVersion: "number",
+  },
 };
 export function parseBackup(text: string): Backup {
   const b = JSON.parse(text);
   if (
     !b ||
     b.app !== "mylife" ||
-    ![1, 2, 3, 4, 5, 6, 7, 8].includes(b.schemaVersion) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(b.schemaVersion) ||
     !b.tables ||
     !Number.isFinite(Date.parse(b.exportedAt))
   )
@@ -171,6 +186,7 @@ export function parseBackup(text: string): Backup {
   if (b.schemaVersion < 4) b.tables.meals ??= [];
   if (b.schemaVersion < 7) b.tables.aiFeedbacks ??= [];
   if (b.schemaVersion < 8) b.tables.langSessions ??= [];
+  if (b.schemaVersion < 9) b.tables.talkScores ??= [];
   // Obsolete or device-only tables are deliberately ignored.
   delete b.tables.deviceButtons;
   delete b.tables.recordings;
@@ -269,6 +285,7 @@ export function parseBackup(text: string): Backup {
         throw new Error("잘못된 클럽 목록입니다.");
       if (name === "meals") validateMealRow(row);
       if (name === "langSessions") validateLangSession(row);
+      if (name === "talkScores") validateTalkScore(row);
       if (name === "aiFeedbacks") {
         if (
           !(row.pieceId === null || typeof row.pieceId === "string") ||

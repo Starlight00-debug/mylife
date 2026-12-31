@@ -1,3 +1,4 @@
+import { base, today } from "./data";
 import { GeminiFailureText } from "./GeminiRetryNotice";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -35,6 +36,17 @@ import {
   startLiveTalk,
   type LiveLanguage,
 } from "./live-talk";
+import {
+  classifyExampleTurns,
+  computeTalkMetrics,
+  saveTalkScoreOnce,
+  scoreIneligibleReason,
+  TALK_RUBRIC_VERSION,
+  type TalkEvaluation,
+  type TalkMetrics,
+  type TalkScore,
+} from "./talk-score";
+import { TalkScoreCard } from "./TalkScoreChart";
 
 const labels = {
   idle: "통화 준비",
@@ -153,12 +165,28 @@ export default function LiveTalk({
   const [corrections, setCorrections] = useState<LiveCorrection[]>();
   const [correcting, setCorrecting] = useState(false);
   const [correctionError, setCorrectionError] = useState("");
+  const [callMetrics, setCallMetrics] = useState<TalkMetrics | null>(null);
+  const [evaluation, setEvaluation] = useState<TalkEvaluation | null>(null);
+  const [scoreModel, setScoreModel] = useState("");
+  const [scoreError, setScoreError] = useState("");
+  const [scoreSaveError, setScoreSaveError] = useState("");
+  const [savingScore, setSavingScore] = useState(false);
   const [copyNotice, setCopyNotice] = useState("");
   const [settings, showSettings] = useState(false);
   const call = useRef<ReturnType<typeof startLiveTalk> | null>(null);
   const request = useRef<AbortController | null>(null);
   const lines = useRef<LiveLine[]>([]);
   const translationsRef = useRef<Readonly<Record<number, LiveTurnHelp>>>({});
+  const shownExamplesRef = useRef<Record<number, readonly string[]>>({});
+  const aiEndedAtRef = useRef<number | null>(null);
+  const responseDelaysRef = useRef<number[]>([]);
+  const callKeyRef = useRef("");
+  const callStartedAtRef = useRef<number | null>(null);
+  const callDurationRef = useRef(0);
+  const exampleIndicesRef = useRef<Set<number>>(new Set());
+  const metricsRef = useRef<TalkMetrics | null>(null);
+  const scoreSavedCallRef = useRef("");
+  const pendingScoreRowRef = useRef<TalkScore | null>(null);
   const liveTransRequested = useRef(new Set<number>());
   const liveTransQueue = useRef(new Set<number>());
   const liveTransTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -275,6 +303,13 @@ export default function LiveTalk({
           return;
         if (Object.keys(result).length) {
           translationsRef.current = { ...translationsRef.current, ...result };
+          for (const [k, help] of Object.entries(result)) {
+            if (help.replies?.length) {
+              shownExamplesRef.current[Number(k)] = help.replies.map(
+                (reply) => reply.text,
+              );
+            }
+          }
           setTranslations(translationsRef.current);
         }
       } catch (error) {
@@ -329,6 +364,24 @@ export default function LiveTalk({
     }
   }
 
+  async function persistTalkScore(row: TalkScore) {
+    if (savingScore || scoreSavedCallRef.current === row.callId) return;
+    pendingScoreRowRef.current = row;
+    setSavingScore(true);
+    setScoreSaveError("");
+    try {
+      await saveTalkScoreOnce(row);
+      scoreSavedCallRef.current = row.callId;
+      pendingScoreRowRef.current = null;
+    } catch {
+      scoreSavedCallRef.current = "";
+      if (active.current)
+        setScoreSaveError("점수를 저장하지 못했어요. 다시 저장해 주세요.");
+    } finally {
+      if (active.current) setSavingScore(false);
+    }
+  }
+
   async function correct(snapshot: LiveLine[]) {
     if (request.current || !active.current) return;
     const already = new Set(
@@ -342,7 +395,11 @@ export default function LiveTalk({
     const hasUser = snapshot.some(
       (line) => line.speaker === "user" && line.text.trim(),
     );
-    if (!hasUser && !hasMissing) {
+    const metrics = metricsRef.current;
+    const eligible = Boolean(metrics && !scoreIneligibleReason(metrics));
+    const needEvaluation =
+      eligible && scoreSavedCallRef.current !== callKeyRef.current;
+    if (!hasUser && !hasMissing && !needEvaluation) {
       setCorrections([]);
       return;
     }
@@ -358,12 +415,17 @@ export default function LiveTalk({
     request.current = controller;
     setCorrecting(true);
     setCorrectionError("");
+    setScoreError("");
     try {
       const result = await requestLiveReview(
         lang,
         snapshot,
         { signal: controller.signal },
-        already,
+        {
+          alreadyTranslated: already,
+          includeEvaluation: needEvaluation,
+          exampleTurnIndices: exampleIndicesRef.current,
+        },
       );
       if (active.current && !controller.signal.aborted) {
         setCorrections(result.corrections);
@@ -378,16 +440,54 @@ export default function LiveTalk({
           translationsRef.current = merged;
           setTranslations(merged);
         }
+        if (needEvaluation) {
+          if (result.evaluation && metrics) {
+            setEvaluation(result.evaluation);
+            setScoreModel(result.model);
+            const currentCallKey = callKeyRef.current;
+            if (currentCallKey && scoreSavedCallRef.current !== currentCallKey) {
+              await persistTalkScore({
+                ...base(),
+                callId: currentCallKey,
+                lang,
+                date: today(),
+                durationSec: callDurationRef.current,
+                metrics,
+                scores: result.evaluation.scores,
+                total: result.evaluation.total,
+                exampleRatio: metrics.exampleRatio,
+                strength: result.evaluation.strength,
+                nextFocus: result.evaluation.nextFocus,
+                model: result.model,
+                rubricVersion: TALK_RUBRIC_VERSION,
+              });
+            }
+          } else {
+            setScoreError("점수를 읽지 못했어요. 다시 채점할 수 있어요.");
+          }
+        }
       }
     } catch (error) {
       if (active.current && !controller.signal.aborted) {
-        setCorrectionError(
-          error instanceof GeminiError
-            ? error.message
-            : hasMissing
-              ? "번역과 교정을 가져오지 못했어요."
-              : "교정을 가져오지 못했어요.",
-        );
+        if (
+          needEvaluation &&
+          !scoreSavedCallRef.current &&
+          corrections !== undefined
+        ) {
+          setScoreError(
+            error instanceof GeminiError
+              ? error.message
+              : "점수를 가져오지 못했어요. 다시 시도해 주세요.",
+          );
+        } else {
+          setCorrectionError(
+            error instanceof GeminiError
+              ? error.message
+              : hasMissing
+                ? "번역과 교정을 가져오지 못했어요."
+                : "교정을 가져오지 못했어요.",
+          );
+        }
       }
     } finally {
       request.current = null;
@@ -398,6 +498,16 @@ export default function LiveTalk({
   function begin() {
     if (call.current || request.current || !consent || !key) return;
     const sessionId = ++callIdRef.current;
+    callKeyRef.current = crypto.randomUUID();
+    callStartedAtRef.current = null;
+    callDurationRef.current = 0;
+    shownExamplesRef.current = {};
+    aiEndedAtRef.current = null;
+    responseDelaysRef.current = [];
+    exampleIndicesRef.current = new Set();
+    metricsRef.current = null;
+    scoreSavedCallRef.current = "";
+    pendingScoreRowRef.current = null;
     let current =
       free || !lessonLang
         ? undefined
@@ -418,6 +528,12 @@ export default function LiveTalk({
     setTranslations({});
     setCorrections(undefined);
     setCorrectionError("");
+    setCallMetrics(null);
+    setEvaluation(null);
+    setScoreModel("");
+    setScoreError("");
+    setScoreSaveError("");
+    setSavingScore(false);
     setStatus("connecting");
     setTranscript([]);
     const topic = topics.find((item) => item.id === topicId);
@@ -429,7 +545,9 @@ export default function LiveTalk({
         status(next) {
           if (!connected.current && next !== "connecting") {
             connected.current = true;
-            startAt(Date.now());
+            const now = Date.now();
+            callStartedAtRef.current = now;
+            startAt(now);
           }
           setStatus(next);
         },
@@ -442,6 +560,13 @@ export default function LiveTalk({
               { speaker, text: previous.text + text },
             ];
           } else {
+            if (speaker === "user" && aiEndedAtRef.current !== null) {
+              const deltaSec = (Date.now() - aiEndedAtRef.current) / 1000;
+              if (deltaSec >= 0 && deltaSec <= 120) {
+                responseDelaysRef.current.push(deltaSec);
+              }
+              aiEndedAtRef.current = null;
+            }
             if (previous && !turnEnded.current && !current) {
               scheduleLiveTranslate(lines.current.length - 1, sessionId);
             }
@@ -452,6 +577,9 @@ export default function LiveTalk({
         },
         turnEnd() {
           turnEnded.current = true;
+          if (!current && lines.current.at(-1)?.speaker === "ai") {
+            aiEndedAtRef.current = Date.now();
+          }
           if (!current && lines.current.length > 0) {
             scheduleLiveTranslate(lines.current.length - 1, sessionId);
           }
@@ -461,10 +589,35 @@ export default function LiveTalk({
           stopLiveTranslations();
           if (!active.current) return;
           setStatus("idle");
+          callDurationRef.current =
+            callStartedAtRef.current !== null
+              ? Math.max(
+                  0,
+                  Math.min(
+                    LIVE_LIMIT_SECONDS,
+                    Math.round((Date.now() - callStartedAtRef.current) / 1000),
+                  ),
+                )
+              : 0;
           startAt(null);
           setNotice(message ?? "");
           if (!connected.current) showLesson(undefined);
-          else if (!current) void correct(lines.current);
+          else if (!current) {
+            const exampleIndices = classifyExampleTurns(
+              lines.current,
+              shownExamplesRef.current,
+            );
+            exampleIndicesRef.current = exampleIndices;
+            const metrics = computeTalkMetrics({
+              lang,
+              transcript: lines.current,
+              exampleTurnIndices: exampleIndices,
+              responseDelaysSec: responseDelaysRef.current,
+            });
+            metricsRef.current = metrics;
+            setCallMetrics(metrics);
+            void correct(lines.current);
+          }
         },
       },
       current &&
@@ -603,6 +756,13 @@ export default function LiveTalk({
                 setLiveTranslateNotice("");
                 setCorrections(undefined);
                 setCorrectionError("");
+                setCallMetrics(null);
+                setEvaluation(null);
+                setScoreModel("");
+                setScoreError("");
+                setScoreSaveError("");
+                setSavingScore(false);
+                pendingScoreRowRef.current = null;
                 setCopyNotice("");
                 setNotice("");
               }}
@@ -736,6 +896,24 @@ export default function LiveTalk({
             {talk}
           </div>
         </>
+      )}
+      {free && status === "idle" && callMetrics && (
+        <TalkScoreCard
+          lang={lang}
+          metrics={callMetrics}
+          evaluation={evaluation}
+          model={scoreModel}
+          ineligibleReason={scoreIneligibleReason(callMetrics)}
+          scoreError={scoreError}
+          saveError={scoreSaveError}
+          savingScore={savingScore}
+          retrying={correcting}
+          onRetryScore={() => void correct(lines.current)}
+          onRetrySave={() => {
+            if (pendingScoreRowRef.current)
+              void persistTalkScore(pendingScoreRowRef.current);
+          }}
+        />
       )}
       {correcting && (
         <p role="status">

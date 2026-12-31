@@ -75,7 +75,7 @@ it("upgrades a populated v3 database and round trips cards without changing prio
   const current = new MyLifeDB(name);
   try {
     await current.open();
-    expect(current.verno).toBe(8);
+    expect(current.verno).toBe(9);
     expect(current.tables.map((t) => t.name).sort()).toEqual(
       [
         ...Object.keys(schema),
@@ -85,6 +85,7 @@ it("upgrades a populated v3 database and round trips cards without changing prio
         "meals",
         "langCards",
         "localSecrets",
+        "talkScores",
       ].sort(),
     );
     const card = {

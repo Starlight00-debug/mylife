@@ -15,6 +15,7 @@ import {
 import type { JaPhrase } from "./lang-data/types";
 import { Listen, Translation } from "./LanguageListen";
 import LanguageHistory from "./LanguageHistory";
+import { TalkGrowthCard } from "./TalkScoreChart";
 import "./Language.css";
 
 export function ReviewLink({ open }: { open: () => void }) {
@@ -477,16 +478,19 @@ export default function Language({
       </div>
       {failed && <p role="alert">언어 설정을 저장하지 못했어요.</p>}
       {activeLang === "zh" ? (
-        <LiveTalk
-          key="zh"
-          lang="zh"
-          embedded
-          onRecord={onRecord}
-          back={() => {
-            select("ja");
-            remember("language", "ja");
-          }}
-        />
+        <>
+          <LiveTalk
+            key="zh"
+            lang="zh"
+            embedded
+            onRecord={onRecord}
+            back={() => {
+              select("ja");
+              remember("language", "ja");
+            }}
+          />
+          <TalkGrowthCard lang="zh" />
+        </>
       ) : (
         <>
           <button
@@ -523,6 +527,7 @@ export default function Language({
               )}
             </>
           )}
+          <TalkGrowthCard lang={activeLang} />
           <LanguageHistory lang={activeLang} hide={hide} />
         </>
       )}

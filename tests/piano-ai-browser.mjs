@@ -427,7 +427,7 @@ try {
   const exportedRaw = await fs.readFile(await dl.path(), "utf8");
   assert.ok(!exportedRaw.includes(SYNTHETIC_KEY));
   const exportedJson = JSON.parse(exportedRaw);
-  assert.equal(exportedJson.schemaVersion, 8);
+  assert.equal(exportedJson.schemaVersion, 9);
   assert.ok(!("mealPhotos" in exportedJson.tables));
   assert.ok(!("localSecrets" in exportedJson.tables));
   assert.ok(!("recordings" in exportedJson.tables));

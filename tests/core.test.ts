@@ -242,7 +242,7 @@ describe("JSON backup transactions", () => {
     const after = await exportBackup(d);
     expect(after.tables).toEqual(before.tables);
     expect(Object.keys(after.tables)).not.toContain("golfRounds");
-    expect(after.schemaVersion).toBe(8);
+    expect(after.schemaVersion).toBe(9);
   });
   it.each([1, 2, 3, 4, 5, 6])(
     "imports version %i backup while ignoring removed data and related settings",
@@ -267,7 +267,7 @@ describe("JSON backup transactions", () => {
       await importBackup(JSON.stringify(legacy), d);
       const actual = await exportBackup(d);
       expect(actual.tables).toEqual(expected.tables);
-      expect(actual.schemaVersion).toBe(8);
+      expect(actual.schemaVersion).toBe(9);
       expect(JSON.stringify(actual)).not.toMatch(
         /deviceButtons|favoriteDeviceIds/,
       );
@@ -289,7 +289,7 @@ describe("JSON backup transactions", () => {
     const upgraded = new MyLifeDB(name);
     opened.push(upgraded);
     await upgraded.open();
-    expect(upgraded.verno).toBe(8);
+    expect(upgraded.verno).toBe(9);
     expect((await exportBackup(upgraded)).tables).toEqual(expected.tables);
   });
   it("upgrades an installed v2 DB removing only the obsolete table and its preference", async () => {
@@ -311,7 +311,7 @@ describe("JSON backup transactions", () => {
     const upgraded = new MyLifeDB(name);
     opened.push(upgraded);
     await upgraded.open();
-    expect(upgraded.verno).toBe(8);
+    expect(upgraded.verno).toBe(9);
     expect(upgraded.tables.map((t) => t.name)).not.toContain("deviceButtons");
     expect((await exportBackup(upgraded)).tables).toEqual(expected.tables);
     expect(
@@ -363,7 +363,7 @@ describe("JSON backup transactions", () => {
     const migrated = parseBackup(JSON.stringify(old));
     expect(migrated.tables.exercises[0].restSec).toBe(90);
     expect(migrated.tables.exercises[0].deletedAt).toBeNull();
-    expect(migrated.schemaVersion).toBe(8);
+    expect(migrated.schemaVersion).toBe(9);
   });
 });
 describe("Dexie schema upgrades", () => {
@@ -392,7 +392,7 @@ describe("Dexie schema upgrades", () => {
     const upgraded = new MyLifeDB(name);
     opened.push(upgraded);
     await upgraded.open();
-    expect(upgraded.verno).toBe(8);
+    expect(upgraded.verno).toBe(9);
     expect(await upgraded.records("exercises").get(r.id)).toMatchObject({
       restSec: 90,
       deletedAt: null,

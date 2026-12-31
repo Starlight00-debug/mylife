@@ -613,7 +613,7 @@ async function main() {
       assert.equal(backup.tables.pianoPractices.length, 1);
       assert.equal(backup.tables.golfPracticeItems[0].result, "better");
       assert.ok(!("deviceButtons" in backup.tables));
-      assert.equal(backup.schemaVersion, 8);
+      assert.equal(backup.schemaVersion, 9);
       assert.ok(Array.isArray(backup.tables.meals));
       assert.ok(Array.isArray(backup.tables.langCards));
       assert.ok(!("golfRounds" in backup.tables));

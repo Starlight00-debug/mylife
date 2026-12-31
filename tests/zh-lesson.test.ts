@@ -467,10 +467,10 @@ describe("Shared live lesson for Chinese", () => {
     const d = makeDb();
     await d.records("settings").add({ ...base(), key: "language", value: "zh" });
     const exported = await exportBackup(d);
-    expect(exported.schemaVersion).toBe(8);
+    expect(exported.schemaVersion).toBe(9);
     const text = JSON.stringify(exported);
     const parsed = parseBackup(text);
-    expect(parsed.schemaVersion).toBe(8);
+    expect(parsed.schemaVersion).toBe(9);
     const target = makeDb();
     await importBackup(text, target);
     const settings = await target.records("settings").toArray();
@@ -614,7 +614,7 @@ describe("Shared live lesson for Chinese", () => {
         database,
         fetchFn: enFetch,
       }),
-    ).toEqual({ corrections: [], translations: {} });
+    ).toMatchObject({ corrections: [], translations: {}, evaluation: null });
     expect(enFetch).not.toHaveBeenCalled();
 
     const enReview = await requestLiveReview(
@@ -622,7 +622,11 @@ describe("Shared live lesson for Chinese", () => {
       [{ speaker: "user", text: "I go yesterday." }],
       { database, fetchFn: enFetch },
     );
-    expect(enReview).toEqual({ corrections: [], translations: {} });
+    expect(enReview).toMatchObject({
+      corrections: [],
+      translations: {},
+      evaluation: null,
+    });
     expect(
       Object.keys(
         (

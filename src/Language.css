@@ -199,3 +199,76 @@
   font-size: 14px;
   color: var(--muted);
 }
+.language .talk-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.language .talk-metrics-grid > div {
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.language .talk-metrics-grid span {
+  display: block;
+  font-size: 12px;
+}
+.language .talk-metrics-grid strong {
+  font-size: 16px;
+}
+.language .talk-example-ratio {
+  font-size: 13px;
+  margin: 4px 0 8px;
+}
+.language .talk-score-total {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 10px 0;
+}
+.language .talk-score-total strong {
+  font-size: 32px;
+  color: var(--green);
+}
+.language .talk-subscores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin: 8px 0 12px;
+}
+.language .talk-subscore-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+.language .talk-score-note {
+  font-size: 12.5px;
+  margin-top: 8px;
+}
+.language .talk-growth-headline {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+.language .talk-growth-headline strong {
+  font-size: 30px;
+  color: var(--green);
+}
+.language .talk-growth-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 8px 0;
+}
+.language .talk-score-history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}

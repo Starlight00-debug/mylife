@@ -89,7 +89,7 @@ it("upgrades a populated v7 database, removing only the meal photos", async () =
   const database = new MyLifeDB(name);
   try {
     await database.open();
-    expect(database.verno).toBe(8);
+    expect(database.verno).toBe(9);
     expect(database.tables.map((t) => t.name)).not.toContain("mealPhotos");
     expect([...database.backendDB().objectStoreNames]).not.toContain(
       "mealPhotos",

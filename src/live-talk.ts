@@ -29,7 +29,7 @@ type LiveMessage = {
   };
 };
 
-function setup(language: LiveLanguage) {
+function setup(language: LiveLanguage, topic: string) {
   const target = language === "ja" ? "Japanese" : "English";
   return {
     model: `models/${LIVE_MODEL}`,
@@ -37,7 +37,7 @@ function setup(language: LiveLanguage) {
     systemInstruction: {
       parts: [
         {
-          text: `You are a friendly conversation partner for a language learner. Speak only in ${target} and keep each reply short. Ask one simple question at a time.`,
+          text: `You are a friendly conversation partner for a language learner. Speak only in ${target} and keep each reply short. Do not correct the learner during this conversation. Ask one simple question at a time. ${topic ? `Act as the natural conversation partner for this scene or topic: ${topic}` : "Start a casual conversation."}`,
         },
       ],
     },
@@ -92,6 +92,7 @@ async function issueToken(signal: AbortSignal) {
 
 export function startLiveTalk(
   language: LiveLanguage,
+  topic: string,
   callbacks: LiveCallbacks,
 ) {
   const abort = new AbortController();
@@ -178,7 +179,7 @@ export function startLiveTalk(
     socket = session;
     session.binaryType = "arraybuffer";
     session.onopen = () =>
-      session.send(JSON.stringify({ setup: setup(language) }));
+      session.send(JSON.stringify({ setup: setup(language, topic) }));
     session.onerror = () =>
       close("Live 연결 · WS_NETWORK · 연결에 실패했습니다.");
     session.onclose = (event) =>
@@ -235,6 +236,13 @@ export function startLiveTalk(
           };
           // No monitor output; the worklet processes microphone input only.
           mic.connect(capture).connect(audio.destination);
+          session.send(
+            JSON.stringify({
+              realtimeInput: {
+                text: "Begin now. Greet the learner and ask your first short question in the selected language.",
+              },
+            }),
+          );
           callbacks.status("listening");
         }
         const content = message.serverContent;

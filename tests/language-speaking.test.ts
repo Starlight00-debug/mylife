@@ -10,11 +10,7 @@ import {
 } from "../src/data";
 import { exportBackup, importBackup, parseBackup } from "../src/backup";
 import { grantAiConsent, saveGeminiApiKey } from "../src/ai";
-import {
-  requestRepeat,
-  requestSpeaking,
-  requestTalkTurn,
-} from "../src/language-ai";
+import { requestLiveCorrections } from "../src/live-corrections";
 import {
   saveLangSession,
   type LangMessage,
@@ -36,7 +32,6 @@ const line = {
   koreanReading: "이랏샤이마세",
   meaning: "어서 오세요.",
 };
-const clip = { blob: new Blob(["voice"]), mimeType: "audio/webm" };
 const message = (role: "user" | "model"): LangMessage => ({
   id: crypto.randomUUID(),
   role,
@@ -169,101 +164,46 @@ it("round trips sessions in a v8 backup without keys, consent or recordings", as
   expect(() => parseBackup(JSON.stringify(bad))).toThrow(/langSessions/);
 });
 
-it("limits results, drops empty corrections and never sends without consent", async () => {
-  const correction = (said: string, better: string) => ({
-    said,
-    better,
-    meaning: "뜻",
-    reason: "이유",
-    confidence: "high",
-  });
+it("requests at most five authentic corrections from the transcript, without audio or storage", async () => {
+  const transcript = [
+    { speaker: "user" as const, text: "a b c d e f g" },
+    { speaker: "ai" as const, text: "h" },
+  ];
   const { options, bodies } = await aiDb({
-    understood: true,
-    reason: "",
-    summary: "좋아요",
-    strengths: ["a", "b", "c"],
-    corrections: [
-      correction("Same.", "same."),
-      ...Array.from({ length: 6 }, (_, i) => correction("x" + i, "y" + i)),
-    ],
-    phrases: Array.from({ length: 4 }, (_, i) => ({
-      text: "p" + i,
-      meaning: "m",
+    corrections: Array.from("abcdefg", (said) => ({
+      said,
+      better: said + "!",
+      reason: "설명",
+      reading: "よみ",
     })),
   });
-  const params = { topic: "t", prompt: "p", clip, model: "m", options };
-  const result = await requestSpeaking(params);
-  expect(result.strengths).toHaveLength(2);
-  expect(result.corrections.map((c) => c.said)).toEqual([
-    "x0",
-    "x1",
-    "x2",
-    "x3",
-    "x4",
+  const rows = await requestLiveCorrections("ja", transcript, options);
+  expect(rows).toHaveLength(5);
+  expect(rows[0]).toEqual({
+    said: "a",
+    better: "a!",
+    reason: "설명",
+    reading: "よみ",
+  });
+  expect(bodies[0].contents[0].parts).toEqual([
+    { text: JSON.stringify(transcript) },
   ]);
-  expect(result.phrases).toHaveLength(3);
-  expect(bodies[0].contents[0].parts[1]).toHaveProperty("inlineData");
+  expect(await options.database.records("langSessions").count()).toBe(0);
+  expect(await options.database.recordingsTable().count()).toBe(0);
+});
 
+it("does not send an empty conversation or send without consent", async () => {
   const fetchFn = vi.fn();
+  const options = { database: makeDb(), fetchFn };
+  expect(
+    await requestLiveCorrections(
+      "en",
+      [{ speaker: "ai", text: "Hello" }],
+      options,
+    ),
+  ).toEqual([]);
   await expect(
-    requestSpeaking({ ...params, options: { database: makeDb(), fetchFn } }),
+    requestLiveCorrections("en", [{ speaker: "user", text: "hello" }], options),
   ).rejects.toMatchObject({ code: "consent" });
   expect(fetchFn).not.toHaveBeenCalled();
-});
-
-it("says so when the words could not be made out, and tries another model when quota is exhausted", async () => {
-  const unheard = await aiDb({ understood: false, reason: "소리가 작아요." });
-  await expect(
-    requestRepeat({ target: line, clip, model: "m", options: unheard.options }),
-  ).rejects.toThrow("무슨 말인지 알아듣지 못했어요. 소리가 작아요.");
-  const limited = await aiDb({}, 429);
-  await expect(
-    requestRepeat({ target: line, clip, model: "m", options: limited.options }),
-  ).rejects.toMatchObject({ code: "quota" });
-  expect(limited.fetchFn).toHaveBeenCalledTimes(5);
-});
-
-it("asks for the next line until the sixth answer closes the talk", async () => {
-  const next = await aiDb({
-    understood: true,
-    reason: "",
-    heard: "みず",
-    reply: line,
-    hints: [line, line, line],
-  });
-  const session = talk();
-  const turn = await requestTalkTurn({
-    session,
-    answer: clip,
-    model: "m",
-    options: next.options,
-  });
-  expect(turn).toEqual({ heard: "みず", reply: line, hints: [line, line] });
-  const { contents } = next.bodies[0];
-  expect(contents.map((c) => c.role)).toEqual([
-    "user",
-    "model",
-    "user",
-    "user",
-  ]);
-  expect(contents[3].parts[1]).toHaveProperty("inlineData");
-
-  const end = await aiDb({
-    understood: true,
-    reason: "",
-    heard: "",
-    closing: "잘했어요.",
-  });
-  const last = await requestTalkTurn({
-    session: talk({
-      messages: Array.from({ length: 5 }, () => message("user")),
-    }),
-    answer: { text: "ありがとう" },
-    model: "m",
-    options: end.options,
-  });
-  expect(last).toEqual({ heard: "ありがとう", closing: "잘했어요." });
-  expect(
-    end.bodies[0].generationConfig.responseSchema.properties,
-  ).not.toHaveProperty("reply");
 });

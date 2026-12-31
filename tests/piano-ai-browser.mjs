@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 
 const baseURL = process.env.PREVIEW_URL ?? "http://127.0.0.1:4187/mylife/";
-const outDir = "docs/piano-ai-evidence";
+const outDir = process.env.PIANO_EVIDENCE_DIR ?? "docs/piano-ai-evidence";
 await fs.mkdir(outDir, { recursive: true });
 
 // Runtime-constructed synthetic API key (never hardcode literal key prefixes).
@@ -248,12 +248,16 @@ await page.route("https://generativelanguage.googleapis.com/**", async (route) =
                         issue: "3초 부근 왼손 반주가 약간 빨라집니다.",
                         practiceTip:
                           "메트로놈 80 BPM에 맞춰 왼손만 3회 연습해 보세요.",
+                        reason: "왼손이 먼저 나와 오른손 선율이 약박처럼 들립니다.",
+                        check: "같은 부분에서 양손 시작이 세 번 연속 겹치는지 들어 보세요.",
                         confidence: "medium",
                       },
                       {
                         startSec: 999,
                         issue: "녹음 길이를 벗어난 잘못된 시간 테스트 항목",
                         practiceTip: "재생 버튼이 생성되지 않아야 합니다.",
+                        reason: "시간 범위를 검증하는 모의 항목입니다.",
+                        check: "구간 재생 버튼이 없는지 확인하세요.",
                         confidence: "low",
                       },
                     ],
@@ -465,6 +469,7 @@ try {
   await page.getByRole("button", { name: "＋ 곡 추가", exact: true }).click();
   await label("곡명").fill("달빛 · Clair de lune");
   await label("목표 BPM").fill("96");
+  await label("작곡가").fill("드뷔시");
   await page.getByRole("button", { name: "곡 저장", exact: true }).click();
 
   // Add an older-date practice record for R5(a) regression test
@@ -481,8 +486,10 @@ try {
     .getByRole("button", { name: "녹음하고 지적받기", exact: true })
     .click();
   await label("곡 선택 (선택)").selectOption({ label: "달빛 · Clair de lune" });
-  assert.equal(await label("목표 템포 (BPM)").inputValue(), "96");
-  await label("집중 부분 (선택)").fill("12~16마디");
+  await page.locator(".ai-feedback-card").getByText("드뷔시 · 목표 96 BPM").waitFor();
+  await label("연습 구간 (선택)").fill("12~16마디");
+  await label("이번 연주 속도 (BPM, 선택)").fill("72");
+  await label("신경 쓴 점이나 궁금한 점 (선택)").fill("왼손 균형");
 
   await assertNoOverflow("prepare-light");
   await page.screenshot({
@@ -572,6 +579,15 @@ try {
     "D2 & Consent: review close preserves draft, no auto-popup on reload, opens from 아직 지적받지 않은 녹음, zero calls before consent",
   );
 
+  await page.getByText(/연주에 미치는 영향:.*선율/).waitFor();
+  await page.getByText(/좋아졌는지 확인:.*세 번/).waitFor();
+  await page.getByText("다음 연습 10분", { exact: true }).waitFor();
+  await page.getByText("모델 · gemini-helium", { exact: true }).waitFor();
+  const coachingBody = JSON.parse(geminiRequests.at(-1).bodyText);
+  const coachingPrompt = coachingBody.contents[0].parts[0].text;
+  for (const detail of ["드뷔시", "12~16마디", "72 BPM", "96 BPM", "왼손 균형"]) assert(coachingPrompt.includes(detail));
+  assert.equal(coachingBody.generationConfig.thinkingConfig.thinkingLevel, "MEDIUM");
+
   // 3. Timestamp seek & out-of-range button suppression
   const tsButtons = page.locator("button.timestamp-btn");
   assert.equal(await tsButtons.count(), 1);
@@ -587,8 +603,8 @@ try {
   await tsButtons.first().click();
   const afterSeek = await page.evaluate(() => window.__seekCheck());
   assert.equal(afterSeek.playCalled, true);
-  assert.ok(Math.abs(afterSeek.currentTime - 1) < 0.2);
-  check("Timestamp seek: jumps to Math.max(0, startSec - 2) and omits out-of-range");
+  assert.ok(Math.abs(afterSeek.currentTime - 3) < 0.2);
+  check("Timestamp seek: plays the new exact timestamp and omits out-of-range");
 
   // 4. R5(a): Open practice form from feedback, then edit a DIFFERENT-day record -> must NOT link feedback!
   await page
@@ -867,7 +883,7 @@ try {
     // 9a. Temp recording A save fails -> close -> recording B save succeeds -> reopen A -> retry-save with 0 Gemini calls
     await page.getByRole("button", { name: "목록", exact: true }).click();
     await page.getByRole("button", { name: "새 녹음", exact: true }).click();
-    await label("집중 부분 (선택)").fill("임시녹음A");
+    await label("신경 쓴 점이나 궁금한 점 (선택)").fill("임시녹음A");
     await page.evaluate(() => {
       window.__failIdbStores = { recordings: true, aiFeedbacks: true };
     });
@@ -891,7 +907,7 @@ try {
     await page
       .getByRole("button", { name: "녹음하고 지적받기", exact: true })
       .click();
-    await label("집중 부분 (선택)").fill("새녹음B");
+    await label("신경 쓴 점이나 궁금한 점 (선택)").fill("새녹음B");
     await page.getByRole("button", { name: "녹음 시작", exact: true }).click();
     await page.waitForTimeout(1150);
     await page.getByRole("button", { name: "완료", exact: true }).click();
@@ -931,7 +947,7 @@ try {
     // 9b. Temp recording C save fails -> replaced by new temp recording D -> C's unsaved feedback text survives & can be reopened and saved with 0 Gemini calls
     await page.getByRole("button", { name: "목록", exact: true }).click();
     await page.getByRole("button", { name: "새 녹음", exact: true }).click();
-    await label("집중 부분 (선택)").fill("임시교체C");
+    await label("신경 쓴 점이나 궁금한 점 (선택)").fill("임시교체C");
     await page.evaluate(() => {
       window.__failIdbStores = { recordings: true, aiFeedbacks: true };
     });
@@ -949,7 +965,7 @@ try {
     await page
       .getByRole("button", { name: "녹음하고 지적받기", exact: true })
       .click();
-    await label("집중 부분 (선택)").fill("임시교체D");
+    await label("신경 쓴 점이나 궁금한 점 (선택)").fill("임시교체D");
     await page.getByRole("button", { name: "녹음 시작", exact: true }).click();
     await page.waitForTimeout(1150);
     await page.getByRole("button", { name: "완료", exact: true }).click();
@@ -1009,6 +1025,33 @@ try {
     path: `${outDir}/prepare-dark-390x844.png`,
     fullPage: false,
   });
+
+  const lastPractice = await page.evaluate(() => JSON.parse(localStorage.getItem("mylife.piano-feedback-inputs")));
+  assert.equal(lastPractice.section,"12~16마디");
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const open = indexedDB.open("mylife");
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction("aiFeedbacks", "readwrite");
+      const time = new Date().toISOString();
+      tx.objectStore("aiFeedbacks").put({
+        id: "legacy-piano-feedback", createdAt: time, updatedAt: time, date: "2026-01-02",
+        pieceId: null, practiceId: null, recordingId: null, targetBpm: null, focus: "",
+        durationSec: 4, mediaKind: "audio", model: "gemini-helium", messages: [],
+        result: { summary: "예전 저장 지적 열기", strengths: [], nextPractice: "느린 속도로 연습해 보세요.",
+          improvements: [{ startSec: 1, issue: "이전 지적 항목", practiceTip: "세 번 반복하세요.", confidence: "low" }] },
+      });
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+    open.onerror = () => reject(open.error);
+  }));
+  await page.reload();
+  await nav("피아노");
+  await page.getByRole("button", { name: /지난 피드백/ }).click();
+  await page.locator(".feedback-list-item", { hasText: "예전 저장 지적 열기" }).click();
+  await page.getByText("이전 지적 항목", { exact: true }).waitFor();
+  check("Legacy feedback without additional coaching fields opens normally");
 
   // Verify console never leaked synthetic API key
   assert.ok(

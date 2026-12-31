@@ -52,14 +52,14 @@ export {
 export const PIANO_UPLOAD_CONSENT_KEY = AI_CONSENT_SECRET_KEYS.piano;
 
 export const PIANO_SYSTEM_INSTRUCTION = [
-  "당신은 친절하고 정직한 피아노 연습 코치입니다.",
-  "반드시 한국어로 답합니다.",
-  "실제로 들리는 것(영상인 경우 실제로 보이고 들리는 것)만 말합니다.",
-  "확실하지 않은 내용은 추측으로 단정하지 말고 확신 정도를 반드시 'low'로 표시합니다.",
-  "악보를 보지 못했으므로 틀린 음을 단정하지 않습니다.",
-  "고칠 점이 뚜렷하게 들리지 않으면 억지로 만들지 말고 improvements를 비워 둡니다.",
-  "피아노 소리가 없거나 너무 작아서 판단하기 어려우면 솔직하게 그렇다고 말합니다.",
-  "startSec는 녹음 시작 기준 초 단위 숫자(0 이상, 녹음 길이 이하)로 적습니다.",
+  "당신은 피아노 전공자를 지도하는 선생입니다. 쉬운 한국어로, 바로 악기에서 따라 할 수 있게 말합니다.",
+  "녹음에서 확인되는 타건, 소리의 균형, 리듬, 음 연결이나 페달 변화처럼 구체적으로 들리는 근거만 말합니다. 영상도 실제로 보이는 범위만 씁니다.",
+  "잘한 점은 이 녹음에서 확인되는 한 가지, 고칠 점은 영향이 큰 순서로 최대 세 가지입니다. 확인할 근거가 없으면 빈 목록을 씁니다.",
+  "고칠 점마다 녹음 시작 기준 초(0 이상, 녹음 길이 이하), 들린 현상, 연주에 미치는 영향, 구체적인 연습 순서, 좋아졌는지 확인할 방법을 적습니다.",
+  "연습 방법은 상황에 맞게 어느 손을 먼저 할지, 어떤 리듬으로 바꿀지, 몇 BPM부터 몇 번 반복할지 포함합니다. 제안 속도와 실제로 들은 속도를 구분합니다.",
+  "박자를 일정하게, 감정을 담아처럼 어떤 연주에도 붙일 수 있는 말만으로는 지적하지 않습니다. 들리지 않은 현상이나 원인은 지어내지 않습니다.",
+  "확실치 않은 관찰은 한계를 직접 말하고 confidence를 low로 표시합니다. 마디 번호나 음 이름은 학습자가 알려 줬거나 확실할 때만 씁니다.",
+  "마지막에 각 단계의 시간을 합해 10분인 짧은 연습 계획을 씁니다. 충분히 들리지 않으면 다시 녹음해 확인하는 계획을 제안합니다.",
 ].join(" ");
 
 const FEEDBACK_RESPONSE_SCHEMA = {
@@ -68,22 +68,33 @@ const FEEDBACK_RESPONSE_SCHEMA = {
     summary: { type: "STRING" },
     strengths: {
       type: "ARRAY",
+      maxItems: 1,
       items: { type: "STRING" },
     },
     improvements: {
       type: "ARRAY",
+      maxItems: 3,
       items: {
         type: "OBJECT",
         properties: {
           startSec: { type: "NUMBER" },
           issue: { type: "STRING" },
           practiceTip: { type: "STRING" },
+          reason: { type: "STRING" },
+          check: { type: "STRING" },
           confidence: {
             type: "STRING",
             enum: ["high", "medium", "low"],
           },
         },
-        required: ["startSec", "issue", "practiceTip", "confidence"],
+        required: [
+          "startSec",
+          "issue",
+          "reason",
+          "practiceTip",
+          "check",
+          "confidence",
+        ],
       },
     },
     nextPractice: { type: "STRING" },
@@ -93,6 +104,9 @@ const FEEDBACK_RESPONSE_SCHEMA = {
 
 export interface FeedbackContext {
   pieceTitle: string;
+  composer?: string;
+  section?: string;
+  playedBpm?: number;
   targetBpm: number | null;
   focus: string;
   mediaKind: MediaKind;
@@ -113,6 +127,7 @@ export function parseAiFeedbackResult(rawText: string): AiFeedbackResult {
     typeof obj.summary !== "string" ||
     !obj.summary.trim() ||
     typeof obj.nextPractice !== "string" ||
+    !obj.nextPractice.trim() ||
     !Array.isArray(obj.strengths) ||
     !Array.isArray(obj.improvements)
   )
@@ -133,10 +148,15 @@ export function parseAiFeedbackResult(rawText: string): AiFeedbackResult {
     if (
       typeof item.startSec !== "number" ||
       !Number.isFinite(item.startSec) ||
+      item.startSec < 0 ||
       typeof item.issue !== "string" ||
       !item.issue.trim() ||
       typeof item.practiceTip !== "string" ||
       !item.practiceTip.trim() ||
+      typeof item.reason !== "string" ||
+      !item.reason.trim() ||
+      typeof item.check !== "string" ||
+      !item.check.trim() ||
       !["high", "medium", "low"].includes(confidence)
     )
       throw new GeminiError("malformed");
@@ -144,14 +164,16 @@ export function parseAiFeedbackResult(rawText: string): AiFeedbackResult {
       startSec: Math.round(item.startSec * 10) / 10,
       issue: item.issue.trim(),
       practiceTip: item.practiceTip.trim(),
+      reason: item.reason.trim(),
+      check: item.check.trim(),
       confidence: confidence as ConfidenceLevel,
     });
   }
 
   return {
     summary: obj.summary.trim(),
-    strengths: strengths.slice(0, 3),
-    improvements: improvements.slice(0, 5),
+    strengths: strengths.slice(0, 1),
+    improvements: improvements.slice(0, 3),
     nextPractice: obj.nextPractice.trim(),
   };
 }
@@ -159,17 +181,25 @@ export function parseAiFeedbackResult(rawText: string): AiFeedbackResult {
 function buildContextPrompt(
   context: FeedbackContext,
   hasMedia: boolean,
+  followUp = false,
 ): string {
   const lines = [
     `녹음 종류: ${context.mediaKind === "video" ? "영상" : "소리"}`,
     `녹음 길이: 약 ${Math.round(context.durationSec)}초`,
     `곡: ${context.pieceTitle.trim() || "미지정"}`,
+    `작곡가: ${context.composer?.trim() || "미지정"}`,
+    `연습 구간: ${context.section?.trim() || "미지정"}`,
+    `이번 연주 속도: ${context.playedBpm ? `${context.playedBpm} BPM` : "미지정"}`,
     `목표 템포: ${context.targetBpm ? `${context.targetBpm} BPM` : "미지정"}`,
-    `집중 부분: ${context.focus.trim() || "미지정"}`,
+    `신경 쓴 점이나 질문: ${context.focus.trim() || "미지정"}`,
   ];
-  if (hasMedia) {
+  if (followUp && hasMedia) {
     lines.push(
-      "첨부된 피아노 연주 녹음을 듣고 JSON 형식으로 피드백해 주세요. strengths는 최대 3개, improvements는 최대 5개로 작성해 주세요.",
+      "첨부 녹음과 기존 지적을 참고해 마지막 질문에 직접 답해 주세요. 새로운 전체 지적 목록은 만들지 마세요.",
+    );
+  } else if (hasMedia) {
+    lines.push(
+      "첨부된 연주를 듣고 지정 JSON으로 답해 주세요. strengths는 최대 1개, improvements는 최대 3개입니다. reason은 왜 문제인지, check는 좋아졌는지 확인하는 기준입니다. nextPractice에 다음 10분 계획을 씁니다.",
     );
   } else {
     lines.push(
@@ -189,7 +219,7 @@ function summarizeFeedbackForChat(result: AiFeedbackResult): string {
         result.improvements
           .map(
             (i) =>
-              `- ${i.startSec}초 (${i.confidence}): ${i.issue} / 연습 방법: ${i.practiceTip}`,
+              `- ${i.startSec}초 (${i.confidence}): ${i.issue}${i.reason ? ` / 영향: ${i.reason}` : ""} / 연습 방법: ${i.practiceTip}${i.check ? ` / 확인: ${i.check}` : ""}`,
           )
           .join("\n"),
     );
@@ -231,6 +261,7 @@ export async function requestPianoFeedback(params: {
   mimeType: string;
   context: FeedbackContext;
   options?: GeminiClientOptions;
+  onResponseModel?: (model: string) => void;
 }): Promise<AiFeedbackResult> {
   // Fail fast before any audio decoding if piano upload consent has not been granted on this device.
   if (!(await hasAiConsent("piano", params.options?.database))) {
@@ -258,6 +289,7 @@ export async function requestPianoFeedback(params: {
       try {
         const text = await sendGeminiRequest({
           feature: "piano",
+          onResponseModel: params.onResponseModel,
           apiKey: params.apiKey,
           model: params.model,
           systemInstruction: PIANO_SYSTEM_INSTRUCTION,
@@ -329,7 +361,9 @@ export async function askPianoFollowUp(params: {
   const buildContents = (sentWithMedia: boolean): GeminiContent[] => [
     {
       role: "user",
-      parts: [{ text: buildContextPrompt(params.context, sentWithMedia) }],
+      parts: [
+        { text: buildContextPrompt(params.context, sentWithMedia, true) },
+      ],
     },
     {
       role: "model",

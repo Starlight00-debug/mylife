@@ -185,6 +185,38 @@ function localDateFromIso(iso: string): string {
   return Number.isFinite(Date.parse(iso)) ? localDate(new Date(iso)) : today();
 }
 
+const PIANO_INPUTS_KEY = "mylife.piano-feedback-inputs";
+function savedPianoInputs() {
+  try {
+    const record = JSON.parse(localStorage.getItem(PIANO_INPUTS_KEY) ?? "null");
+    return {
+      pieceId: typeof record?.pieceId === "string" ? record.pieceId : "",
+      section:
+        typeof record?.section === "string" ? record.section.slice(0, 160) : "",
+    };
+  } catch {
+    return { pieceId: "", section: "" };
+  }
+}
+
+function rememberPianoInputs(
+  update: Partial<ReturnType<typeof savedPianoInputs>>,
+) {
+  try {
+    localStorage.setItem(
+      PIANO_INPUTS_KEY,
+      JSON.stringify({ ...savedPianoInputs(), ...update }),
+    );
+  } catch {
+    /* The fields remain usable without browser storage. */
+  }
+}
+
+function positiveBpm(value: string | number | undefined) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+}
+
 export function PianoAiFeedback({
   pieces,
   practices,
@@ -201,8 +233,11 @@ export function PianoAiFeedback({
   const consentGiven = useAiConsent("piano");
 
   const [mode, setMode] = useState<ViewMode>("closed");
-  const [selectedPieceId, setSelectedPieceId] = useState("");
-  const [targetBpm, setTargetBpm] = useState("");
+  const [selectedPieceId, setSelectedPieceId] = useState(
+    () => savedPianoInputs().pieceId,
+  );
+  const [section, setSection] = useState(() => savedPianoInputs().section);
+  const [playedBpm, setPlayedBpm] = useState("");
   const [focus, setFocus] = useState("");
   const [mediaKind, setMediaKind] = useState<MediaKind>("audio");
   const [facingMode, setFacingMode] = useState<FacingMode>("environment");
@@ -265,7 +300,8 @@ export function PianoAiFeedback({
   const modeRef = useRef<ViewMode>(mode);
   const unmountedRef = useRef(false);
   const selectedPieceIdRef = useRef(selectedPieceId);
-  const targetBpmRef = useRef(targetBpm);
+  const playedBpmRef = useRef(playedBpm);
+  const sectionRef = useRef(section);
   const focusRef = useRef(focus);
   const draftRecordingRef = useRef<DraftRecording | null>(draftRecording);
   const memoryDraftRef = useRef<Recording | null>(memoryDraft);
@@ -280,7 +316,8 @@ export function PianoAiFeedback({
     visibleRef.current = visible;
     modeRef.current = mode;
     selectedPieceIdRef.current = selectedPieceId;
-    targetBpmRef.current = targetBpm;
+    playedBpmRef.current = playedBpm;
+    sectionRef.current = section;
     focusRef.current = focus;
     draftRecordingRef.current = draftRecording;
     memoryDraftRef.current = memoryDraft;
@@ -289,7 +326,8 @@ export function PianoAiFeedback({
     visible,
     mode,
     selectedPieceId,
-    targetBpm,
+    playedBpm,
+    section,
     focus,
     draftRecording,
     memoryDraft,
@@ -426,16 +464,15 @@ export function PianoAiFeedback({
       extraNotice: string,
     ) => {
       const id = crypto.randomUUID();
-      const parsedBpm = targetBpmRef.current.trim()
-        ? Number(targetBpmRef.current)
-        : null;
-      const validBpm =
-        parsedBpm !== null && Number.isFinite(parsedBpm) && parsedBpm > 0
-          ? parsedBpm
-          : null;
       const draftMeta = {
         pieceId: selectedPieceIdRef.current || null,
-        targetBpm: validBpm,
+        targetBpm:
+          positiveBpm(
+            pieces.find((piece) => piece.id === selectedPieceIdRef.current)
+              ?.targetBpm,
+          ) ?? null,
+        section: sectionRef.current.trim(),
+        playedBpm: positiveBpm(playedBpmRef.current),
         focus: focusRef.current.trim(),
         mediaKind: kind,
       };
@@ -494,7 +531,7 @@ export function PianoAiFeedback({
         setViewMode("review");
       }
     },
-    [setViewMode],
+    [pieces, setViewMode],
   );
 
   // M1 + M2: Always cancel pending preparation, release hardware, and move cleanly to target mode
@@ -1008,9 +1045,13 @@ export function PianoAiFeedback({
     const inferredKind: MediaKind =
       rec.draftMeta?.mediaKind ??
       (rec.mimeType.startsWith("video/") ? "video" : "audio");
-    setSelectedPieceId(rec.draftMeta?.pieceId ?? "");
-    setTargetBpm(
-      rec.draftMeta?.targetBpm != null ? String(rec.draftMeta.targetBpm) : "",
+    const saved = savedPianoInputs();
+    setSelectedPieceId(
+      rec.draftMeta ? (rec.draftMeta.pieceId ?? "") : saved.pieceId,
+    );
+    setSection(rec.draftMeta?.section ?? saved.section);
+    setPlayedBpm(
+      rec.draftMeta?.playedBpm ? String(rec.draftMeta.playedBpm) : "",
     );
     setFocus(rec.draftMeta?.focus ?? "");
     setMediaKind(inferredKind);
@@ -1127,21 +1168,25 @@ export function PianoAiFeedback({
       setErrorCode("");
       setStatusNotice("");
       const piece = pieces.find((p) => p.id === selectedPieceId) ?? null;
-      const parsedBpm = targetBpm.trim() ? Number(targetBpm) : null;
-      const validBpm =
-        parsedBpm !== null && Number.isFinite(parsedBpm) && parsedBpm > 0
-          ? parsedBpm
-          : null;
-
+      const goalBpm = positiveBpm(piece?.targetBpm) ?? null;
+      const actualBpm = positiveBpm(playedBpm);
+      const practiceSection = section.trim();
+      let responseModel = model;
       const effectiveKey = apiKey || (await getGeminiApiKey());
       const result = await requestPianoFeedback({
         apiKey: effectiveKey,
         model,
+        onResponseModel: (respondingModel) => {
+          responseModel = respondingModel;
+        },
         blob: draftRecording.blob,
         mimeType: draftRecording.mimeType,
         context: {
           pieceTitle: piece?.title ?? "",
-          targetBpm: validBpm,
+          targetBpm: goalBpm,
+          composer: piece?.composer,
+          section: practiceSection,
+          playedBpm: actualBpm,
           focus: focus.trim(),
           mediaKind: draftRecording.mediaKind,
           durationSec: draftRecording.durationSec,
@@ -1153,11 +1198,15 @@ export function PianoAiFeedback({
         date: localDateFromIso(draftRecording.createdAt),
         pieceId: piece?.id ?? null,
         practiceId: null,
-        targetBpm: validBpm,
+        targetBpm: goalBpm,
+        pieceTitle: piece?.title,
+        composer: piece?.composer,
+        section: practiceSection,
+        playedBpm: actualBpm,
         focus: focus.trim(),
         mediaKind: draftRecording.mediaKind,
         durationSec: draftRecording.durationSec,
-        model,
+        model: responseModel,
         result,
         messages: [],
         recordingId: draftRecording.persisted ? draftRecording.id : null,
@@ -1241,13 +1290,13 @@ export function PianoAiFeedback({
   const handleConsentConfirm = () => sendForFeedback(true);
   const handleChatConsentConfirm = () => sendChatQuestion(true);
 
-  const handleSeekAndPlay = (startSec: number) => {
+  const handleSeekAndPlay = (startSec: number, exact: boolean) => {
     if (!activeFeedback || !detailRecording) return;
     const target = seekTargetForTimestamp(startSec, activeFeedback.durationSec);
     if (target === null) return;
     const el = detailPlayerRef.current;
     if (!el) return;
-    el.currentTime = target;
+    el.currentTime = exact ? startSec : target;
     void el.play().catch(() => {});
   };
 
@@ -1275,7 +1324,10 @@ export function PianoAiFeedback({
         apiKey: effectiveKey,
         model,
         context: {
-          pieceTitle: piece?.title ?? "",
+          pieceTitle: activeFeedback.pieceTitle ?? piece?.title ?? "",
+          composer: activeFeedback.composer ?? piece?.composer,
+          section: activeFeedback.section,
+          playedBpm: activeFeedback.playedBpm,
           targetBpm: activeFeedback.targetBpm,
           focus: activeFeedback.focus,
           mediaKind: activeFeedback.mediaKind,
@@ -1380,6 +1432,82 @@ export function PianoAiFeedback({
     [pendingFeedbackSaves, memoryDraft, unanalyzedRecordings],
   );
 
+  const pieceForInputs = pieces.find((piece) => piece.id === selectedPieceId);
+  const practiceFields = (
+    <div>
+      <Field label="곡 선택 (선택)">
+        <select
+          value={pieceForInputs?.id ?? ""}
+          disabled={sending}
+          onChange={(e) => {
+            setSelectedPieceId(e.target.value);
+            rememberPianoInputs({ pieceId: e.target.value });
+          }}
+        >
+          <option value="">선택 안 함</option>
+          {pieces.map((piece) => (
+            <option key={piece.id} value={piece.id}>
+              {piece.title}
+            </option>
+          ))}
+        </select>
+      </Field>
+      {pieceForInputs &&
+        (pieceForInputs.composer || positiveBpm(pieceForInputs.targetBpm)) && (
+          <p className="muted">
+            {[
+              pieceForInputs.composer,
+              positiveBpm(pieceForInputs.targetBpm) &&
+                `목표 ${pieceForInputs.targetBpm} BPM`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        )}
+      <div className="split">
+        <Field label="연습 구간 (선택)">
+          <input
+            placeholder="예: 12~20마디 또는 첫 주제"
+            maxLength={160}
+            disabled={sending}
+            value={section}
+            onChange={(e) => {
+              setSection(e.target.value);
+              rememberPianoInputs({ section: e.target.value });
+            }}
+          />
+        </Field>
+        <Field label="이번 연주 속도 (BPM, 선택)">
+          <input
+            type="number"
+            min="1"
+            placeholder="예: 72"
+            value={playedBpm}
+            disabled={sending}
+            onChange={(e) => setPlayedBpm(e.target.value)}
+          />
+        </Field>
+      </div>
+      <Field label="신경 쓴 점이나 궁금한 점 (선택)">
+        <input
+          placeholder="예: 왼손이 오른손 선율을 덮는지"
+          maxLength={500}
+          value={focus}
+          disabled={sending}
+          onChange={(e) => setFocus(e.target.value)}
+        />
+      </Field>
+    </div>
+  );
+  function prepareNewRecording() {
+    const saved = savedPianoInputs();
+    setSelectedPieceId(saved.pieceId);
+    setSection(saved.section);
+    setPlayedBpm("");
+    setFocus("");
+    setViewMode("prepare");
+  }
+
   return (
     <Card className="ai-feedback-card">
       <div className="section-head">
@@ -1399,7 +1527,7 @@ export function PianoAiFeedback({
                 setErrorNotice("");
                 setErrorCode("");
                 setStatusNotice("");
-                setViewMode("prepare");
+                prepareNewRecording();
               }}
             >
               녹음하고 지적받기
@@ -1473,44 +1601,7 @@ export function PianoAiFeedback({
             </p>
           )}
 
-          <Field label="곡 선택 (선택)">
-            <select
-              value={selectedPieceId}
-              onChange={(e) => {
-                const nextId = e.target.value;
-                setSelectedPieceId(nextId);
-                const found = pieces.find((p) => p.id === nextId);
-                if (found) setTargetBpm(String(found.targetBpm));
-              }}
-            >
-              <option value="">선택 안 함</option>
-              {pieces.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title}
-                </option>
-              ))}
-            </select>
-          </Field>
-
-          <div className="split">
-            <Field label="목표 템포 (BPM)">
-              <input
-                type="number"
-                min="20"
-                max="400"
-                placeholder="예: 96"
-                value={targetBpm}
-                onChange={(e) => setTargetBpm(e.target.value)}
-              />
-            </Field>
-            <Field label="집중 부분 (선택)">
-              <input
-                placeholder="예: 12~20마디"
-                value={focus}
-                onChange={(e) => setFocus(e.target.value)}
-              />
-            </Field>
-          </div>
+          {practiceFields}
 
           <div className="segmented" role="group" aria-label="녹음 방식">
             <button
@@ -1728,6 +1819,8 @@ export function PianoAiFeedback({
               ? "‘지적받기’를 누르기 전에는 녹음이 외부로 전송되지 않습니다. ‘닫기’를 누르면 녹음이 기기에 남아 지난 피드백에서 이어서 지적받을 수 있습니다."
               : "‘지적받기’를 누르기 전에는 녹음이 외부로 전송되지 않습니다. 이 녹음은 앱을 닫으면 사라져요. 앱을 닫기 전까지는 ‘닫기’ 후에도 지난 피드백에서 이어서 지적받을 수 있습니다."}
           </p>
+
+          {!pendingForCurrentDraft && practiceFields}
 
           {showConsent && (
             <div
@@ -1967,7 +2060,9 @@ export function PianoAiFeedback({
                         </span>
                       </div>
                       <p className="improvement-issue">{item.issue}</p>
-                      <p className="muted">연습 방법: {item.practiceTip}</p>
+                      {item.reason && <p>연주에 미치는 영향: {item.reason}</p>}
+                      <p>연습 방법: {item.practiceTip}</p>
+                      {item.check && <p>좋아졌는지 확인: {item.check}</p>}
                     </div>
                   ),
                 )}
@@ -1977,10 +2072,20 @@ export function PianoAiFeedback({
 
           {activePendingOnly.feedback.result.nextPractice && (
             <div className="feedback-section">
-              <h4>다음 연습 제안</h4>
+              <h4>
+                {activePendingOnly.feedback.result.improvements.some(
+                  (item) => item.reason,
+                )
+                  ? "다음 연습 10분"
+                  : "다음 연습 제안"}
+              </h4>
               <p>{activePendingOnly.feedback.result.nextPractice}</p>
             </div>
           )}
+
+          <small className="muted">
+            모델 · {activePendingOnly.feedback.model}
+          </small>
 
           {errorNotice && (
             <div role="alert" className="notice">
@@ -2020,7 +2125,7 @@ export function PianoAiFeedback({
               <button
                 type="button"
                 className="text-button"
-                onClick={() => setViewMode("prepare")}
+                onClick={prepareNewRecording}
               >
                 새 녹음
               </button>
@@ -2310,9 +2415,15 @@ export function PianoAiFeedback({
                           <button
                             type="button"
                             className="timestamp-btn"
-                            onClick={() => handleSeekAndPlay(item.startSec)}
+                            onClick={() =>
+                              handleSeekAndPlay(
+                                item.startSec,
+                                Boolean(item.reason),
+                              )
+                            }
                           >
-                            ▶ {formatClock(item.startSec)} (2초 전부터 듣기)
+                            ▶ {formatClock(item.startSec)}{" "}
+                            {item.reason ? "구간 재생" : "(2초 전부터 듣기)"}
                           </button>
                         ) : (
                           <span className="muted">구간 재생 불가</span>
@@ -2322,7 +2433,9 @@ export function PianoAiFeedback({
                         </span>
                       </div>
                       <p className="improvement-issue">{item.issue}</p>
-                      <p className="muted">연습 방법: {item.practiceTip}</p>
+                      {item.reason && <p>연주에 미치는 영향: {item.reason}</p>}
+                      <p>연습 방법: {item.practiceTip}</p>
+                      {item.check && <p>좋아졌는지 확인: {item.check}</p>}
                     </div>
                   );
                 })}
@@ -2332,10 +2445,16 @@ export function PianoAiFeedback({
 
           {activeFeedback.result.nextPractice && (
             <div className="feedback-section">
-              <h4>다음 연습 제안</h4>
+              <h4>
+                {activeFeedback.result.improvements.some((item) => item.reason)
+                  ? "다음 연습 10분"
+                  : "다음 연습 제안"}
+              </h4>
               <p>{activeFeedback.result.nextPractice}</p>
             </div>
           )}
+
+          <small className="muted">모델 · {activeFeedback.model}</small>
 
           <div className="feedback-actions">
             {activeFeedback.practiceId &&

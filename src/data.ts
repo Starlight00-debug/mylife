@@ -106,6 +106,8 @@ export interface AiImprovement {
   startSec: number;
   issue: string;
   practiceTip: string;
+  reason?: string;
+  check?: string;
   confidence: ConfidenceLevel;
 }
 export interface AiFeedbackResult {
@@ -126,6 +128,10 @@ export interface AiFeedback extends Base {
   pieceId: string | null;
   practiceId: string | null;
   targetBpm: number | null;
+  pieceTitle?: string;
+  composer?: string;
+  section?: string;
+  playedBpm?: number;
   focus: string;
   mediaKind: "audio" | "video";
   durationSec: number;
@@ -137,6 +143,8 @@ export interface AiFeedback extends Base {
 export interface RecordingDraftMeta {
   pieceId: string | null;
   targetBpm: number | null;
+  section?: string;
+  playedBpm?: number;
   focus: string;
   mediaKind: "audio" | "video";
 }

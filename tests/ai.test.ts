@@ -676,3 +676,81 @@ it("uses RetryInfo for a minute quota without exposing upstream error text", asy
   });
   expect(fetchFn).toHaveBeenCalledTimes(4);
 });
+
+it("keeps Flash-Lite last for piano even when selected or remembered and reports the answering model", async () => {
+  const lite = "gemini-3.5-flash-lite";
+  const memory = new Map([
+    [
+      "mylife.gemini.piano-recent-model",
+      JSON.stringify({
+        configured: lite,
+        model: lite,
+        time: Date.now(),
+      }),
+    ],
+  ]);
+  vi.stubGlobal("localStorage", {
+    getItem: (name: string) => memory.get(name),
+    setItem: (name: string, value: string) => memory.set(name, value),
+  });
+  const database = makeDb();
+  await grantAiConsent("piano", database);
+  const models: string[] = [];
+  const answered = vi.fn();
+  const fetchFn = vi.fn(async (input: URL | Request | string) => {
+    const model = String(input).split("/").at(-1)?.split(":")[0] ?? "";
+    models.push(model);
+    return model === lite
+      ? streamed([part("ok", "STOP")])
+      : new Response("busy", { status: 503 });
+  });
+  expect(
+    await sendGeminiRequest({
+      feature: "piano",
+      model: lite,
+      apiKey: syntheticApiKey(),
+      contents: [{ role: "user", parts: [{ text: "sample" }] }],
+      onResponseModel: answered,
+      options: { database, fetchFn },
+    }),
+  ).toBe("ok");
+  expect(models).toEqual([
+    "gemini-helium",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    lite,
+  ]);
+  expect(answered).toHaveBeenCalledExactlyOnceWith(lite);
+});
+
+it("keeps a piano response that takes over 20 seconds to start", async () => {
+  const database = makeDb();
+  await grantAiConsent("piano", database);
+  const started = Promise.withResolvers<void>();
+  const fetchFn = vi.fn(
+    async (_url: URL | Request | string, init?: RequestInit) => {
+      expect(
+        JSON.parse(String(init?.body)).generationConfig.thinkingConfig
+          .thinkingLevel,
+      ).toBe("MEDIUM");
+      started.resolve();
+      await new Promise((resolve) => setTimeout(resolve, 25000));
+      return streamed([part("ok", "STOP")]);
+    },
+  );
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    const work = sendGeminiRequest({
+      feature: "piano",
+      apiKey: syntheticApiKey(),
+      contents: [{ role: "user", parts: [{ text: "sample" }] }],
+      options: { database, fetchFn },
+    });
+    await started.promise;
+    await vi.advanceTimersByTimeAsync(25000);
+    expect(await work).toBe("ok");
+    expect(fetchFn).toHaveBeenCalledOnce();
+  } finally {
+    vi.useRealTimers();
+  }
+});

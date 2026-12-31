@@ -214,6 +214,8 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
         startSec: 14,
         issue: "오른손 프레이즈 끝이 조금 급해집니다.",
         practiceTip: "느린 템포로 두 마디씩 끊어 연습해 보세요.",
+        reason: "반주가 먼저 나와 선율의 중심이 흔들립니다.",
+        check: "같은 부분에서 양손 시작이 세 번 연속 겹치는지 들어 보세요.",
         confidence: "medium",
       },
     ],
@@ -392,6 +394,44 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
     expect(payload.contents[0].parts[1].inlineData.mimeType).toBe("audio/wav");
   });
 
+  it("accepts completely blank practice inputs without inventing piece details", async () => {
+    const fetchFn = vi.fn(
+      async (_url: URL | Request | string, init?: RequestInit) => {
+        const body = JSON.parse(String(init?.body));
+        const prompt = body.contents[0].parts[0].text;
+        for (const field of [
+          "곡",
+          "작곡가",
+          "연습 구간",
+          "이번 연주 속도",
+          "목표 템포",
+          "신경 쓴 점이나 질문",
+        ]) {
+          expect(prompt).toContain(`${field}: 미지정`);
+        }
+        expect(
+          body.generationConfig.responseSchema.properties.improvements.maxItems,
+        ).toBe(3);
+        return okCandidateResponse(JSON.stringify(sampleResult));
+      },
+    );
+    await expect(
+      requestPianoFeedback({
+        apiKey: syntheticApiKey(),
+        model: DEFAULT_GEMINI_MODEL,
+        blob: new Blob(["mock-audio"]),
+        mimeType: "audio/wav",
+        context: {
+          ...sampleContext,
+          pieceTitle: "",
+          targetBpm: null,
+          focus: "",
+        },
+        options: { fetchFn },
+      }),
+    ).resolves.toEqual(sampleResult);
+  });
+
   it("D3: uses Files API resumable upload (> 14 MB), polls PROCESSING -> ACTIVE, calls generateContent, and DELETEs in finally", async () => {
     const key = syntheticApiKey();
     const largeBlob = new Blob([new Uint8Array(INLINE_MAX_BYTES + 1024)], {
@@ -555,7 +595,9 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
       return true;
     });
     expect(fetchFn).toHaveBeenCalledTimes(4);
-    expect(String(fetchFn.mock.calls[3]?.[0])).toContain("gemini-3.5-flash-lite");
+    expect(String(fetchFn.mock.calls[3]?.[0])).toContain(
+      "gemini-3.5-flash-lite",
+    );
   });
 
   it("D3: falls back to inlineData when x-goog-upload-url is unreadable and size <= 60 MB, and errors with size when > 60 MB", async () => {
@@ -975,7 +1017,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
     });
     expect(textOnly.sentWithMedia).toBe(false);
     expect(String(chatFetch.mock.calls[1][0])).toContain(
-      "models/gemini-3.5-flash-lite:streamGenerateContent",
+      "models/gemini-helium:streamGenerateContent",
     );
   });
 });
@@ -1790,5 +1832,164 @@ describe("QA2 fixes: save-failure preservation, response_mime_type no-WAV-retry,
       }),
     ).rejects.toMatchObject({ code: "unknown" });
     expect(rejectedFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes filled inputs and coaching details into follow-up chat and restores legacy & new backups", async () => {
+    const key = syntheticApiKey();
+    const d = makeDb();
+    await setLocalSecret("aiConsent:piano", "true", d);
+    let capturedBody: { contents: Array<{ parts: Array<{ text: string }> }> } | null = null;
+    const followUpFetch = vi.fn(
+      async (_url: URL | Request | string, init?: RequestInit) => {
+        capturedBody = JSON.parse(String(init?.body));
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                finishReason: "STOP",
+                content: {
+                  parts: [{ text: "왼손만 60 BPM에서 세 번 맞춰 보세요." }],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      },
+    );
+    await askPianoFollowUp({
+      apiKey: key,
+      model: DEFAULT_GEMINI_MODEL,
+      context: {
+        pieceTitle: "달빛",
+        composer: "드뷔시",
+        section: "12~16마디",
+        playedBpm: 72,
+        targetBpm: 96,
+        focus: "왼손 균형",
+        mediaKind: "audio",
+        durationSec: 20,
+      },
+      initialResult: {
+        summary: "왼손 균형 점검",
+        strengths: ["오른손 음색이 부드럽습니다."],
+        improvements: [
+          {
+            startSec: 14,
+            issue: "왼손 반주가 빠릅니다.",
+            reason: "반주가 먼저 나와 선율의 중심이 흔들립니다.",
+            practiceTip: "60 BPM에서 왼손만 3회 연습하세요.",
+            check: "같은 부분에서 양손 시작이 세 번 연속 겹치는지 들어 보세요.",
+            confidence: "medium",
+          },
+        ],
+        nextPractice: "0~5분 왼손, 5~10분 양손 60 BPM.",
+      },
+      history: [],
+      question: "어느 손부터 맞추면 좋을까요?",
+      recording: null,
+      options: { fetchFn: followUpFetch, isOnline: () => true, database: d },
+    });
+    expect(followUpFetch).toHaveBeenCalledOnce();
+    const userContext = capturedBody!.contents[0].parts[0].text;
+    const modelSummary = capturedBody!.contents[1].parts[0].text;
+    expect(userContext).toContain("작곡가: 드뷔시");
+    expect(userContext).toContain("연습 구간: 12~16마디");
+    expect(userContext).toContain("이번 연주 속도: 72 BPM");
+    expect(userContext).toContain("목표 템포: 96 BPM");
+    expect(userContext).toContain("신경 쓴 점이나 질문: 왼손 균형");
+    expect(modelSummary).toContain(
+      "영향: 반주가 먼저 나와 선율의 중심이 흔들립니다.",
+    );
+    expect(modelSummary).toContain(
+      "확인: 같은 부분에서 양손 시작이 세 번 연속 겹치는지 들어 보세요.",
+    );
+
+    // Legacy v7 backup without new optional coaching fields parses and restores cleanly
+    const legacyBase = await exportBackup(d);
+    const legacyJson = JSON.stringify({
+      ...legacyBase,
+      schemaVersion: 7,
+      tables: {
+        ...legacyBase.tables,
+        aiFeedbacks: [
+          {
+            ...base(),
+            date: "2026-01-02",
+            pieceId: null,
+            practiceId: null,
+            targetBpm: 80,
+            focus: "예전 메모",
+            mediaKind: "audio",
+            durationSec: 12,
+            model: "gemini-helium",
+            result: {
+              summary: "예전 요약",
+              strengths: ["예전 장점"],
+              improvements: [
+                {
+                  startSec: 3,
+                  issue: "예전 지적",
+                  practiceTip: "천천히 연습",
+                  confidence: "low",
+                },
+              ],
+              nextPractice: "느리게 연습",
+            },
+            messages: [],
+            recordingId: null,
+          },
+        ],
+      },
+    });
+    parseBackup(legacyJson);
+    await importBackup(legacyJson, d);
+    expect((await d.records("aiFeedbacks").toArray())[0]?.result.summary).toBe(
+      "예전 요약",
+    );
+
+    // New v8 backup with optional coaching fields round-trips cleanly
+    await d.records("aiFeedbacks").add({
+      ...base(),
+      date: "2026-01-03",
+      pieceId: null,
+      practiceId: null,
+      pieceTitle: "달빛",
+      composer: "드뷔시",
+      section: "12~16마디",
+      playedBpm: 72,
+      targetBpm: 96,
+      focus: "왼손 균형",
+      mediaKind: "audio",
+      durationSec: 20,
+      model: "gemini-3.8-flash",
+      result: {
+        summary: "새 요약",
+        strengths: ["새 장점"],
+        improvements: [
+          {
+            startSec: 5,
+            issue: "새 지적",
+            reason: "선율이 묻힘",
+            practiceTip: "60 BPM 3회",
+            check: "세 번 연속 균형 유지",
+            confidence: "high",
+          },
+        ],
+        nextPractice: "10분 계획",
+      },
+      messages: [],
+      recordingId: null,
+    });
+    const exported = await exportBackup(d);
+    const roundTripped = parseBackup(JSON.stringify(exported));
+    const newRow = roundTripped.tables.aiFeedbacks.find(
+      (r) => r.result.summary === "새 요약",
+    );
+    expect(newRow?.composer).toBe("드뷔시");
+    expect(newRow?.section).toBe("12~16마디");
+    expect(newRow?.playedBpm).toBe(72);
+    expect(newRow?.result.improvements[0]?.reason).toBe("선율이 묻힘");
+    expect(newRow?.result.improvements[0]?.check).toBe("세 번 연속 균형 유지");
   });
 });

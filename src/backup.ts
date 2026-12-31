@@ -274,6 +274,13 @@ export function parseBackup(text: string): Backup {
           !(row.pieceId === null || typeof row.pieceId === "string") ||
           !(row.practiceId === null || typeof row.practiceId === "string") ||
           !(row.recordingId === null || typeof row.recordingId === "string") ||
+          [row.pieceTitle, row.composer, row.section].some(
+            (value) => value !== undefined && typeof value !== "string",
+          ) ||
+          (row.playedBpm !== undefined &&
+            (typeof row.playedBpm !== "number" ||
+              !Number.isFinite(row.playedBpm) ||
+              row.playedBpm <= 0)) ||
           !(
             row.targetBpm === null ||
             (typeof row.targetBpm === "number" &&
@@ -299,6 +306,8 @@ export function parseBackup(text: string): Backup {
               !Number.isFinite(item.startSec) ||
               typeof item.issue !== "string" ||
               typeof item.practiceTip !== "string" ||
+              (item.reason !== undefined && typeof item.reason !== "string") ||
+              (item.check !== undefined && typeof item.check !== "string") ||
               !["high", "medium", "low"].includes(String(item.confidence)),
           )
         )

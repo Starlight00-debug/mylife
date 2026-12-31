@@ -150,6 +150,7 @@ export interface GeminiRequestParams {
   systemInstruction?: string;
   contents: GeminiContent[];
   generationConfig?: Record<string, unknown>;
+  onResponseModel?: (model: string) => void;
   media?: GeminiMediaAttachment | null;
   options?: GeminiClientOptions;
 }
@@ -825,7 +826,7 @@ async function sendGeminiRequestOnce(
       ...(knownThinkingModel
         ? {
             thinkingConfig: {
-              thinkingLevel: "LOW",
+              thinkingLevel: params.feature === "piano" ? "MEDIUM" : "LOW",
             },
           }
         : {}),
@@ -936,6 +937,8 @@ function setProgress(id: number, update?: RequestProgress) {
 
 const FALLBACK_MODELS = GEMINI_MODEL_PRESETS.map(({ id }) => id);
 const RECENT_MODEL_KEY = "mylife.gemini.recent-model";
+const PIANO_RECENT_MODEL_KEY = "mylife.gemini.piano-recent-model";
+const FLASH_LITE = "gemini-3.5-flash-lite";
 const DAY_MS = 24 * 60 * 60 * 1000;
 function isFallbackModel(model: string) {
   return FALLBACK_MODELS.some((candidate) => candidate === model);
@@ -943,10 +946,12 @@ function isFallbackModel(model: string) {
 function modelLabel(model: string) {
   return isFallbackModel(model) ? model : "설정 모델";
 }
-function modelSequence(configured: string) {
+function modelSequence(configured: string, feature: AiFeature) {
+  const piano = feature === "piano";
+  const cacheKey = piano ? PIANO_RECENT_MODEL_KEY : RECENT_MODEL_KEY;
   let recent: string | undefined;
   try {
-    const row = JSON.parse(localStorage.getItem(RECENT_MODEL_KEY) ?? "null");
+    const row = JSON.parse(localStorage.getItem(cacheKey) ?? "null");
     const age = Date.now() - row?.time;
     if (
       row?.configured === configured &&
@@ -959,15 +964,21 @@ function modelSequence(configured: string) {
   } catch {
     /* Storage may be disabled. */
   }
-  return [...new Set([recent ?? configured, configured, ...FALLBACK_MODELS])];
+  const models = [
+    ...new Set([recent ?? configured, configured, ...FALLBACK_MODELS]),
+  ];
+  return piano
+    ? [...models.filter((model) => model !== FLASH_LITE), FLASH_LITE]
+    : models;
 }
 
-function rememberModel(configured: string, model: string) {
-  if (!isFallbackModel(model)) return;
+function rememberModel(configured: string, model: string, feature: AiFeature) {
+  if (!isFallbackModel(model) || (feature === "piano" && model === FLASH_LITE))
+    return;
+  const cacheKey =
+    feature === "piano" ? PIANO_RECENT_MODEL_KEY : RECENT_MODEL_KEY;
   try {
-    const previous = JSON.parse(
-      localStorage.getItem(RECENT_MODEL_KEY) ?? "null",
-    );
+    const previous = JSON.parse(localStorage.getItem(cacheKey) ?? "null");
     const age = Date.now() - previous?.time;
     if (
       previous?.configured === configured &&
@@ -977,7 +988,7 @@ function rememberModel(configured: string, model: string) {
     )
       return;
     localStorage.setItem(
-      RECENT_MODEL_KEY,
+      cacheKey,
       JSON.stringify({ configured, model, time: Date.now() }),
     );
   } catch {
@@ -1025,7 +1036,7 @@ export async function sendGeminiRequest(
   const configured = normalizeGeminiModel(
     params.model ?? (await getGeminiModel(database)),
   );
-  const order = modelSequence(configured);
+  const order = modelSequence(configured, params.feature);
   const used = params.options?.attemptedModels ?? new Set<string>();
   const limits = new Map(Object.entries(activeGeminiQuotas()));
   const models = order.filter(
@@ -1121,7 +1132,10 @@ export async function sendGeminiRequest(
         cancel,
       });
       const isLast = index === models.length - 1;
-      resetTimer(params.options?.attemptTimeoutMs ?? (isLast ? 90000 : 20000));
+      resetTimer(
+        params.options?.attemptTimeoutMs ??
+          (isLast ? 90000 : params.feature === "piano" ? 45000 : 20000),
+      );
       try {
         const result = await Promise.race([
           sendGeminiRequestOnce(
@@ -1143,7 +1157,12 @@ export async function sendGeminiRequest(
           ),
           interrupted,
         ]);
-        rememberModel(configured, model);
+        rememberModel(configured, model, params.feature);
+        params.onResponseModel?.(
+          model !== key && /^gemini-[a-z0-9.-]{1,80}$/i.test(model)
+            ? model
+            : modelLabel(model),
+        );
         return result;
       } catch (error) {
         if (!(error instanceof GeminiError)) throw error;

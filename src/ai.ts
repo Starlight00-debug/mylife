@@ -726,6 +726,77 @@ const BLOCKED_REASONS = new Set([
   "OTHER",
 ]);
 
+function isPlainJsonObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function scanBalancedObjectEnd(text: string, start: number): number {
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === "{") depth++;
+    else if (ch === "}") {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Extracts a JSON object even when wrapped in markdown code fences or
+ * surrounded by extra prose. Never retries network calls.
+ */
+export function parseLenientJsonObject(
+  raw: string,
+): Record<string, unknown> | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  try {
+    const direct: unknown = JSON.parse(trimmed);
+    if (isPlainJsonObject(direct)) return direct;
+  } catch {
+    /* Try fenced or embedded JSON object next. */
+  }
+
+  const fencePattern = /```(?:json)?\s*([\s\S]*?)```/gi;
+  for (const match of trimmed.matchAll(fencePattern)) {
+    const inside = match[1]?.trim();
+    if (!inside) continue;
+    try {
+      const parsed: unknown = JSON.parse(inside);
+      if (isPlainJsonObject(parsed)) return parsed;
+    } catch {
+      /* Continue checking other blocks or balanced braces. */
+    }
+  }
+
+  for (let i = 0; i < trimmed.length; i++) {
+    if (trimmed[i] !== "{") continue;
+    const end = scanBalancedObjectEnd(trimmed, i);
+    if (end === -1) break;
+    try {
+      const parsed: unknown = JSON.parse(trimmed.slice(i, end + 1));
+      if (isPlainJsonObject(parsed)) return parsed;
+    } catch {
+      /* Try the next opening brace if this slice wasn't valid JSON. */
+    }
+  }
+
+  return null;
+}
+
 export function extractGeminiResponseText(payload: unknown): string {
   if (!payload || typeof payload !== "object")
     throw new GeminiError("malformed");

@@ -10,6 +10,8 @@ import {
   buildGrowthSegments,
   isFreeTalkScore,
   isLevelTestScore,
+  resolveEnDifficulty,
+  type EnTalkDifficulty,
   type TalkEvaluation,
   type TalkLang,
   type TalkMetrics,
@@ -26,6 +28,7 @@ const SUBSCORE_LABELS = [
 
 export function TalkScoreCard({
   lang,
+  difficulty,
   metrics,
   evaluation,
   model,
@@ -38,6 +41,7 @@ export function TalkScoreCard({
   onRetrySave,
 }: {
   lang: TalkLang;
+  difficulty?: EnTalkDifficulty;
   metrics: TalkMetrics;
   evaluation: TalkEvaluation | null;
   model: string;
@@ -52,7 +56,12 @@ export function TalkScoreCard({
   const unitLabel = metrics.lengthUnit === "words" ? "단어" : "글자";
   return (
     <Card className="talk-score-card">
-      <h2>회화 평가</h2>
+      <h2>
+        회화 평가
+        {lang === "en" && difficulty
+          ? ` (${difficulty === "low" ? "하 · 중학생 기준" : "상"})`
+          : ""}
+      </h2>
       <div className="talk-metrics-grid">
         <div>
           <span className="muted">내 말 횟수</span>
@@ -77,7 +86,7 @@ export function TalkScoreCard({
           </strong>
         </div>
       </div>
-      {(lang !== "en" || metrics.exampleTurns > 0) && (
+      {(lang !== "en" || difficulty === "low" || metrics.exampleTurns > 0) && (
         <p className="talk-example-ratio muted">
           예시 읽은 비율 {metrics.exampleRatio}% (스스로 말함{" "}
           {metrics.ownTurns}회 · 예시 {metrics.exampleTurns}회)
@@ -151,9 +160,14 @@ export function TalkGrowthCard({
   const levelTestRows = allRows.filter(
     (row) => row.lang === lang && isLevelTestScore(row),
   );
-  const rows = allRows.filter(
+  const allFreeRows = allRows.filter(
     (row) => row.lang === lang && isFreeTalkScore(row),
   );
+  const [enDiff, setEnDiff] = useState<EnTalkDifficulty>("high");
+  const rows =
+    lang === "en"
+      ? allFreeRows.filter((row) => resolveEnDifficulty(row) === enDiff)
+      : allFreeRows;
   const [deletingId, setDeletingId] = useState("");
   const [deleteError, setDeleteError] = useState("");
 
@@ -407,6 +421,30 @@ export function TalkGrowthCard({
 
       <Card className="talk-growth-card">
         <h2>{LANG_TITLES[lang]} 회화 성장 (자유 대화)</h2>
+        {lang === "en" && (
+          <div
+            className="segmented"
+            role="group"
+            aria-label="영어 자유 대화 난이도별 성장"
+          >
+            {(
+              [
+                ["high", "상"],
+                ["low", "하"],
+              ] as const
+            ).map(([level, label]) => (
+              <button
+                key={level}
+                type="button"
+                aria-pressed={enDiff === level}
+                className={enDiff === level ? "active" : ""}
+                onClick={() => setEnDiff(level)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         {recentAvg !== null ? (
           <div className="talk-growth-headline">
             <span className="muted">최근 5회 평균</span>

@@ -1,5 +1,44 @@
 import type { EnTopic } from "./types";
 
+export interface EnEasyTopic {
+  id: string;
+  label: string;
+  prompt: string;
+}
+
+export const EN_EASY_TOPICS: readonly EnEasyTopic[] = [
+  {
+    id: "en-easy-food",
+    label: "음식",
+    prompt:
+      "Favorite food, snacks, and drinks using simple choice questions like 'Do you like pizza or chicken?'",
+  },
+  {
+    id: "en-easy-school",
+    label: "학교",
+    prompt:
+      "School life, favorite class, lunch, and friends at school in very easy English.",
+  },
+  {
+    id: "en-easy-hobby",
+    label: "취미",
+    prompt:
+      "Easy hobbies like music, games, movies, and sports in simple everyday English.",
+  },
+  {
+    id: "en-easy-family",
+    label: "가족",
+    prompt:
+      "Family members, pets, and fun things to do together with family in easy English.",
+  },
+  {
+    id: "en-easy-weekend",
+    label: "주말",
+    prompt:
+      "Easy weekend plans, resting at home, or going out on Saturday and Sunday.",
+  },
+];
+
 export const EN_TOPICS: readonly EnTopic[] = [
   // Daily life (6)
   {

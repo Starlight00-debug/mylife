@@ -1,4 +1,4 @@
-import { base, today } from "./data";
+import { base, setSetting, today, useSetting } from "./data";
 import { GeminiFailureText } from "./GeminiRetryNotice";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -8,7 +8,7 @@ import {
   useGeminiApiKey,
 } from "./ai";
 import GeminiSettings from "./GeminiSettings";
-import { EN_TOPICS } from "./lang-data/en-topics";
+import { EN_EASY_TOPICS, EN_TOPICS } from "./lang-data/en-topics";
 import {
   requestLiveReview,
   translateLiveLines,
@@ -39,9 +39,11 @@ import {
 import {
   classifyExampleTurns,
   computeTalkMetrics,
+  EN_TALK_DIFFICULTY_SETTING_KEY,
   saveTalkScoreOnce,
   scoreIneligibleReason,
   TALK_RUBRIC_VERSION,
+  type EnTalkDifficulty,
   type TalkEvaluation,
   type TalkMetrics,
   type TalkScore,
@@ -136,17 +138,26 @@ export default function LiveTalk({
 }) {
   const lessonLang: LessonLanguage | undefined =
     lang === "en" ? undefined : lang;
+  const savedEnDiff =
+    useSetting(EN_TALK_DIFFICULTY_SETTING_KEY, "high") === "low"
+      ? "low"
+      : "high";
+  const [pickedEnDiff, setPickedEnDiff] = useState<EnTalkDifficulty>();
+  const enDifficulty: EnTalkDifficulty =
+    lang === "en" ? (pickedEnDiff ?? savedEnDiff) : "high";
   const topics = lessonLang
     ? lessonCategories(lessonLang).map((item) => ({
         id: item.id,
         label: item.label,
         prompt: item.description,
       }))
-    : EN_TOPICS.map((item) => ({
-        id: item.id,
-        label: item.titleKo,
-        prompt: item.promptEn,
-      }));
+    : enDifficulty === "low"
+      ? EN_EASY_TOPICS
+      : EN_TOPICS.map((item) => ({
+          id: item.id,
+          label: item.titleKo,
+          prompt: item.promptEn,
+        }));
   const [free, setFree] = useState(!lessonLang);
   const [lesson, showLesson] = useState<Lesson>();
   const [topicId, selectTopic] = useState("");
@@ -166,6 +177,8 @@ export default function LiveTalk({
   const [correcting, setCorrecting] = useState(false);
   const [correctionError, setCorrectionError] = useState("");
   const [callMetrics, setCallMetrics] = useState<TalkMetrics | null>(null);
+  const [callDifficulty, setCallDifficulty] =
+    useState<EnTalkDifficulty>("high");
   const [evaluation, setEvaluation] = useState<TalkEvaluation | null>(null);
   const [scoreModel, setScoreModel] = useState("");
   const [scoreError, setScoreError] = useState("");
@@ -185,6 +198,7 @@ export default function LiveTalk({
   const callDurationRef = useRef(0);
   const exampleIndicesRef = useRef<Set<number>>(new Set());
   const metricsRef = useRef<TalkMetrics | null>(null);
+  const callDifficultyRef = useRef<EnTalkDifficulty>(enDifficulty);
   const scoreSavedCallRef = useRef("");
   const pendingScoreRowRef = useRef<TalkScore | null>(null);
   const liveTransRequested = useRef(new Set<number>());
@@ -252,13 +266,18 @@ export default function LiveTalk({
     return () => clearInterval(timer);
   }, [started]);
 
-  const wantsTranslations = lang === "ja" || lang === "zh";
+  const wantsTranslations =
+    lang === "ja" || lang === "zh" || (lang === "en" && enDifficulty === "low");
 
   function flushLiveTranslations(sessionId: number) {
     liveTransTimer.current = undefined;
+    const activeWantsTranslations =
+      lang === "ja" ||
+      lang === "zh" ||
+      (lang === "en" && callDifficultyRef.current === "low");
     if (
       !free ||
-      !lessonLang ||
+      !activeWantsTranslations ||
       liveTransPaused.current ||
       !active.current ||
       callIdRef.current !== sessionId ||
@@ -292,7 +311,7 @@ export default function LiveTalk({
     liveTransAborts.current.add(controller);
     void (async () => {
       try {
-        const result = await translateLiveLines(lessonLang, batch, {
+        const result = await translateLiveLines(lang, batch, {
           signal: controller.signal,
         });
         if (
@@ -345,9 +364,13 @@ export default function LiveTalk({
   }
 
   function scheduleLiveTranslate(index: number, sessionId: number) {
+    const activeWantsTranslations =
+      lang === "ja" ||
+      lang === "zh" ||
+      (lang === "en" && callDifficultyRef.current === "low");
     if (
       !free ||
-      !wantsTranslations ||
+      !activeWantsTranslations ||
       liveTransPaused.current ||
       index < 0 ||
       liveTransRequested.current.has(index) ||
@@ -389,8 +412,13 @@ export default function LiveTalk({
         .filter(([, help]) => Boolean(help.ko))
         .map(([k]) => Number(k)),
     );
+    const callDifficulty = callDifficultyRef.current;
+    const callWantsTranslations =
+      lang === "ja" ||
+      lang === "zh" ||
+      (lang === "en" && callDifficulty === "low");
     const hasMissing =
-      wantsTranslations &&
+      callWantsTranslations &&
       snapshot.some((line, index) => line.text.trim() && !already.has(index));
     const hasUser = snapshot.some(
       (line) => line.speaker === "user" && line.text.trim(),
@@ -425,6 +453,7 @@ export default function LiveTalk({
           alreadyTranslated: already,
           includeEvaluation: needEvaluation,
           exampleTurnIndices: exampleIndicesRef.current,
+          ...(lang === "en" ? { difficulty: callDifficulty } : {}),
         },
       );
       if (active.current && !controller.signal.aborted) {
@@ -460,6 +489,7 @@ export default function LiveTalk({
                 nextFocus: result.evaluation.nextFocus,
                 model: result.model,
                 rubricVersion: TALK_RUBRIC_VERSION,
+                ...(lang === "en" ? { difficulty: callDifficulty } : {}),
               });
             }
           } else {
@@ -498,6 +528,8 @@ export default function LiveTalk({
   function begin() {
     if (call.current || request.current || !consent || !key) return;
     const sessionId = ++callIdRef.current;
+    callDifficultyRef.current = enDifficulty;
+    setCallDifficulty(enDifficulty);
     callKeyRef.current = crypto.randomUUID();
     callStartedAtRef.current = null;
     callDurationRef.current = 0;
@@ -632,6 +664,7 @@ export default function LiveTalk({
           },
           finished: () => !current || !lessonStep(current),
         },
+      enDifficulty,
     );
   }
 
@@ -731,6 +764,41 @@ export default function LiveTalk({
         <h2 id="live-title">{langNames[lang]} 실시간 회화</h2>
       ) : (
         <h1 id="live-title">{langNames[lang]} 실시간 회화</h1>
+      )}
+      {lang === "en" && (
+        <>
+          <div className="segmented" role="group" aria-label="영어 회화 난이도">
+            {(
+              [
+                ["high", "상"],
+                ["low", "하"],
+              ] as const
+            ).map(([level, label]) => (
+              <button
+                key={level}
+                type="button"
+                aria-pressed={enDifficulty === level}
+                className={enDifficulty === level ? "active" : ""}
+                disabled={status !== "idle" || correcting}
+                onClick={() => {
+                  if (enDifficulty === level) return;
+                  setPickedEnDiff(level);
+                  selectTopic("");
+                  void setSetting(EN_TALK_DIFFICULTY_SETTING_KEY, level).catch(
+                    () => setNotice("난이도 설정을 저장하지 못했어요."),
+                  );
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="muted">
+            {enDifficulty === "low"
+              ? "하 (중학생 수준): 쉬운 단어로 천천히 한 문장씩 묻고, 한국어 번역과 따라 말할 답 예시를 보여 줘요."
+              : "상: 기존 영어 자유 회화 그대로 대화해요."}
+          </p>
+        </>
       )}
       {lessonLang && (
         <div className="segmented">
@@ -900,6 +968,7 @@ export default function LiveTalk({
       {free && status === "idle" && callMetrics && (
         <TalkScoreCard
           lang={lang}
+          difficulty={lang === "en" ? callDifficulty : undefined}
           metrics={callMetrics}
           evaluation={evaluation}
           model={scoreModel}

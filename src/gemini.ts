@@ -14,6 +14,7 @@ import {
   INLINE_FALLBACK_MAX_BYTES,
   INLINE_MAX_BYTES,
   isAudioFormatRejection,
+  parseLenientJsonObject,
   sendGeminiRequest,
   verifyGeminiApiKey,
   type GeminiClientOptions,
@@ -114,58 +115,62 @@ export interface FeedbackContext {
 }
 
 export function parseAiFeedbackResult(rawText: string): AiFeedbackResult {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(rawText.trim());
-  } catch {
+  const obj = parseLenientJsonObject(rawText);
+  if (!obj) throw new GeminiError("malformed");
+  if (typeof obj.summary !== "string" || !obj.summary.trim())
     throw new GeminiError("malformed");
-  }
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
-    throw new GeminiError("malformed");
-  const obj = parsed as Record<string, unknown>;
   if (
-    typeof obj.summary !== "string" ||
-    !obj.summary.trim() ||
-    typeof obj.nextPractice !== "string" ||
-    !obj.nextPractice.trim() ||
-    !Array.isArray(obj.strengths) ||
-    !Array.isArray(obj.improvements)
+    obj.nextPractice !== undefined &&
+    typeof obj.nextPractice !== "string"
   )
+    throw new GeminiError("malformed");
+  if (obj.strengths !== undefined && !Array.isArray(obj.strengths))
+    throw new GeminiError("malformed");
+  if (obj.improvements !== undefined && !Array.isArray(obj.improvements))
     throw new GeminiError("malformed");
 
   const strengths: string[] = [];
-  for (const s of obj.strengths) {
+  for (const s of (obj.strengths as unknown[] | undefined) ?? []) {
     if (typeof s !== "string") throw new GeminiError("malformed");
     if (s.trim()) strengths.push(s.trim());
   }
 
   const improvements: AiImprovement[] = [];
-  for (const rawItem of obj.improvements) {
+  for (const rawItem of (obj.improvements as unknown[] | undefined) ?? []) {
     if (!rawItem || typeof rawItem !== "object" || Array.isArray(rawItem))
       throw new GeminiError("malformed");
     const item = rawItem as Record<string, unknown>;
-    const confidence = String(item.confidence);
+    const startSec =
+      item.startSec === undefined ? 0 : item.startSec;
+    const confidence =
+      item.confidence === undefined ? "medium" : String(item.confidence);
     if (
-      typeof item.startSec !== "number" ||
-      !Number.isFinite(item.startSec) ||
-      item.startSec < 0 ||
+      typeof startSec !== "number" ||
+      !Number.isFinite(startSec) ||
+      startSec < 0 ||
       typeof item.issue !== "string" ||
       !item.issue.trim() ||
       typeof item.practiceTip !== "string" ||
       !item.practiceTip.trim() ||
-      typeof item.reason !== "string" ||
-      !item.reason.trim() ||
-      typeof item.check !== "string" ||
-      !item.check.trim() ||
+      (item.reason !== undefined && typeof item.reason !== "string") ||
+      (item.check !== undefined && typeof item.check !== "string") ||
       !["high", "medium", "low"].includes(confidence)
     )
       throw new GeminiError("malformed");
+    const reason =
+      typeof item.reason === "string" && item.reason.trim()
+        ? item.reason.trim()
+        : undefined;
+    const check =
+      typeof item.check === "string" && item.check.trim()
+        ? item.check.trim()
+        : undefined;
     improvements.push({
-      startSec: Math.round(item.startSec * 10) / 10,
+      startSec: Math.round(startSec * 10) / 10,
       issue: item.issue.trim(),
       practiceTip: item.practiceTip.trim(),
-      reason: item.reason.trim(),
-      check: item.check.trim(),
+      ...(reason ? { reason } : {}),
+      ...(check ? { check } : {}),
       confidence: confidence as ConfidenceLevel,
     });
   }
@@ -174,7 +179,8 @@ export function parseAiFeedbackResult(rawText: string): AiFeedbackResult {
     summary: obj.summary.trim(),
     strengths: strengths.slice(0, 1),
     improvements: improvements.slice(0, 3),
-    nextPractice: obj.nextPractice.trim(),
+    nextPractice:
+      typeof obj.nextPractice === "string" ? obj.nextPractice.trim() : "",
   };
 }
 

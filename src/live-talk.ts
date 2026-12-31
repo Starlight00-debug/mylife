@@ -1,5 +1,6 @@
 import { GEMINI_API_BASE, getGeminiApiKey } from "./ai";
 import captureUrl from "./live-talk-capture.js?url&no-inline";
+import type { EnTalkDifficulty } from "./talk-score";
 
 export const LIVE_LIMIT_SECONDS = 15 * 60;
 const LIVE_MODEL = "gemini-live-1";
@@ -47,8 +48,12 @@ type LiveMessage = {
   };
 };
 
-function setup(language: LiveLanguage, topic: string) {
-  if (language === "en") {
+export function buildLiveSetup(
+  language: LiveLanguage,
+  topic: string,
+  difficulty: EnTalkDifficulty = "high",
+) {
+  if (language === "en" && difficulty !== "low") {
     return {
       model: `models/${LIVE_MODEL}`,
       generationConfig: { responseModalities: ["AUDIO"] },
@@ -61,6 +66,44 @@ function setup(language: LiveLanguage, topic: string) {
       },
       realtimeInputConfig: {
         automaticActivityDetection: { disabled: false },
+        activityHandling: "START_OF_ACTIVITY_INTERRUPTS",
+      },
+      inputAudioTranscription: {},
+      outputAudioTranscription: {},
+    };
+  }
+  if (language === "en" && difficulty === "low") {
+    return {
+      model: `models/${LIVE_MODEL}`,
+      generationConfig: { responseModalities: ["AUDIO"] },
+      systemInstruction: {
+        parts: [
+          {
+            text: [
+              "You are a warm, patient English conversation partner for a Korean beginner at a middle-school level.",
+              "Use only basic middle-school English words. Speak slowly and clearly, one short sentence at a time.",
+              "Ask only one easy question at a time, and often use simple choice questions such as 'Do you like pizza or chicken?'",
+              "Never rush the learner while they think or read; wait quietly and never speak again just because of silence.",
+              "If the learner seems stuck or has trouble answering, ask the same question again using even simpler words.",
+              "If the learner speaks Korean or says they do not know, briefly help in easy Korean, give one short English sentence for them to repeat, and then return to English.",
+              "Do not point out or correct mistakes one by one; naturally respond with the right English sentence so they can hear it.",
+              "Keep topics easy and everyday only: food, school, hobbies, family, and weekends.",
+              topic
+                ? `Act as the natural conversation partner for this easy topic: ${topic}`
+                : "Start a very easy casual conversation about food, school, hobbies, family, or weekends.",
+            ].join(" "),
+          },
+        ],
+      },
+      realtimeInputConfig: {
+        // Beginners read the translation and reply hints before speaking.
+        automaticActivityDetection: {
+          disabled: false,
+          startOfSpeechSensitivity: "START_SENSITIVITY_LOW",
+          endOfSpeechSensitivity: "END_SENSITIVITY_LOW",
+          prefixPaddingMs: 300,
+          silenceDurationMs: 1500,
+        },
         activityHandling: "START_OF_ACTIVITY_INTERRUPTS",
       },
       inputAudioTranscription: {},
@@ -202,9 +245,14 @@ export function startLiveTalk(
   topic: string,
   callbacks: LiveCallbacks,
   lesson?: LiveLesson,
+  difficulty: EnTalkDifficulty = "high",
 ) {
   // Sound held back before playing, so late network chunks leave no gaps.
-  const lead = lesson ? 0.4 : language === "en" ? 0 : 0.2;
+  const lead = lesson
+    ? 0.4
+    : language === "en" && difficulty !== "low"
+      ? 0
+      : 0.2;
   const abort = new AbortController();
   const sources = new Set<AudioBufferSourceNode>();
   let context: AudioContext | undefined;
@@ -379,7 +427,7 @@ export function startLiveTalk(
         JSON.stringify({
           setup: lesson
             ? lessonSetup(lesson.instruction)
-            : setup(language, topic),
+            : buildLiveSetup(language, topic, difficulty),
         }),
       );
     session.onerror = () =>

@@ -1,4 +1,8 @@
-import { GeminiError, sendGeminiRequest } from "./ai";
+import {
+  GeminiError,
+  parseLenientJsonObject,
+  sendGeminiRequest,
+} from "./ai";
 import type { MealItem } from "./data";
 
 // Decode with the browser's EXIF orientation, then encode only the drawn pixels.
@@ -44,43 +48,55 @@ export function parseMealPhoto(text: string): MealItem[] {
   const invalid = (): never => {
     throw new GeminiError("malformed");
   };
-  let data;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    return invalid();
-  }
-  if (
-    typeof data?.isFood !== "boolean" ||
-    !Array.isArray(data.items) ||
-    data.items.length > 40 ||
-    data.isFood !== data.items.length > 0
-  )
-    return invalid();
+  const data = parseLenientJsonObject(text);
+  if (!data) return invalid();
+
+  const rawItems =
+    data.items === undefined && data.isFood === false ? [] : data.items;
+  if (!Array.isArray(rawItems) || rawItems.length > 40) return invalid();
+  const isFood =
+    typeof data.isFood === "boolean" ? data.isFood : rawItems.length > 0;
+  if (isFood !== rawItems.length > 0) return invalid();
+
   const number = (n: unknown, max: number) =>
     typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= max
       ? n
       : invalid();
-  return data.items.map((item: MealItem) => {
+  return rawItems.map((entry) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry))
+      return invalid();
+    const item = entry as Record<string, unknown>;
     if (
-      typeof item?.name !== "string" ||
+      typeof item.name !== "string" ||
       !item.name.trim() ||
-      item.name.length > 120 ||
-      typeof item.amount !== "string" ||
-      !item.amount.trim() ||
-      item.amount.length > 80 ||
-      !confidence.includes(item.confidence ?? "")
+      item.name.length > 120
     )
       return invalid();
-    return {
+    const amount =
+      item.amount === undefined
+        ? "1인분"
+        : typeof item.amount === "string" &&
+            item.amount.trim() &&
+            item.amount.length <= 80
+          ? item.amount.trim()
+          : invalid();
+    const conf =
+      item.confidence === undefined
+        ? "보통"
+        : typeof item.confidence === "string" &&
+            confidence.includes(item.confidence)
+          ? item.confidence
+          : invalid();
+    const result: MealItem = {
       name: item.name.trim(),
-      amount: item.amount.trim(),
-      confidence: item.confidence,
+      amount,
+      confidence: conf,
       kcal: Math.round(number(item.kcal, 20000)),
       protein: number(item.protein, 1000),
-      carbs: number(item.carbs, 2000),
-      fat: number(item.fat, 1000),
     };
+    if (item.carbs !== undefined) result.carbs = number(item.carbs, 2000);
+    if (item.fat !== undefined) result.fat = number(item.fat, 1000);
+    return result;
   });
 }
 async function analyzePhotoOnce(

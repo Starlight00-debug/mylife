@@ -7,6 +7,14 @@ export const MIN_OWN_TURNS = 3;
 
 export type TalkLang = "ja" | "zh" | "en";
 export type TalkLengthUnit = "words" | "chars";
+export type EnTalkDifficulty = "high" | "low";
+export const EN_TALK_DIFFICULTY_SETTING_KEY = "enTalkDifficulty";
+
+export function resolveEnDifficulty(
+  row: Pick<TalkScore, "difficulty">,
+): EnTalkDifficulty {
+  return row.difficulty === "low" ? "low" : "high";
+}
 
 export interface TalkMetrics {
   userTurns: number;
@@ -59,6 +67,8 @@ export interface TalkScore extends Base {
   speakingScore?: number;
   scoringModel?: string;
   scoringRubricVersion?: number;
+  // Optional difficulty for English free talk (absent on older records -> treated as "high").
+  difficulty?: EnTalkDifficulty;
 }
 
 export function isLevelTestScore(row: Pick<TalkScore, "kind">): boolean {
@@ -77,6 +87,16 @@ export const TALK_RUBRIC_PROMPT = [
   "- flow(대화 이어가기): 0=응답 불가, 1=단답으로 끊김, 2=질문에 겨우 답함, 3=대화가 끊기지 않고 이어짐, 4=적절한 반응과 추가 말 이어감, 5=자연스럽게 대화를 주도하며 이어감",
   "readFromExample이 true인 줄은 화면 답 예시를 읽은 말이므로 스스로 한 말 위주로 채점하세요.",
   "strength에는 잘한 점 1개, nextFocus에는 다음에 해 볼 것 1개를 짧은 한국어 한 문장으로 적으세요.",
+].join(" ");
+
+export const TALK_EASY_EN_RUBRIC_PROMPT = [
+  "채점 기준 (v1, 중학생 수준 쉬운 영어 회화 기준, 각 항목 0~5 정수, 글만 보고 평가하며 발음은 채점하지 않음, 음성 인식 오탈자·띄어쓰기는 감점 금지):",
+  "- sentence(문장 만들기): 0=응답 불가, 1=영어 단어 1~2개만 말함, 2=아주 짧은 고정 표현, 3=중학교 기본 단어로 짧은 한 문장을 만듦, 4=짧은 문장을 자연스럽게 이어 말함, 5=중학생 수준 회화 문장을 막힘없이 구사함",
+  "- vocabulary(어휘): 0=영어 어휘 거의 없음, 1=극소수 기초 단어, 2=같은 단어 반복, 3=쉬운 일상 주제에 맞는 중학교 기본 단어 사용, 4=상황에 맞는 적절한 기초 어휘, 5=풍부하고 정확한 기초 어휘 선택",
+  "- grammar(문법 정확성): 0=뜻 파악 불가, 1=문법 오류로 이해 어려움, 2=오류가 잦지만 뜻 짐작 가능, 3=기초 어순과 시제가 대체로 맞음, 4=가벼운 실수만 있음, 5=중학생 수준 기초 문법이 정확함",
+  "- flow(대화 이어가기): 0=응답 불가, 1=단답으로 끊김, 2=도움을 받아 겨우 답함, 3=쉬운 질문에 알맞게 답하며 대화를 이어 감, 4=자연스럽게 답하고 한마디 더 덧붙임, 5=자신 있게 대화를 이어 감",
+  "readFromExample이 true인 줄은 화면 답 예시를 읽은 말이므로 스스로 한 말 위주로 채점하세요.",
+  "strength에는 잘한 점 1개, nextFocus에는 다음에 해 볼 것 1개를 중학생도 쉽게 이해할 수 있는 친절하고 쉬운 한국어 한 문장으로 적으세요.",
 ].join(" ");
 
 export function computeTotalScore(scores: TalkSubscores): number {
@@ -271,10 +291,13 @@ export function parseTalkEvaluation(raw: unknown): TalkEvaluation | null {
     scores[key] = val;
   }
   const strength =
-    typeof obj.strength === "string" ? obj.strength.trim() : "";
+    typeof obj.strength === "string" && obj.strength.trim()
+      ? obj.strength.trim()
+      : "끝까지 대화를 이어 갔어요.";
   const nextFocus =
-    typeof obj.nextFocus === "string" ? obj.nextFocus.trim() : "";
-  if (!strength || !nextFocus) return null;
+    typeof obj.nextFocus === "string" && obj.nextFocus.trim()
+      ? obj.nextFocus.trim()
+      : "다음에도 짧은 문장으로 편하게 이어 말해 보세요.";
 
   const typed = scores as unknown as TalkSubscores;
   return {
@@ -405,6 +428,12 @@ export function validateTalkScore(row: Record<string, unknown>) {
       row.scoringRubricVersion < 1)
   )
     throw new Error("talkScores: scoringRubricVersion 값이 올바르지 않습니다.");
+  if (
+    row.difficulty !== undefined &&
+    row.difficulty !== "high" &&
+    row.difficulty !== "low"
+  )
+    throw new Error("talkScores: difficulty 값이 올바르지 않습니다.");
   if (row.kind === "level-test") {
     if (
       row.testForm === undefined ||

@@ -165,7 +165,7 @@ describe("cardio fields", () => {
     withSet({ inclinePct: 1.5, speedKmh: 8.4, calories: 280 }, async (db) => {
       db.close();
       await db.open();
-      expect(db.verno).toBe(7);
+      expect(db.verno).toBe(8);
       const before = await exportBackup(db);
       await db.records("gymSets").clear();
       await importBackup(JSON.stringify(before), db);

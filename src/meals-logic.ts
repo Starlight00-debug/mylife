@@ -338,9 +338,10 @@ export function validateMealRow(row: Record<string, unknown>): void {
     !/^([01]\d|2[0-3]):[0-5]\d$/.test(row.time)
   )
     throw new Error("meals: 시간 형식이 올바르지 않습니다.");
-  if (row.photoId === undefined) row.photoId = null;
-  if (row.photoId !== null && typeof row.photoId !== "string")
+  if (row.photoId != null && typeof row.photoId !== "string")
     throw new Error("meals: photoId 값이 올바르지 않습니다.");
+  // Older backups may point at photos that are no longer kept.
+  row.photoId = null;
   if (!Array.isArray(row.items) || row.items.length === 0)
     throw new Error("meals: 음식 목록이 올바르지 않습니다.");
   for (const item of row.items as Record<string, unknown>[]) {

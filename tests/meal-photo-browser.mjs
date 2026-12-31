@@ -108,6 +108,17 @@ try {
         }),
       store,
     );
+  const storeNames = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const open = indexedDB.open("mylife");
+          open.onsuccess = () => {
+            resolve([...open.result.objectStoreNames]);
+            open.result.close();
+          };
+        }),
+    );
   const twice = (el) => {
     el.click();
     el.click();
@@ -116,24 +127,16 @@ try {
   await page.getByLabel("음식 1 이름", { exact: true }).fill("현미밥");
   const counts = { analysis: requests.length - 1 };
   assert.equal((await records("meals")).length, 0);
-  assert.equal((await records("mealPhotos")).length, 0);
   assert(
     await page.evaluate(() => document.documentElement.scrollWidth <= 390),
   );
   await button("식단 저장").evaluate(twice);
-  await button("사진만 삭제").waitFor();
+  await button("식단 저장").waitFor({ state: "detached" });
   assert.equal((await records("meals"))[0].items[0].name, "현미밥");
-  assert.equal(
-    await page.getByAltText("식단 사진").evaluate(async (img) => {
-      await img.decode();
-      return img.naturalHeight;
-    }),
-    640,
-  );
-  counts.photos = (await records("mealPhotos")).length;
+  // The photo is gone from the screen and there is no store left to keep it.
+  assert.equal(await page.getByAltText("식단 사진").count(), 0);
+  assert(!(await storeNames()).includes("mealPhotos"));
   assert.equal((await records("meals"))[0].items[0].kcal, 151);
-  await button("사진만 삭제").click();
-  await button("사진만 삭제").waitFor({ state: "detached" });
   assert.equal((await records("meals")).length, 1);
   await page
     .locator('input[aria-label="앨범 사진"]')
@@ -143,21 +146,10 @@ try {
   await page
     .getByLabel("음식 1 칼로리 (kcal, 어림값)", { exact: true })
     .fill("123.9");
-  await page.evaluate(() => {
-    const add = IDBObjectStore.prototype.add;
-    IDBObjectStore.prototype.add = function (...args) {
-      if (this.name === "mealPhotos")
-        throw new DOMException("Storage full", "QuotaExceededError");
-      return add.apply(this, args);
-    };
-  });
-  await button("식단 저장").click();
-  assert.deepEqual(counts, { analysis: 1, photos: 1 });
-  await button("사진 없이 저장").waitFor({ timeout: 10000 });
-  await page.getByRole("alert").filter({hasText:"사진을 저장하지 못했어요"}).waitFor();
-  assert.equal((await records("meals")).length, 1);
-  await button("사진 없이 저장").evaluate(twice);
+  await page.getByAltText("식단 사진").waitFor();
+  await button("식단 저장").evaluate(twice);
   await button("식단 저장").waitFor({ state: "detached" });
+  assert.deepEqual(counts, { analysis: 1 });
   const saved = await records("meals");
   assert.equal(saved.length, 2);
   const apple = saved.find((row) => row.items[0].name === "사과");

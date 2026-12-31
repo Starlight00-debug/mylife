@@ -67,7 +67,10 @@ export function progress(rows: LangCard[], day: string) {
     rows.filter((r) => !r.deletedAt && r.lang === "ja").map((r) => r.itemKey),
   );
   const learned = rows.filter(
-    (r) => !r.deletedAt && localDate(new Date(r.createdAt)) === day,
+    (r) =>
+      !r.deletedAt &&
+      r.lang === "ja" &&
+      localDate(new Date(r.createdAt)) === day,
   ).length;
   const remaining = (deck: keyof typeof decks) =>
     decks[deck].filter((c) => !studied.has(c.itemKey));
@@ -95,6 +98,35 @@ export async function grade(item: StudyItem, known: boolean) {
       deletedAt: null,
       updatedAt: new Date().toISOString(),
       ...schedule(previous?.step ?? 0, known, day),
+    });
+  });
+  refresh();
+}
+
+export const expressionKey = (text: string) =>
+  text.trim().toLowerCase().replace(/\s+/g, " ");
+// English expressions join the same review queue, due right away.
+export async function saveExpression(text: string, meaning: string) {
+  const table = db.records("langCards");
+  await db.transaction("rw", table, async () => {
+    const itemKey = expressionKey(text);
+    const previous = await table.get({ lang: "en", kind: "phrase", itemKey });
+    if (previous && !previous.deletedAt) return;
+    await table.put({
+      ...(previous ?? {
+        ...base(),
+        lang: "en",
+        kind: "phrase",
+        itemKey,
+        text: text.trim(),
+        reading: "",
+        koreanReading: "",
+        step: 0,
+        dueDate: today(),
+      }),
+      meaning,
+      deletedAt: null,
+      updatedAt: new Date().toISOString(),
     });
   });
   refresh();

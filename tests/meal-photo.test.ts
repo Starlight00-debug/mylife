@@ -1,10 +1,10 @@
 import "fake-indexeddb/auto";
 import Dexie from "dexie";
 import { it, expect, vi } from "vitest";
-import { schema, MyLifeDB, base, type Meal } from "../src/data";
-import { exportBackup, importBackup } from "../src/backup";
+import { schema, MyLifeDB, base } from "../src/data";
+import { exportBackup, parseBackup } from "../src/backup";
 import { grantAiConsent, saveGeminiApiKey, sendGeminiRequest } from "../src/ai";
-import { parseMealPhoto, savePhotoMeal } from "../src/meal-photo";
+import { parseMealPhoto } from "../src/meal-photo";
 
 const item = {
   name: "밥",
@@ -34,66 +34,102 @@ it("validates all estimates and non-food responses", () => {
   expect(() => parseMealPhoto("{")).toThrow();
   expect(parseMealPhoto('{"isFood":false,"items":[]}')).toEqual([]);
 });
-it.each([5, 6])(
-  "upgrades a populated v%i database without losing any rows",
-  async (version) => {
-    const name = crypto.randomUUID();
-    const old = new Dexie(name);
-    old.version(version).stores({
-      ...schema,
-      ...(version === 6
-        ? { localSecrets: "key", mealPhotos: "id,createdAt" }
-        : {}),
-      meals: "id,deletedAt",
-      langCards: "id,deletedAt,dueDate,&[lang+kind+itemKey]",
-    });
-    await old.open();
-    const rows = new Map();
-    for (const table of old.tables) {
-      const records =
-        table.name === "mealPhotos"
-          ? [{ id: "photo", createdAt: 123, blob: new Blob(["photo bytes"]) }]
-          : table.name === "localSecrets"
-            ? [
-                { key: "geminiApiKey", value: "local-key" },
-                { key: "aiConsent:meal", value: "true" },
-              ]
-            : [
-                { ...base(), key: "first", value: table.name },
-                {
-                  ...base(),
-                  key: "second",
-                  deletedAt: new Date().toISOString(),
-                },
-              ];
-      await table.bulkAdd(records);
-      rows.set(table.name, await table.toArray());
+it("upgrades a populated v7 database, removing only the meal photos", async () => {
+  const name = crypto.randomUUID();
+  const old = new Dexie(name);
+  old.version(7).stores({
+    ...schema,
+    meals: "id,deletedAt",
+    langCards: "id,deletedAt,dueDate,&[lang+kind+itemKey]",
+    localSecrets: "key",
+    mealPhotos: "id,createdAt",
+    aiFeedbacks: "id,deletedAt",
+    recordings: "id,createdAt",
+  });
+  await old.open();
+  const rows = new Map<string, Record<string, unknown>[]>();
+  for (const table of old.tables) {
+    if (table.name === "mealPhotos") {
+      await table.add({ id: "photo", createdAt: 1, blob: new Blob(["food"]) });
+      continue;
     }
-    old.close();
-    const database = new MyLifeDB(name);
-    try {
-      await database.open();
-      expect(database.verno).toBe(7);
-      expect(database.tables.map((t) => t.name).sort()).toEqual(
-        [
-          ...rows.keys(),
-          ...(version === 5 ? ["mealPhotos", "localSecrets"] : []),
-          "recordings",
-          "aiFeedbacks",
-        ].sort(),
+    const records: Record<string, unknown>[] =
+      table.name === "localSecrets"
+        ? [
+            { key: "geminiApiKey", value: "local-key" },
+            { key: "aiConsent:meal", value: "true" },
+            { key: "aiConsent:piano", value: "true" },
+          ]
+        : table.name === "recordings"
+          ? [
+              {
+                id: "piano-recording",
+                createdAt: "2026-12-30T01:00:00.000Z",
+                blob: new Blob(["piano sound"], { type: "audio/mp4" }),
+                mimeType: "audio/mp4",
+                durationSec: 12,
+              },
+            ]
+          : [
+              { ...base(), key: "first", value: table.name },
+              {
+                ...base(),
+                key: "second",
+                deletedAt: new Date().toISOString(),
+              },
+            ];
+    if (table.name === "meals")
+      records.forEach((row) =>
+        Object.assign(row, { items: [item], source: "photo", photoId: "photo" }),
       );
-      if (version === 6)
-        expect(
-          await (await database.mealPhotosTable().get("photo"))?.blob.text(),
-        ).toBe("photo bytes");
-      for (const [name, records] of rows)
-        expect(await database.table(name).toArray()).toEqual(records);
-    } finally {
-      await database.delete();
-    }
-  },
-);
-it("isolates consent, sends only once, excludes local data and retains meals", async () => {
+    await table.bulkAdd(records);
+    rows.set(table.name, await table.toArray());
+  }
+  old.close();
+  const database = new MyLifeDB(name);
+  try {
+    await database.open();
+    expect(database.verno).toBe(8);
+    expect(database.tables.map((t) => t.name)).not.toContain("mealPhotos");
+    expect([...database.backendDB().objectStoreNames]).not.toContain(
+      "mealPhotos",
+    );
+    for (const [table, records] of rows)
+      expect(await database.table(table).toArray()).toEqual(
+        table === "meals"
+          ? records.map((row) => ({ ...row, photoId: null }))
+          : records,
+      );
+    const recording = await database.recordingsTable().get("piano-recording");
+    expect(await recording?.blob.text()).toBe("piano sound");
+  } finally {
+    await database.delete();
+  }
+});
+it("restores a meal from an older backup without its photo link", async () => {
+  const database = new MyLifeDB(crypto.randomUUID());
+  try {
+    const backup = JSON.parse(JSON.stringify(await exportBackup(database)));
+    backup.schemaVersion = 7;
+    const meal = {
+      ...base(),
+      date: "2026-12-31",
+      time: "12:00",
+      mealType: "점심",
+      source: "photo",
+      memo: "",
+      photoId: "gone",
+      items: [item],
+    };
+    backup.tables.meals = [meal];
+    expect(parseBackup(JSON.stringify(backup)).tables.meals).toEqual([
+      { ...meal, photoId: null },
+    ]);
+  } finally {
+    await database.delete();
+  }
+});
+it("isolates consent, sends only once, excludes local data", async () => {
   const database = new MyLifeDB(crypto.randomUUID());
   try {
     const fetchFn = vi.fn(async () => new Response("", { status: 429 }));
@@ -110,37 +146,7 @@ it("isolates consent, sends only once, excludes local data and retains meals", a
     await grantAiConsent("meal", database);
     await expect(request()).rejects.toMatchObject({ code: "quota" });
     expect(fetchFn).toHaveBeenCalledTimes(1);
-    const photos = database.mealPhotosTable();
     const blob = new Blob(["local"]);
-    await photos.bulkAdd(
-      Array.from({ length: 60 }, (_, i) => ({
-        id: String(i),
-        createdAt: i,
-        blob,
-      })),
-    );
-    const meal: Meal = {
-      ...base(),
-      date: "2026-12-31",
-      time: "12:00",
-      mealType: "점심",
-      source: "photo",
-      memo: "",
-      photoId: null,
-      items: [item],
-    };
-    await database
-      .records("meals")
-      .bulkAdd(
-        Array.from({ length: 60 }, (_, i) => ({
-          ...meal,
-          ...base(),
-          photoId: String(i),
-        })),
-      );
-    await savePhotoMeal(meal, blob, database);
-    expect(await photos.count()).toBe(60);
-    expect(await photos.get("0")).toBeUndefined();
     await database.recordingsTable().add({
       id: "private-recording",
       blob,
@@ -152,40 +158,6 @@ it("isolates consent, sends only once, excludes local data and retains meals", a
     expect(backup).not.toMatch(
       /mock-key|aiConsent|mealPhotos|localSecrets|recordings|private-recording/,
     );
-    await photos.clear();
-    expect(await database.records("meals").get(meal.id)).toMatchObject({
-      items: [item],
-    });
-  } finally {
-    await database.delete();
-  }
-});
-
-it("keeps a photo whose meal comes back with a later backup restore", async () => {
-  const database = new MyLifeDB(crypto.randomUUID());
-  try {
-    const photoMeal = (): Meal => ({
-      ...base(),
-      date: "2026-12-31",
-      time: "12:00",
-      mealType: "점심",
-      source: "photo",
-      memo: "",
-      photoId: null,
-      items: [item],
-    });
-    const blob = new Blob(["food"]);
-    const photos = database.mealPhotosTable();
-    const withoutMeal = JSON.stringify(await exportBackup(database));
-    const first = photoMeal();
-    await savePhotoMeal(first, blob, database);
-    const withMeal = JSON.stringify(await exportBackup(database));
-    await importBackup(withoutMeal, database);
-    await savePhotoMeal(photoMeal(), blob, database);
-    await importBackup(withMeal, database);
-    const restored = await database.records("meals").get(first.id);
-    expect(restored?.photoId).toBeTruthy();
-    expect(await photos.get(restored!.photoId!)).toBeDefined();
   } finally {
     await database.delete();
   }

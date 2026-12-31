@@ -1111,7 +1111,7 @@ describe("D2 & Security: draft persistence, prioritized 10-cap eviction, QuotaEx
     expect(await getRecording("existing-rec", d)).toBeDefined();
   });
 
-  it("upgrades an actual v3 DB to v7 preserving all data, and restores v3 backup without aiFeedbacks", async () => {
+  it("upgrades an actual v3 DB to v8 preserving all data, and restores v3 backup without aiFeedbacks", async () => {
     const name = `v3-upgrade-${crypto.randomUUID()}`;
     const v3 = new Dexie(name);
     v3.version(3).stores(v3Schema);
@@ -1129,7 +1129,7 @@ describe("D2 & Security: draft persistence, prioritized 10-cap eviction, QuotaEx
     const upgraded = new MyLifeDB(name);
     opened.push(upgraded);
     await upgraded.open();
-    expect(upgraded.verno).toBe(7);
+    expect(upgraded.verno).toBe(8);
     expect(await upgraded.records("pianoPieces").get(piece.id)).toEqual(piece);
 
     const key = syntheticApiKey();

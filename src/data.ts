@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { LangCard } from "./language-cards";
+import type { LangDraft, LangSession } from "./language-sessions";
 import { useEffect, useState } from "react";
 export interface Base {
   id: string;
@@ -93,7 +94,8 @@ export interface Meal extends Base {
   items: MealItem[];
   memo: string;
   source: "photo" | "manual";
-  photoId: string | null;
+  // Photos are never kept. The field stays null for older backups and records.
+  photoId: null;
 }
 export interface Setting extends Base {
   key: string;
@@ -145,15 +147,14 @@ export interface Recording {
   durationSec: number;
   createdAt: string;
   draftMeta?: RecordingDraftMeta;
+  // Recordings made before language practice existed have no kind: piano.
+  kind?: "piano" | "language";
+  langDraft?: LangDraft;
 }
+export const isLanguageRecording = (r: Recording) => r.kind === "language";
 export interface LocalSecret {
   key: string;
   value: string;
-}
-export interface MealPhoto {
-  id: string;
-  blob: Blob;
-  createdAt: number;
 }
 export interface Records {
   langCards: LangCard;
@@ -169,6 +170,7 @@ export interface Records {
   meals: Meal;
   settings: Setting;
   aiFeedbacks: AiFeedback;
+  langSessions: LangSession;
 }
 export const v3Names = [
   "exercises",
@@ -182,7 +184,13 @@ export const v3Names = [
   "pianoPractices",
   "settings",
 ] as const;
-export const names = [...v3Names, "meals", "langCards", "aiFeedbacks"] as const;
+export const names = [
+  ...v3Names,
+  "meals",
+  "langCards",
+  "aiFeedbacks",
+  "langSessions",
+] as const;
 export type Name = (typeof names)[number];
 export const localDate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -237,12 +245,20 @@ export class MyLifeDB extends Dexie {
       aiFeedbacks: "id,deletedAt",
       recordings: "id,createdAt",
     });
+    // Meal photos are no longer kept; the meals themselves stay as they are.
+    this.version(8)
+      .stores({ mealPhotos: null, langSessions: "id,deletedAt" })
+      .upgrade(async (tx) => {
+        await tx
+          .table("meals")
+          .toCollection()
+          .modify((meal) => {
+            meal.photoId = null;
+          });
+      });
   }
   localSecretsTable(): Table<LocalSecret, string> {
     return this.table("localSecrets");
-  }
-  mealPhotosTable(): Table<MealPhoto, string> {
-    return this.table("mealPhotos");
   }
   records<N extends Name>(n: N): Table<Records[N], string> {
     return this.table(n);
@@ -335,10 +351,12 @@ export async function saveRecording(
       [database.recordingsTable(), database.records("aiFeedbacks")],
       async () => {
         await database.recordingsTable().put(recording);
-        const all = await database
-          .recordingsTable()
-          .orderBy("createdAt")
-          .toArray();
+        // Piano and language recordings are counted separately.
+        const all = (
+          await database.recordingsTable().orderBy("createdAt").toArray()
+        ).filter(
+          (r) => isLanguageRecording(r) === isLanguageRecording(recording),
+        );
         if (all.length > MAX_RECORDINGS) {
           const excess = all.length - MAX_RECORDINGS;
           const feedbacks = await database.records("aiFeedbacks").toArray();
@@ -349,12 +367,10 @@ export async function saveRecording(
           );
           const candidates = all.filter((r) => r.id !== recording.id);
           // Delete oldest analyzed recordings first, then oldest unanalyzed drafts if still over cap.
-          const analyzedOldest = candidates.filter((r) =>
-            analyzedIds.has(r.id),
-          );
-          const unanalyzedOldest = candidates.filter(
-            (r) => !analyzedIds.has(r.id),
-          );
+          const isAnalyzed = (r: Recording) =>
+            isLanguageRecording(r) ? !r.langDraft : analyzedIds.has(r.id);
+          const analyzedOldest = candidates.filter(isAnalyzed);
+          const unanalyzedOldest = candidates.filter((r) => !isAnalyzed(r));
           const toDelete = [...analyzedOldest, ...unanalyzedOldest]
             .slice(0, excess)
             .map((r) => r.id);
@@ -382,7 +398,10 @@ export async function getUnanalyzedRecordings(
       .filter((f) => Boolean(f.recordingId))
       .map((f) => f.recordingId as string),
   );
-  return recordings.filter((r) => Boolean(r.draftMeta) && !linkedIds.has(r.id));
+  return recordings.filter(
+    (r) =>
+      !isLanguageRecording(r) && Boolean(r.draftMeta) && !linkedIds.has(r.id),
+  );
 }
 export async function getPendingDraftRecording(
   database: MyLifeDB = db,
@@ -395,6 +414,33 @@ export function useUnanalyzedRecordings(): Recording[] {
     let mounted = true;
     const load = () => {
       void getUnanalyzedRecordings()
+        .then((list) => {
+          if (mounted) setRows(list);
+        })
+        .catch(() => {});
+    };
+    listeners.add(load);
+    load();
+    return () => {
+      mounted = false;
+      listeners.delete(load);
+    };
+  }, []);
+  return rows;
+}
+export async function getLanguageDrafts(
+  database: MyLifeDB = db,
+): Promise<Recording[]> {
+  return (
+    await database.recordingsTable().orderBy("createdAt").reverse().toArray()
+  ).filter((r) => isLanguageRecording(r) && r.langDraft);
+}
+export function useLanguageDrafts(): Recording[] {
+  const [rows, setRows] = useState<Recording[]>([]);
+  useEffect(() => {
+    let mounted = true;
+    const load = () => {
+      void getLanguageDrafts()
         .then((list) => {
           if (mounted) setRows(list);
         })

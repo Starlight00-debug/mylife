@@ -25,8 +25,8 @@ export default function GeminiSettings() {
     <Card>
       <h2>Gemini 설정</h2>
       <p>
-        식단 사진과 피아노 녹음은 같은 Gemini API 키를 사용하며 전송 동의는 각각
-        받습니다. API 키는 이 기기에만 보관되며 백업과 내보내기에 포함되지
+        식단 사진, 피아노 녹음, 언어 연습은 같은 Gemini API 키를 사용하며 전송
+        동의는 각각 받습니다. API 키는 이 기기에만 보관되며 백업과 내보내기에 포함되지
         않습니다.
       </p>
       <p className="muted">

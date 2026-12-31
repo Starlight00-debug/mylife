@@ -1,5 +1,5 @@
 import { GeminiError, sendGeminiRequest } from "./ai";
-import { db, refresh, type Meal, type MealItem } from "./data";
+import type { MealItem } from "./data";
 
 // Decode with the browser's EXIF orientation, then encode only the drawn pixels.
 export async function preparePhoto(file: File) {
@@ -8,27 +8,24 @@ export async function preparePhoto(file: File) {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const jpeg = async (limit: number) => {
-      const canvas = document.createElement("canvas");
-      const scale = Math.min(
-        1,
-        limit / Math.max(img.naturalWidth, img.naturalHeight),
-      );
-      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw Error();
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      return new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob(
-          (blob) =>
-            blob?.type === "image/jpeg" ? resolve(blob) : reject(Error()),
-          "image/jpeg",
-          0.85,
-        ),
-      );
-    };
-    return { upload: await jpeg(1280), thumbnail: await jpeg(640) };
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(
+      1,
+      1280 / Math.max(img.naturalWidth, img.naturalHeight),
+    );
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw Error();
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(
+        (blob) =>
+          blob?.type === "image/jpeg" ? resolve(blob) : reject(Error()),
+        "image/jpeg",
+        0.85,
+      ),
+    );
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -119,19 +116,4 @@ export async function analyzePhoto(blob: Blob, description: string) {
       },
     }),
   );
-}
-export async function savePhotoMeal(meal: Meal, blob: Blob, database = db) {
-  const photos = database.mealPhotosTable(),
-    meals = database.records("meals");
-  await database.transaction("rw", photos, meals, async () => {
-    const id = crypto.randomUUID();
-    await photos.add({ id, blob, createdAt: Date.now() });
-    await photos.orderBy("createdAt").reverse().offset(60).delete();
-    await meals.put({
-      ...meal,
-      photoId: id,
-      updatedAt: new Date().toISOString(),
-    });
-  });
-  if (database === db) refresh();
 }

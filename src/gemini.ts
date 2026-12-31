@@ -197,7 +197,7 @@ function summarizeFeedbackForChat(result: AiFeedbackResult): string {
   return lines.join("\n");
 }
 
-async function runWithOptionalWavFallback<T>(
+export async function runWithOptionalWavFallback<T>(
   blob: Blob,
   kind: MediaKind,
   mimeType: string,

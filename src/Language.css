@@ -73,3 +73,29 @@
 .language select {
   min-height: 44px;
 }
+.language .modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.language .modes:has(> :nth-child(4):last-child) {
+  grid-template-columns: repeat(4, auto);
+}
+.language .ai-panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+.language .ai-panel p,
+.language .lang-item p {
+  margin: 4px 0;
+}
+.language .lang-item {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.language .lang-item.mine {
+  padding: 14px;
+  background: var(--soft);
+  border-radius: 12px;
+}
+.language .flashcard strong[lang="en"] {
+  font-size: 22px;
+}

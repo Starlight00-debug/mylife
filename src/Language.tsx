@@ -11,7 +11,16 @@ import {
   substitute,
   type StudyItem,
 } from "./language-cards";
-import type { JaPhrase, JaSpeechEntry } from "./lang-data/types";
+import type { JaPhrase } from "./lang-data/types";
+import { Listen, Translation } from "./LanguageListen";
+import {
+  PendingRecordings,
+  PracticeHistory,
+  RepeatPanel,
+  SpeakingPanel,
+  TalkPanel,
+  usePendingCount,
+} from "./LanguageSpeaking";
 import "./Language.css";
 
 export function ReviewLink({ open }: { open: () => void }) {
@@ -21,63 +30,6 @@ export function ReviewLink({ open }: { open: () => void }) {
       오늘 복습할 카드 <strong>{count}장</strong>
       <span>언어 →</span>
     </button>
-  );
-}
-
-function Listen({ text, lang = "ja" }: { text: string; lang?: "ja" | "en" }) {
-  const [error, setError] = useState("");
-  useEffect(() => () => window.speechSynthesis?.cancel(), [text]);
-  function speak(rate: number) {
-    const synth = window.speechSynthesis;
-    const locale = lang === "ja" ? "ja-JP" : "en-US";
-    const voice = synth
-      ?.getVoices()
-      .find(
-        (v) =>
-          v.localService &&
-          v.lang.replace("_", "-").toLowerCase() === locale.toLowerCase(),
-      );
-    if (!voice || !window.SpeechSynthesisUtterance) {
-      setError(
-        "기기에서 " +
-          (lang === "ja" ? "일본어" : "미국 영어") +
-          " 음성을 찾지 못했어요. 기기 설정에서 음성을 다운로드한 뒤 다시 시도하세요.",
-      );
-      return;
-    }
-    synth.cancel();
-    setError("");
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.voice = voice;
-    utterance.lang = locale;
-    utterance.rate = rate;
-    utterance.onerror = (e) => {
-      if (!["canceled", "interrupted"].includes(e.error))
-        setError("재생하지 못했어요. 기기 음성 설정을 확인하세요.");
-    };
-    synth.speak(utterance);
-  }
-  return (
-    <>
-      <div className="split">
-        <button onClick={() => speak(1)}>▶ 듣기</button>
-        <button className="quiet" onClick={() => speak(0.7)}>
-          느리게 듣기
-        </button>
-      </div>
-      {error && <p role="status">{error}</p>}
-    </>
-  );
-}
-
-function Translation({ entry, hide }: { entry: JaSpeechEntry; hide: boolean }) {
-  return (
-    <>
-      {!hide && <p className="pronunciation">{entry.koreanReading}</p>}
-      <p lang="ja">{entry.reading}</p>
-      <strong lang="ja">{entry.text}</strong>
-      <p>{entry.meaning}</p>
-    </>
   );
 }
 
@@ -138,32 +90,62 @@ function Quiz({ phrase, hide }: { phrase: JaPhrase; hide: boolean }) {
   );
 }
 
-function Phrase({ phrase, hide }: { phrase: JaPhrase; hide: boolean }) {
+function Phrase({
+  phrase,
+  hide,
+  repeat,
+  onRecord,
+}: {
+  phrase: JaPhrase;
+  hide: boolean;
+  repeat: boolean;
+  onRecord: () => void;
+}) {
   const [values, select] = useState<Record<string, string>>({});
   const entry = substitute(phrase, values);
   return (
-    <Card>
-      {phrase.slots?.map((slot) => (
-        <Field key={slot.key} label={slot.label}>
-          <select
-            value={values[slot.key] ?? slot.defaultValue}
-            onChange={(e) => select({ ...values, [slot.key]: e.target.value })}
-          >
-            {slot.options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.meaning} · {o.text}
-              </option>
-            ))}
-          </select>
-        </Field>
-      ))}
-      <Translation entry={entry} hide={hide} />
-      <Listen key={entry.text} text={entry.text} />
-    </Card>
+    <>
+      <Card>
+        {phrase.slots?.map((slot) => (
+          <Field key={slot.key} label={slot.label}>
+            <select
+              value={values[slot.key] ?? slot.defaultValue}
+              onChange={(e) =>
+                select({ ...values, [slot.key]: e.target.value })
+              }
+            >
+              {slot.options.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.meaning} · {o.text}
+                </option>
+              ))}
+            </select>
+          </Field>
+        ))}
+        <Translation entry={entry} hide={hide} />
+        <Listen key={entry.text} text={entry.text} />
+      </Card>
+      {repeat && (
+        <RepeatPanel
+          key={entry.text}
+          entry={entry}
+          hide={hide}
+          onRecord={onRecord}
+        />
+      )}
+    </>
   );
 }
 
-function Travel({ hide, quiz }: { hide: boolean; quiz: boolean }) {
+function Travel({
+  hide,
+  mode,
+  onRecord,
+}: {
+  hide: boolean;
+  mode: string;
+  onRecord: () => void;
+}) {
   const [category, setCategory] = useState("airport");
   const [index, setIndex] = useState(0);
   const list = JA_PHRASES.filter((p) => p.category === category);
@@ -207,10 +189,16 @@ function Travel({ hide, quiz }: { hide: boolean; quiz: boolean }) {
           </button>
         ))}
       </details>
-      {quiz ? (
+      {mode === "대답 맞히기" ? (
         <Quiz key={phrase.id} phrase={phrase} hide={hide} />
       ) : (
-        <Phrase key={phrase.id} phrase={phrase} hide={hide} />
+        <Phrase
+          key={phrase.id}
+          phrase={phrase}
+          hide={hide}
+          repeat={mode === "따라 말하기"}
+          onRecord={onRecord}
+        />
       )}
       <div className="lang-pager">
         <button
@@ -369,36 +357,168 @@ function Cards({ hide }: { hide: boolean }) {
   );
 }
 
-function English() {
+function EnglishCards() {
+  const rows = useRows("langCards").filter((r) => r.lang === "en");
+  const due = reviewQueue(rows, today());
+  const [revealed, reveal] = useState<string>();
+  const card = due[0];
+  const cardKey = card && JSON.stringify([card.itemKey, card.updatedAt]);
+  return (
+    <>
+      <h2>저장한 표현</h2>
+      <p>
+        남은 복습 {due.length}장 · 저장한 표현 {rows.length}장
+      </p>
+      {card ? (
+        <Flashcard
+          key={cardKey}
+          item={card}
+          hide
+          shown={revealed === cardKey}
+          reveal={() => reveal(cardKey)}
+        />
+      ) : (
+        <Card>
+          <p>
+            {rows.length
+              ? "오늘 복습할 표현을 모두 봤어요."
+              : "말하기 결과에서 마음에 드는 표현을 저장하면 여기서 복습해요."}
+          </p>
+        </Card>
+      )}
+      <p>일본어 카드와 똑같이 1 · 3 · 7 · 14 · 30일 간격으로 복습해요.</p>
+    </>
+  );
+}
+
+function English({ onRecord }: { onRecord: () => void }) {
+  const [mode, setMode] = useState("주제");
   const [offset, next] = useState(0);
   const topic =
     EN_TOPICS[(Date.parse(today()) / 86400000 + offset) % EN_TOPICS.length];
   return (
     <>
-      <h2>오늘의 주제</h2>
-      <Card key={topic.id}>
-        <h2 lang="en">{topic.titleEn}</h2>
-        <p>{topic.titleKo}</p>
-        <strong lang="en">{topic.promptEn}</strong>
-        <p>{topic.promptKo}</p>
-        <Listen text={topic.promptEn} lang="en" />
-        <details>
-          <summary>시작 문장 힌트 2개</summary>
-          {topic.starters.map((s) => (
-            <div key={s.en}>
-              <strong lang="en">{s.en}</strong>
-              <p>{s.ko}</p>
-              <Listen lang="en" text={s.en} />
-            </div>
-          ))}
-        </details>
-      </Card>
-      <button onClick={() => next(offset + 1)}>다른 주제 →</button>
+      <Modes
+        modes={["주제", "말하기", "이어 말하기", "카드"]}
+        mode={mode}
+        setMode={setMode}
+      />
+      {mode === "카드" ? (
+        <EnglishCards />
+      ) : (
+        <>
+          <h2>오늘의 주제</h2>
+          <Card key={topic.id}>
+            <h2 lang="en">{topic.titleEn}</h2>
+            <p>{topic.titleKo}</p>
+            <strong lang="en">{topic.promptEn}</strong>
+            <p>{topic.promptKo}</p>
+            <Listen text={topic.promptEn} lang="en" />
+            <details>
+              <summary>시작 문장 힌트 2개</summary>
+              {topic.starters.map((s) => (
+                <div key={s.en}>
+                  <strong lang="en">{s.en}</strong>
+                  <p>{s.ko}</p>
+                  <Listen lang="en" text={s.en} />
+                </div>
+              ))}
+            </details>
+          </Card>
+          <button className="quiet" onClick={() => next(offset + 1)}>
+            다른 주제 →
+          </button>
+          {mode === "말하기" && (
+            <>
+              <SpeakingPanel
+                key={topic.id}
+                topic={topic.titleKo}
+                prompt={topic.promptEn}
+                onRecord={onRecord}
+              />
+              <PracticeHistory mode="speaking" />
+            </>
+          )}
+          {mode === "이어 말하기" && (
+            <>
+              <TalkPanel
+                mode="conversation"
+                topic={topic.titleKo}
+                prompt={topic.promptEn}
+                hide
+                onRecord={onRecord}
+              />
+              <PracticeHistory mode="conversation" />
+            </>
+          )}
+        </>
+      )}
     </>
   );
 }
 
-export default function Language({ review }: { review: boolean }) {
+function RolePlay({ hide, onRecord }: { hide: boolean; onRecord: () => void }) {
+  const [scene, setScene] = useState("restaurant");
+  const { label, description } = JA_PHRASE_CATEGORIES.find(
+    (c) => c.id === scene,
+  )!;
+  return (
+    <>
+      <Field label="상황극 장소">
+        <select value={scene} onChange={(e) => setScene(e.target.value)}>
+          {JA_PHRASE_CATEGORIES.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <TalkPanel
+        mode="roleplay"
+        topic={label}
+        prompt={description}
+        hide={hide}
+        onRecord={onRecord}
+      />
+      <PracticeHistory mode="roleplay" hide={hide} />
+    </>
+  );
+}
+
+function Modes({
+  modes,
+  mode,
+  setMode,
+}: {
+  modes: string[];
+  mode: string;
+  setMode: (mode: string) => void;
+}) {
+  return (
+    <div className="segmented modes">
+      {modes.map((m) => (
+        <button
+          key={m}
+          aria-pressed={mode === m}
+          className={mode === m ? "active" : ""}
+          onClick={() => setMode(m)}
+        >
+          {m}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function Language({
+  review,
+  onRecord,
+}: {
+  review: boolean;
+  onRecord: () => void;
+}) {
+  const pending = usePendingCount();
+  const [showPending, setShowPending] = useState(false);
   const saved = useSetting("language", "ja");
   const [selected, select] = useState(review ? "ja" : undefined);
   const lang = selected ?? saved;
@@ -432,22 +552,33 @@ export default function Language({ review }: { review: boolean }) {
         ))}
       </div>
       {failed && <p role="alert">언어 설정을 저장하지 못했어요.</p>}
-      {lang === "en" ? (
-        <English />
+      {(pending > 0 || showPending) && (
+        <button
+          className="answer quiet"
+          onClick={() => setShowPending(!showPending)}
+        >
+          {showPending
+            ? "← 연습으로 돌아가기"
+            : `아직 마치지 않은 녹음 ${pending}개 보기 →`}
+        </button>
+      )}
+      {showPending ? (
+        <PendingRecordings hide={hide} />
+      ) : lang === "en" ? (
+        <English onRecord={onRecord} />
       ) : (
         <>
-          <div className="segmented">
-            {["여행 문장", "대답 맞히기", "카드"].map((m) => (
-              <button
-                key={m}
-                aria-pressed={mode === m}
-                className={mode === m ? "active" : ""}
-                onClick={() => setMode(m)}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
+          <Modes
+            modes={[
+              "여행 문장",
+              "대답 맞히기",
+              "카드",
+              "따라 말하기",
+              "상황극",
+            ]}
+            mode={mode}
+            setMode={setMode}
+          />
           <label className="row">
             <input
               type="checkbox"
@@ -461,8 +592,13 @@ export default function Language({ review }: { review: boolean }) {
           </label>
           {mode === "카드" ? (
             <Cards hide={hide} />
+          ) : mode === "상황극" ? (
+            <RolePlay hide={hide} onRecord={onRecord} />
           ) : (
-            <Travel hide={hide} quiz={mode === "대답 맞히기"} />
+            <Travel hide={hide} mode={mode} onRecord={onRecord} />
+          )}
+          {mode === "따라 말하기" && (
+            <PracticeHistory mode="repeat" hide={hide} />
           )}
         </>
       )}

@@ -224,7 +224,11 @@ export default function App() {
             />
           </div>
           {!settings && tab === "언어" && (
-            <Language key={tick} review={quick === "복습"} />
+            <Language
+              key={tick}
+              review={quick === "복습"}
+              onRecord={() => setStopMetro((n) => n + 1)}
+            />
           )}
         </main>
       </div>

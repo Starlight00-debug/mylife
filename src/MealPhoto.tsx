@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef } from "react";
-import { liveQuery } from "dexie";
 import {
   GeminiError,
   grantAiConsent,
   useAiConsent,
   useGeminiApiKey,
 } from "./ai";
-import { db, type MealItem } from "./data";
+import type { MealItem } from "./data";
 import GeminiSettings from "./GeminiSettings";
 import { preparePhoto, analyzePhoto } from "./meal-photo";
 
@@ -30,27 +29,6 @@ export function Preview({ blob }: { blob: Blob }) {
     />
   ) : null;
 }
-export function SavedPhoto({ id }: { id: string }) {
-  const [blob, setBlob] = useState<Blob>();
-  useEffect(() => {
-    const sub = liveQuery(() => db.mealPhotosTable().get(id)).subscribe((row) =>
-      setBlob(row?.blob),
-    );
-    return () => sub.unsubscribe();
-  }, [id]);
-  return blob ? (
-    <div>
-      <Preview blob={blob} />
-      <button
-        type="button"
-        className="text-button"
-        onClick={() => void db.mealPhotosTable().delete(id)}
-      >
-        사진만 삭제
-      </button>
-    </div>
-  ) : null;
-}
 export default function MealPhoto({
   review,
 }: {
@@ -58,8 +36,8 @@ export default function MealPhoto({
 }) {
   const camera = useRef<HTMLInputElement>(null),
     album = useRef<HTMLInputElement>(null);
-  const [photo, setPhoto] =
-    useState<Awaited<ReturnType<typeof preparePhoto>>>();
+  // Kept in memory only, until the meal is saved or cancelled.
+  const [photo, setPhoto] = useState<Blob>();
   const [memo, setMemo] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -96,9 +74,9 @@ export default function MealPhoto({
     analyzingRef.current = true;
     setBusy(true);
     try {
-      const items = await analyzePhoto(photo.upload, memo);
+      const items = await analyzePhoto(photo, memo);
       if (!active.current) return;
-      if (items.length) review(items, memo, photo.thumbnail);
+      if (items.length) review(items, memo, photo);
       else
         setError(
           "음식을 찾지 못했습니다. 다른 사진을 선택하거나 직접 입력해 주세요.",
@@ -153,7 +131,7 @@ export default function MealPhoto({
       {error && <p role="alert">{error}</p>}
       {photo && (
         <>
-          <Preview blob={photo.thumbnail} />
+          <Preview blob={photo} />
           <label>
             사진 설명 (선택)
             <input
@@ -198,7 +176,7 @@ export default function MealPhoto({
             </>
           )}
           <p className="muted">
-            저장한 사진은 이 기기에만 최근 60장까지 남습니다.
+            사진은 분석에만 쓰고, 식단을 저장하거나 취소하면 버립니다.
           </p>
           <div className="row">
             <button
@@ -211,7 +189,7 @@ export default function MealPhoto({
             <button
               type="button"
               disabled={busy}
-              onClick={() => review([], memo, photo.thumbnail)}
+              onClick={() => review([], memo, photo)}
             >
               직접 입력으로 전환
             </button>

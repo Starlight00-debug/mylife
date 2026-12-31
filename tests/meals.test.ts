@@ -353,7 +353,7 @@ describe("Dexie DB v5 upgrade and legacy database preservation", () => {
 
     const upgraded = openTestDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(7);
+    expect(upgraded.verno).toBe(8);
     expect(upgraded.tables.map((t) => t.name)).toContain("meals");
     expect(await upgraded.records("exercises").get(ex.id)).toEqual(ex);
     expect(await upgraded.records("pianoPieces").get(piece.id)).toEqual(piece);
@@ -390,7 +390,7 @@ describe("Dexie DB v5 upgrade and legacy database preservation", () => {
 
     const upgraded = openTestDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(7);
+    expect(upgraded.verno).toBe(8);
     expect(upgraded.tables.map((t) => t.name)).toContain("meals");
     expect(upgraded.tables.map((t) => t.name)).not.toContain("golfRounds");
     expect(upgraded.tables.map((t) => t.name)).not.toContain("deviceButtons");
@@ -421,7 +421,7 @@ describe("Dexie DB v5 upgrade and legacy database preservation", () => {
 
     const upgraded = openTestDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(7);
+    expect(upgraded.verno).toBe(8);
     expect(await upgraded.records("gymSessions").get(session.id)).toEqual(
       session,
     );
@@ -501,7 +501,7 @@ describe("meals backup and legacy JSON restoration", () => {
       });
 
       const parsed = parseBackup(legacyJson);
-      expect(parsed.schemaVersion).toBe(7);
+      expect(parsed.schemaVersion).toBe(8);
       expect(parsed.tables.meals).toEqual([]);
 
       await importBackup(legacyJson, d);
@@ -548,7 +548,7 @@ describe("meals backup and legacy JSON restoration", () => {
       .add({ ...base(), key: "mealGoalKcal", value: "2000" });
 
     const exported = await exportBackup(d);
-    expect(exported.schemaVersion).toBe(7);
+    expect(exported.schemaVersion).toBe(8);
     expect(exported.tables.meals).toEqual([meal]);
 
     const restoredDb = openTestDb();

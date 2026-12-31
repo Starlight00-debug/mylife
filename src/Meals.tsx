@@ -1,5 +1,4 @@
-import MealPhoto, { Preview, SavedPhoto } from "./MealPhoto";
-import { savePhotoMeal } from "./meal-photo";
+import MealPhoto, { Preview } from "./MealPhoto";
 import { useEffect, useState, useRef } from "react";
 import NumberInput from "./NumberInput";
 import { MealGoalFields } from "./MealGoalSettings";
@@ -45,7 +44,7 @@ interface DraftItem extends MealItem {
 }
 
 interface MealDraft {
-  thumbnail?: Blob;
+  photo?: Blob;
   id: string;
   createdAt: string;
   updatedAt: string;
@@ -56,7 +55,7 @@ interface MealDraft {
   items: DraftItem[];
   memo: string;
   source: "photo" | "manual";
-  photoId: string | null;
+  photoId: null;
 }
 
 function makeDraftItem(item?: MealItem, isNew = true): DraftItem {
@@ -106,7 +105,6 @@ export default function Meals() {
   const [draft, setDraft] = useState<MealDraft | null>(null);
   const savingRef = useRef(false);
   const [saving, setSaving] = useState(false);
-  const [failedPhotoId, setFailedPhotoId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [trendDays, setTrendDays] = useState<7 | 30>(7);
   const [trendMetric, setTrendMetric] = useState<"kcal" | "protein">("kcal");
@@ -209,7 +207,7 @@ export default function Meals() {
     });
   };
 
-  const persistDraft = async (withoutPhoto = false) => {
+  const persistDraft = async () => {
     if (!draft || savingRef.current) return;
     const cleaned: MealItem[] = draft.items
       .map((item) => ({
@@ -244,21 +242,16 @@ export default function Meals() {
         items: cleaned,
         memo: draft.memo.trim(),
         source: draft.source,
-        photoId: withoutPhoto ? null : draft.photoId,
+        photoId: null,
       };
-      if (draft.thumbnail && !withoutPhoto)
-        await savePhotoMeal(record, draft.thumbnail);
-      else await save("meals", record);
-      setFailedPhotoId(null);
+      await save("meals", record);
       selectDate(draft.date);
       setDraft(null);
       setMessage("식단을 기록했어요.");
     } catch {
-      if (draft.thumbnail && !withoutPhoto) setFailedPhotoId(draft.id);
-      else
-        setMessage(
-          "식단을 저장하지 못했어요. 기기 저장 공간을 확인하고 다시 시도해 주세요.",
-        );
+      setMessage(
+        "식단을 저장하지 못했어요. 기기 저장 공간을 확인하고 다시 시도해 주세요.",
+      );
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -404,11 +397,11 @@ export default function Meals() {
           {!draft && (
             <Card>
               <MealPhoto
-                review={(items, memo, thumbnail) => {
+                review={(items, memo, photo) => {
                   const next = createDraft(customDate);
                   setDraft({
                     ...next,
-                    thumbnail,
+                    photo,
                     memo,
                     source: items.length ? "photo" : "manual",
                     items: items.length
@@ -462,7 +455,7 @@ export default function Meals() {
                   </h2>
                   <span className="meals-approx-tag">저장 전 미기록</span>
                 </div>
-                {draft.thumbnail && <Preview blob={draft.thumbnail} />}
+                {draft.photo && <Preview blob={draft.photo} />}
                 <div className="split">
                   <Field label="식단 날짜">
                     <input
@@ -676,21 +669,6 @@ export default function Meals() {
                 </Field>
 
                 <div className="row">
-                  {draft.thumbnail && failedPhotoId === draft.id && (
-                    <>
-                      <p role="alert">
-                        사진을 저장하지 못했어요. 저장 공간을 확인하거나 사진
-                        없이 식단만 저장해 주세요.
-                      </p>
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => void persistDraft(true)}
-                      >
-                        사진 없이 저장
-                      </button>
-                    </>
-                  )}
                   <button type="submit" disabled={saving}>
                     식단 저장
                   </button>
@@ -700,7 +678,6 @@ export default function Meals() {
                     disabled={saving}
                     onClick={() => {
                       setDraft(null);
-                      setFailedPhotoId(null);
                       setMessage("");
                     }}
                   >
@@ -744,7 +721,6 @@ export default function Meals() {
                           {formatNumber(sub.protein)}g (어림값)
                         </small>
                       </div>
-                      {meal.photoId && <SavedPhoto id={meal.photoId} />}
                       <ul className="meal-entry-list">
                         {meal.items.map((item, i) => (
                           <li

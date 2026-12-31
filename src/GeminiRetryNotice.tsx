@@ -1,10 +1,40 @@
 import { useSyncExternalStore } from "react";
-import { isGeminiRetrying, subscribeToGeminiRetry } from "./ai";
+import { getGeminiRequestProgress, subscribeToGeminiRetry } from "./ai";
 
 export function GeminiRetryNotice() {
-  const retrying = useSyncExternalStore(
+  const requests = useSyncExternalStore(
     subscribeToGeminiRetry,
-    isGeminiRetrying,
+    getGeminiRequestProgress,
   );
-  return retrying ? <p role="status">Gemini 요청을 다시 시도하는 중…</p> : null;
+  if (!requests.length) return null;
+  return (
+    <aside className="gemini-progress" aria-label="Gemini 요청 진행">
+      {requests.map((request) => (
+        <div className="row" key={request.id}>
+          <p role="status">
+            Gemini 모델 {request.attempt}/{request.total} 시도 중 ·{" "}
+            {request.model}
+          </p>
+          <button type="button" onClick={request.cancel}>
+            Gemini 요청 취소
+          </button>
+        </div>
+      ))}
+    </aside>
+  );
+}
+
+export function GeminiFailureText({ message }: { message: string }) {
+  const [main, details] = message.split("\n", 2);
+  return (
+    <>
+      {main}
+      {details && (
+        <>
+          <br />
+          <small>{details}</small>
+        </>
+      )}
+    </>
+  );
 }

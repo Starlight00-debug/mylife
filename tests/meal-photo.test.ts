@@ -129,7 +129,7 @@ it("restores a meal from an older backup without its photo link", async () => {
     await database.delete();
   }
 });
-it("isolates consent, sends only once, excludes local data", async () => {
+it("isolates consent, tries each model at most once, excludes local data", async () => {
   const database = new MyLifeDB(crypto.randomUUID());
   try {
     const fetchFn = vi.fn(async () => new Response("", { status: 429 }));
@@ -145,7 +145,7 @@ it("isolates consent, sends only once, excludes local data", async () => {
     expect(fetchFn).not.toHaveBeenCalled();
     await grantAiConsent("meal", database);
     await expect(request()).rejects.toMatchObject({ code: "quota" });
-    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(fetchFn).toHaveBeenCalledTimes(4);
     const blob = new Blob(["local"]);
     await database.recordingsTable().add({
       id: "private-recording",

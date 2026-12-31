@@ -1,3 +1,4 @@
+import { GeminiFailureText } from "./GeminiRetryNotice";
 import { useState, useEffect, useRef } from "react";
 import {
   GeminiError,
@@ -128,7 +129,11 @@ export default function MealPhoto({
         </button>
       </div>
       {busy && <p role="status">사진 처리 중…</p>}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert">
+          <GeminiFailureText message={error} />
+        </p>
+      )}
       {photo && (
         <>
           <Preview blob={photo} />

@@ -237,6 +237,7 @@ export async function requestPianoFeedback(params: {
     throw new GeminiError("consent");
   }
 
+  const attemptedModels = new Set<string>();
   let phase = "녹음 읽기";
   try {
     const bytes = await params.blob.arrayBuffer();
@@ -277,7 +278,7 @@ export async function requestPianoFeedback(params: {
             attachToContentIndex: 0,
             detectAudioFormatRejection: true,
           },
-          options: params.options,
+          options: { ...params.options, attemptedModels },
         });
         phase = "응답 확인";
         return parseAiFeedbackResult(text);
@@ -324,6 +325,7 @@ export async function askPianoFollowUp(params: {
     throw new GeminiError("consent");
   }
 
+  const attemptedModels = new Set<string>();
   const buildContents = (sentWithMedia: boolean): GeminiContent[] => [
     {
       role: "user",
@@ -347,7 +349,7 @@ export async function askPianoFollowUp(params: {
       model: params.model,
       systemInstruction: PIANO_SYSTEM_INSTRUCTION,
       contents: buildContents(false),
-      options: params.options,
+      options: { ...params.options, attemptedModels },
     });
     return { answer, sentWithMedia: false };
   }
@@ -370,7 +372,7 @@ export async function askPianoFollowUp(params: {
           attachToContentIndex: 0,
           detectAudioFormatRejection: true,
         },
-        options: params.options,
+        options: { ...params.options, attemptedModels },
       });
       return { answer, sentWithMedia: true };
     },

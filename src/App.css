@@ -930,3 +930,21 @@ button.hero-note {
     color: var(--ink);
   }
 }
+
+.gemini-progress {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  width: min(420px, calc(100% - 24px));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.gemini-progress p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}

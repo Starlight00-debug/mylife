@@ -83,10 +83,15 @@ export function parseMealPhoto(text: string): MealItem[] {
     };
   });
 }
-async function analyzePhotoOnce(blob: Blob, description: string) {
+async function analyzePhotoOnce(
+  blob: Blob,
+  description: string,
+  attemptedModels: Set<string>,
+) {
   return parseMealPhoto(
     await sendGeminiRequest({
       feature: "meal",
+      options: { attemptedModels },
       media: { blob, mimeType: "image/jpeg" },
       systemInstruction:
         "보이는 음식만 한국어 음식 이름과 양으로 적고 가려진 재료는 이름에 (추측)이라고 표시하세요. 설명은 섭취량 참고용입니다. 음식별 열량(kcal), 단백질·탄수화물·지방(g)을 추정하고 확신 정도를 표시하세요. 음식이 아니면 isFood=false, items=[]로 답하세요.",
@@ -119,10 +124,15 @@ async function analyzePhotoOnce(blob: Blob, description: string) {
 }
 
 export async function analyzePhoto(blob: Blob, description: string) {
+  const attemptedModels = new Set<string>();
   try {
-    return await analyzePhotoOnce(blob, description);
+    return await analyzePhotoOnce(blob, description, attemptedModels);
   } catch (error) {
     if (!(error instanceof GeminiError) || error.code !== "size") throw error;
-    return analyzePhotoOnce(await preparePhoto(blob, 768), description);
+    return analyzePhotoOnce(
+      await preparePhoto(blob, 768),
+      description,
+      attemptedModels,
+    );
   }
 }

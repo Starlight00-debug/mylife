@@ -555,7 +555,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
       return true;
     });
     expect(fetchFn).toHaveBeenCalledTimes(4);
-    expect(String(fetchFn.mock.calls[3]?.[0])).toContain("gemini-3.8-flash");
+    expect(String(fetchFn.mock.calls[3]?.[0])).toContain("gemini-3.5-flash-lite");
   });
 
   it("D3: falls back to inlineData when x-goog-upload-url is unreadable and size <= 60 MB, and errors with size when > 60 MB", async () => {
@@ -636,7 +636,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
         options: { fetchFn: start500, isOnline: () => true },
       }),
     ).rejects.toMatchObject({ code: "unknown" });
-    expect(start500).toHaveBeenCalledTimes(3);
+    expect(start500).toHaveBeenCalledTimes(4);
 
     // 2. Resumable upload HTTP 500 -> NO inline fallback
     const upload500 = vi.fn(async (url: string | URL | Request) => {
@@ -661,7 +661,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
         options: { fetchFn: upload500, isOnline: () => true },
       }),
     ).rejects.toMatchObject({ code: "unknown" });
-    expect(upload500).toHaveBeenCalledTimes(6); // three start + upload attempts, ZERO generateContent!
+    expect(upload500).toHaveBeenCalledTimes(8); // four start + upload attempts, ZERO generateContent!
 
     // 3. Resumable network error -> NO inline fallback
     const netErr = vi.fn(async () => {
@@ -882,7 +882,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
         options: { fetchFn: quotaFetch, isOnline: () => true },
       }),
     ).rejects.toMatchObject({ code: "quota" });
-    expect(quotaFetch).toHaveBeenCalledTimes(1);
+    expect(quotaFetch).toHaveBeenCalledTimes(4);
 
     // 4. Size exceeded (413)
     const http413Fetch = vi.fn(

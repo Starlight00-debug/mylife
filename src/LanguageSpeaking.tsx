@@ -1,3 +1,4 @@
+import { GeminiFailureText } from "./GeminiRetryNotice";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { grantAiConsent, useAiConsent, useGeminiApiKey } from "./ai";
 import {
@@ -278,7 +279,11 @@ function Take({
           1분 이상 말하면 더 자세히 봐 줄 수 있어요. 지금 보내도 괜찮아요.
         </p>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert">
+          <GeminiFailureText message={error} />
+        </p>
+      )}
       {waiting ? (
         <>
           {waiting.session.result && (
@@ -592,7 +597,11 @@ function TalkAnswer({
             onChange={(e) => setText(e.target.value)}
           />
         </label>
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p role="alert">
+            <GeminiFailureText message={error} />
+          </p>
+        )}
         <AiGate>
           {(ready) => (
             <button

@@ -12,6 +12,8 @@ import {
   GeminiError,
   getGeminiApiKey,
   getGeminiModel,
+  getGeminiRequestProgress,
+  subscribeToGeminiRetry,
   grantAiConsent,
   hasAiConsent,
   normalizeGeminiModel,
@@ -268,14 +270,14 @@ describe("Gemini streaming transport", () => {
     });
   });
 
-  it("uses the alternate model on the last attempt after fetch failures", async () => {
+  it("moves immediately to the next model after a fetch failure", async () => {
     const fetchFn = vi.fn(async (url: string | URL | Request) => {
       if (!String(url).includes("gemini-3.8-flash"))
         throw new TypeError("synthetic error");
       return streamed([part("{}", "STOP")]);
     });
     expect(await sendGeminiRequest(await setup(fetchFn))).toBe("{}");
-    expect(fetchFn).toHaveBeenCalledTimes(4);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
   });
 
   it("times out an unresponsive fetch and reports all attempts without raw messages", async () => {
@@ -290,7 +292,7 @@ describe("Gemini streaming transport", () => {
         ),
     );
     await expect(sendGeminiRequest(await setup(fetchFn, 12))).rejects.toThrow(
-      /응답 제한 시간.*4회.*TimeoutError/,
+      /응답 제한 시간[^\n]*4회.*TimeoutError/,
     );
     expect(fetchFn).toHaveBeenCalledTimes(4);
   });
@@ -392,5 +394,285 @@ it("uploads small audio once on the last no-response retry and sends only its fi
   expect(inlineCalls).toBe(3);
   expect(uploadCalls).toBe(1);
   expect(cleanupCalls).toBe(1);
-  expect(requests.at(-2)).toMatch(/gemini-3.8-flash:streamGenerateContent/);
+  expect(requests.at(-2)).toMatch(
+    /gemini-3.5-flash-lite:streamGenerateContent/,
+  );
+});
+
+describe("Gemini model rotation", () => {
+  async function prepare(fetchFn: typeof fetch) {
+    const database = makeDb();
+    await grantAiConsent("meal", database);
+    return {
+      feature: "meal" as const,
+      apiKey: syntheticApiKey(),
+      contents: [{ role: "user" as const, parts: [{ text: "sample" }] }],
+      options: { database, fetchFn },
+    };
+  }
+
+  it("switches on 503, remembers the successful model, and expires the hint after one day", async () => {
+    const memory = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (name: string) => memory.get(name),
+      setItem: (name: string, value: string) => memory.set(name, value),
+    });
+    const fetchFn = vi.fn(async (_url: URL | Request | string) =>
+      streamed([part("{}", "STOP")]),
+    );
+    fetchFn.mockResolvedValueOnce(
+      Response.json({ error: { status: "UNAVAILABLE" } }, { status: 503 }),
+    );
+    const params = await prepare(fetchFn);
+    await expect(sendGeminiRequest(params)).resolves.toBe("{}");
+    expect(
+      fetchFn.mock.calls.map(
+        ([url]) => String(url).split("/").at(-1)?.split(":")[0],
+      ),
+    ).toEqual(["gemini-helium", "gemini-3.8-flash"]);
+    await sendGeminiRequest(params);
+    expect(String(fetchFn.mock.calls[2][0])).toContain("gemini-3.8-flash");
+    for (const [name, value] of memory) {
+      memory.set(
+        name,
+        JSON.stringify({ ...JSON.parse(value), time: Date.now() - 86400001 }),
+      );
+    }
+    await sendGeminiRequest(params);
+    expect(String(fetchFn.mock.calls[3][0])).toContain("gemini-helium");
+  });
+
+  it("keeps a slow but active stream open beyond the first byte deadline", async () => {
+    const encode = new TextEncoder();
+    const frame = (data: object) =>
+      encode.encode("data: " + JSON.stringify(data) + "\n\n");
+    const fetchFn = vi.fn(
+      async () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(frame(part("{")));
+              setTimeout(() => controller.enqueue(frame(part('"a":'))), 35);
+              setTimeout(() => controller.enqueue(frame(part("1"))), 70);
+              setTimeout(() => {
+                controller.enqueue(frame(part("}", "STOP")));
+                controller.close();
+              }, 110);
+            },
+          }),
+          { headers: { "Content-Type": "text/event-stream" } },
+        ),
+    );
+    const params = await prepare(fetchFn);
+    await expect(
+      sendGeminiRequest({
+        ...params,
+        options: {
+          ...params.options,
+          attemptTimeoutMs: 45,
+          idleTimeoutMs: 150,
+        },
+      }),
+    ).resolves.toBe('{"a":1}');
+    expect(fetchFn).toHaveBeenCalledOnce();
+  });
+
+  it("allows cancelling the visible attempt without contacting another model", async () => {
+    const fetchFn = vi.fn(
+      async (_url: URL | Request | string, init?: RequestInit) =>
+        new Promise<Response>((_, reject) =>
+          init?.signal?.addEventListener(
+            "abort",
+            () => reject(init.signal?.reason),
+            { once: true },
+          ),
+        ),
+    );
+    const params = await prepare(fetchFn);
+    let lastAttempt = 0;
+    const unsubscribe = subscribeToGeminiRetry(() => {
+      const attempt = getGeminiRequestProgress()[0];
+      if (attempt) {
+        lastAttempt = attempt.attempt;
+        setTimeout(attempt.cancel, 30);
+      }
+    });
+    try {
+      await expect(sendGeminiRequest(params)).rejects.toMatchObject({
+        code: "cancelled",
+      });
+      expect(lastAttempt).toBe(1);
+      expect(fetchFn).toHaveBeenCalledOnce();
+      expect(getGeminiRequestProgress()).toEqual([]);
+    } finally {
+      unsubscribe();
+    }
+  });
+
+  it("retains an uploaded file across model changes and deletes it after the final model finishes", async () => {
+    let uploads = 0;
+    let creates = 0;
+    let deletes = 0;
+    const fetchFn = vi.fn(
+      async (input: URL | Request | string, init?: RequestInit) => {
+        const url = String(input);
+        if (init?.method === "DELETE") {
+          deletes++;
+          return new Response(null);
+        }
+        if (url.endsWith("/upload/v1beta/files")) {
+          creates++;
+          return new Response(null, {
+            headers: {
+              "x-goog-upload-url":
+                "https://generativelanguage.googleapis.com/upload/mock",
+            },
+          });
+        }
+        if (url.endsWith("/upload/mock")) {
+          uploads++;
+          return Response.json({
+            file: {
+              name: "files/mock",
+              uri: "https://generativelanguage.googleapis.com/v1beta/files/mock",
+              state: "ACTIVE",
+            },
+          });
+        }
+        expect(
+          JSON.parse(String(init?.body)).contents[0].parts[1].fileData.fileUri,
+        ).toMatch(/files\/mock$/);
+        if (url.includes("gemini-helium"))
+          return new Response("overloaded", { status: 503 });
+        return streamed([part("{}", "STOP")]);
+      },
+    );
+    const params = await prepare(fetchFn);
+    expect(
+      await sendGeminiRequest({
+        ...params,
+        media: {
+          blob: new Blob([new Uint8Array(14 * 1024 * 1024 + 1)]),
+          mimeType: "audio/wav",
+        },
+      }),
+    ).toBe("{}");
+    expect({ uploads, creates, deletes }).toEqual({
+      uploads: 1,
+      creates: 1,
+      deletes: 1,
+    });
+  });
+});
+
+it("moves to the next model on 429 and skips a daily-limited model until Pacific midnight", async () => {
+  const memory = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (name: string) => memory.get(name),
+    setItem: (name: string, value: string) => memory.set(name, value),
+  });
+  const database = makeDb();
+  await grantAiConsent("meal", database);
+  const models: string[] = [];
+  const fetchFn = vi.fn(async (input: URL | Request | string) => {
+    const model = String(input).split("/").at(-1)?.split(":")[0] ?? "";
+    models.push(model);
+    if (models.length === 1)
+      return Response.json(
+        {
+          error: {
+            status: "RESOURCE_EXHAUSTED",
+            details: [
+              {
+                "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                violations: [
+                  {
+                    quotaId:
+                      "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+                  },
+                ],
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                retryDelay: "18s",
+              },
+            ],
+          },
+        },
+        { status: 429 },
+      );
+    return streamed([part("{}", "STOP")]);
+  });
+  const params = {
+    feature: "meal" as const,
+    apiKey: syntheticApiKey(),
+    contents: [{ role: "user" as const, parts: [{ text: "sample" }] }],
+    options: { database, fetchFn },
+  };
+  await expect(sendGeminiRequest(params)).resolves.toBe("{}");
+  expect(models).toEqual(["gemini-helium", "gemini-3.8-flash"]);
+  const cached = JSON.parse(memory.get("mylife.gemini.quota") ?? "{}");
+  expect(cached["gemini-helium"].kind).toBe("day");
+  expect(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "America/Los_Angeles",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(cached["gemini-helium"].until),
+  ).toBe("00:00");
+  memory.delete("mylife.gemini.recent-model");
+  await sendGeminiRequest(params);
+  expect(models.at(-1)).toBe("gemini-3.8-flash");
+  cached["gemini-helium"].until = Date.now() - 1;
+  memory.set("mylife.gemini.quota", JSON.stringify(cached));
+  memory.delete("mylife.gemini.recent-model");
+  await sendGeminiRequest(params);
+  expect(models.at(-1)).toBe("gemini-helium");
+});
+
+it("uses RetryInfo for a minute quota without exposing upstream error text", async () => {
+  const database = makeDb();
+  await grantAiConsent("meal", database);
+  const key = syntheticApiKey();
+  const fetchFn = vi.fn(async () =>
+    Response.json(
+      {
+        error: {
+          message: key,
+          status: "RESOURCE_EXHAUSTED",
+          details: [
+            {
+              "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+              violations: [
+                {
+                  quotaMetric: "generate_content_free_tier_requests_per_minute",
+                },
+              ],
+            },
+            {
+              "@type": "type.googleapis.com/google.rpc.RetryInfo",
+              retryDelay: "23.5s",
+            },
+          ],
+        },
+      },
+      { status: 429 },
+    ),
+  );
+  await expect(
+    sendGeminiRequest({
+      feature: "meal",
+      apiKey: key,
+      contents: [{ role: "user", parts: [{ text: "sample" }] }],
+      options: { database, fetchFn },
+    }),
+  ).rejects.toSatisfy((error: Error) => {
+    expect(error.message).toContain("무료 사용 한도");
+    expect(error.message).toContain("gemini-helium 분당 한도");
+    expect(error.message).toContain("부터 다시 시도");
+    expect(error.message).not.toContain(key);
+    return true;
+  });
+  expect(fetchFn).toHaveBeenCalledTimes(4);
 });

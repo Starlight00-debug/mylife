@@ -1,4 +1,12 @@
 import {
+  activeGeminiQuotas,
+  clearGeminiQuotas,
+  describeGeminiQuota,
+  readGeminiQuota,
+  saveGeminiQuota,
+  type GeminiQuota,
+} from "./gemini-quota";
+import {
   IncompleteGeminiStream,
   InvalidGeminiStream,
   readGeminiStream,
@@ -37,6 +45,7 @@ export const DEFAULT_GEMINI_MODEL = "gemini-helium";
 export const GEMINI_MODEL_PRESETS = [
   { id: "gemini-helium", label: "gemini-helium (기본 · 안정)" },
   { id: "gemini-3.8-flash", label: "gemini-3.8-flash" },
+  { id: "gemini-3.6-flash", label: "gemini-3.6-flash" },
   { id: "gemini-3.5-flash-lite", label: "gemini-3.5-flash-lite" },
 ] as const;
 
@@ -52,6 +61,7 @@ export type GeminiErrorCode =
   | "size"
   | "blocked"
   | "malformed"
+  | "cancelled"
   | "unknown";
 
 export const GEMINI_ERROR_MESSAGES: Record<GeminiErrorCode, string> = {
@@ -67,6 +77,7 @@ export const GEMINI_ERROR_MESSAGES: Record<GeminiErrorCode, string> = {
   blocked:
     "안전 정책 또는 콘텐츠 제한으로 답변이 거부되었습니다. 다른 내용으로 시도해 주세요.",
   malformed: "AI 응답 형식이 깨져 읽을 수 없었습니다. 다시 시도해 주세요.",
+  cancelled: "Gemini 요청을 취소했어요.",
   unknown: "Gemini 요청 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
 };
 
@@ -76,6 +87,7 @@ export class GeminiError extends Error {
   phase?: string;
   network = false;
   googleCode?: string;
+  quota?: GeminiQuota;
   browserError?: string;
   attemptSummary?: string;
   constructor(code: GeminiErrorCode, status?: number) {
@@ -114,6 +126,8 @@ export interface GeminiClientOptions {
   fetchFn?: typeof fetch;
   pollIntervalMs?: number;
   attemptTimeoutMs?: number;
+  idleTimeoutMs?: number;
+  attemptedModels?: Set<string>;
   signal?: AbortSignal;
   preferFiles?: boolean;
   maxPollAttempts?: number;
@@ -188,13 +202,16 @@ export async function saveGeminiApiKey(
   apiKey: string,
   database: MyLifeDB = db,
 ): Promise<void> {
+  const changed = (await getGeminiApiKey(database)) !== apiKey.trim();
   await setLocalSecret(GEMINI_KEY_SECRET_KEY, apiKey.trim(), database);
+  if (changed) clearGeminiQuotas();
 }
 
 export async function clearGeminiApiKey(
   database: MyLifeDB = db,
 ): Promise<void> {
   await deleteLocalSecret(GEMINI_KEY_SECRET_KEY, database);
+  clearGeminiQuotas();
 }
 
 export function useGeminiApiKey(): string {
@@ -311,6 +328,7 @@ export function classifyHttpError(
     const error = Object.assign(new GeminiError(code, status), {
       phase,
       googleCode: readGoogleErrorCode(bodyText),
+      quota: code === "quota" ? readGeminiQuota(bodyText) : undefined,
     });
     return error;
   };
@@ -478,7 +496,7 @@ async function uploadMediaViaResumableFilesApi(
   displayNamePrefix: string,
   apiKey: string,
   fetchFn: typeof fetch,
-  onUploadedFileName: (name: string) => void,
+  rememberFile: (file: UploadedFile) => void,
   options?: GeminiClientOptions,
 ): Promise<
   { fallbackInline: true } | { fallbackInline: false; file: UploadedFile }
@@ -563,9 +581,26 @@ async function uploadMediaViaResumableFilesApi(
   }
   if (!file?.name || !file?.uri) throw new GeminiError("malformed");
 
-  // Register file name immediately so DELETE runs in finally even on FAILED or poll timeout.
-  onUploadedFileName(file.name);
+  rememberFile(file);
+  return {
+    fallbackInline: false,
+    file: await waitForUploadedFile(
+      file,
+      apiKey,
+      fetchFn,
+      rememberFile,
+      options,
+    ),
+  };
+}
 
+async function waitForUploadedFile(
+  file: UploadedFile,
+  apiKey: string,
+  fetchFn: typeof fetch,
+  rememberFile: (file: UploadedFile) => void,
+  options?: GeminiClientOptions,
+) {
   const pollInterval = options?.pollIntervalMs ?? 1500;
   const maxAttempts = options?.maxPollAttempts ?? 20;
   let attempts = 0;
@@ -594,6 +629,8 @@ async function uploadMediaViaResumableFilesApi(
         "file" in parsed && parsed.file
           ? parsed.file
           : (parsed as UploadedFile);
+      if (!file?.uri || !file.name) throw new Error();
+      rememberFile(file);
     } catch {
       throw new GeminiError("malformed");
     }
@@ -606,7 +643,12 @@ async function uploadMediaViaResumableFilesApi(
           ? "Gemini에서 파일을 처리하지 못했습니다."
           : "파일 처리 대기 시간이 초과되었습니다.",
     });
-  return { fallbackInline: false, file };
+  return file;
+}
+
+interface RequestMedia {
+  file?: UploadedFile;
+  part?: GeminiMediaPart;
 }
 
 async function buildMediaPart(
@@ -614,21 +656,41 @@ async function buildMediaPart(
   displayNamePrefix: string,
   apiKey: string,
   fetchFn: typeof fetch,
-  onUploadedFileName: (name: string) => void,
+  state: RequestMedia,
   options?: GeminiClientOptions,
 ): Promise<GeminiMediaPart> {
-  if (!options?.preferFiles && media.blob.size <= INLINE_MAX_BYTES) {
+  if (state.part && (!options?.preferFiles || "fileData" in state.part))
+    return state.part;
+  if (
+    !state.file &&
+    !options?.preferFiles &&
+    media.blob.size <= INLINE_MAX_BYTES
+  ) {
     const data = await blobToBase64(media.blob);
     return { inlineData: { mimeType: media.mimeType, data } };
   }
-  const uploaded = await uploadMediaViaResumableFilesApi(
-    media,
-    displayNamePrefix,
-    apiKey,
-    fetchFn,
-    onUploadedFileName,
-    options,
-  );
+  const remember = (file: UploadedFile) => {
+    state.file = file;
+  };
+  const uploaded = state.file
+    ? {
+        fallbackInline: false as const,
+        file: await waitForUploadedFile(
+          state.file,
+          apiKey,
+          fetchFn,
+          remember,
+          options,
+        ),
+      }
+    : await uploadMediaViaResumableFilesApi(
+        media,
+        displayNamePrefix,
+        apiKey,
+        fetchFn,
+        remember,
+        options,
+      );
   if (uploaded.fallbackInline) {
     if (options?.preferFiles) {
       throw Object.assign(new GeminiError("unknown"), {
@@ -710,109 +772,107 @@ export async function verifyGeminiApiKey(
 
 async function sendGeminiRequestOnce(
   params: GeminiRequestParams,
+  key: string,
+  state: RequestMedia,
+  onResponse: () => void,
 ): Promise<string> {
   const database = params.options?.database ?? db;
   // Mandatory per-feature device-only consent guard: never send without explicit consent for this feature.
   if (!(await hasAiConsent(params.feature, database))) {
     throw new GeminiError("consent");
   }
-  const rawKey =
-    params.apiKey !== undefined
-      ? params.apiKey
-      : await getGeminiApiKey(database);
-  const key = requireApiKey(rawKey);
   const model = normalizeGeminiModel(
     params.model ?? (await getGeminiModel(database)),
   );
   const fetchFn = params.options?.fetchFn ?? fetch;
   checkOnline(params.options);
 
-  let uploadedFileName: string | null = null;
-  try {
-    let contents: GeminiContent[] = params.contents.map((c) => ({
-      role: c.role,
-      parts: [...c.parts],
-    }));
+  let contents: GeminiContent[] = params.contents.map((c) => ({
+    role: c.role,
+    parts: [...c.parts],
+  }));
 
-    if (params.media) {
-      const mediaPart = await buildMediaPart(
-        params.media,
-        params.media.displayNamePrefix ?? params.feature,
-        key,
-        fetchFn,
-        (name) => {
-          uploadedFileName = name;
-        },
-        params.options,
-      );
-      const targetIndex = params.media.attachToContentIndex ?? 0;
-      if (!contents[targetIndex]) {
-        contents = [{ role: "user", parts: [mediaPart] }, ...contents];
-      } else {
-        contents[targetIndex] = {
-          ...contents[targetIndex],
-          parts: [...contents[targetIndex].parts, mediaPart],
-        };
-      }
-    }
-
-    const requestBody: Record<string, unknown> = { contents };
-    if (params.systemInstruction) {
-      requestBody.systemInstruction = {
-        parts: [{ text: params.systemInstruction }],
-      };
-    }
-    const knownThinkingModel =
-      model === DEFAULT_GEMINI_MODEL || model === "gemini-3.8-flash";
-    if (params.generationConfig || knownThinkingModel) {
-      requestBody.generationConfig = {
-        ...(knownThinkingModel
-          ? {
-              thinkingConfig: {
-                thinkingLevel: params.feature === "piano" ? "MEDIUM" : "LOW",
-              },
-            }
-          : {}),
-        ...params.generationConfig,
-      };
-    }
-
-    const res = await safeFetch(
+  if (params.media) {
+    const mediaPart = await buildMediaPart(
+      params.media,
+      params.media.displayNamePrefix ?? params.feature,
+      key,
       fetchFn,
-      `${GEMINI_API_BASE}/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
-      {
-        method: "POST",
-        headers: {
-          "x-goog-api-key": key,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestBody),
-      },
+      state,
       params.options,
-      "분석 요청",
     );
-    if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      if (
-        params.media?.detectAudioFormatRejection &&
-        isAudioFormatRejection(res.status, errText)
-      )
-        throw new GeminiFormatRejectedError(res.status, errText, "분석 요청");
-      throw classifyHttpError(res.status, errText, "분석 요청");
+    state.part = mediaPart;
+    const targetIndex = params.media.attachToContentIndex ?? 0;
+    if (!contents[targetIndex]) {
+      contents = [{ role: "user", parts: [mediaPart] }, ...contents];
+    } else {
+      contents[targetIndex] = {
+        ...contents[targetIndex],
+        parts: [...contents[targetIndex].parts, mediaPart],
+      };
     }
-    if (!res.headers.get("content-type")?.includes("text/event-stream")) {
-      // Some HTTP intermediaries deliver a single GenerateContentResponse.
-      try {
-        return extractGeminiResponseText(await res.json());
-      } catch (error) {
-        if (error instanceof GeminiError) throw error;
-        throw new GeminiError("malformed");
-      }
-    }
-    let text = "";
+  }
+
+  const requestBody: Record<string, unknown> = { contents };
+  if (params.systemInstruction) {
+    requestBody.systemInstruction = {
+      parts: [{ text: params.systemInstruction }],
+    };
+  }
+  const knownThinkingModel = isFallbackModel(model);
+  if (params.generationConfig || knownThinkingModel) {
+    requestBody.generationConfig = {
+      ...(knownThinkingModel
+        ? {
+            thinkingConfig: {
+              thinkingLevel: "LOW",
+            },
+          }
+        : {}),
+      ...params.generationConfig,
+    };
+  }
+
+  const res = await safeFetch(
+    fetchFn,
+    `${GEMINI_API_BASE}/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
+    {
+      method: "POST",
+      headers: {
+        "x-goog-api-key": key,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(requestBody),
+    },
+    params.options,
+    "분석 요청",
+  );
+  if (!res.ok) {
+    onResponse();
+    const errText = await res.text().catch(() => "");
+    if (
+      params.media?.detectAudioFormatRejection &&
+      isAudioFormatRejection(res.status, errText)
+    )
+      throw new GeminiFormatRejectedError(res.status, errText, "분석 요청");
+    throw classifyHttpError(res.status, errText, "분석 요청");
+  }
+  if (!res.headers.get("content-type")?.includes("text/event-stream")) {
+    onResponse();
+    // Some HTTP intermediaries deliver a single GenerateContentResponse.
     try {
-      if (!res.body) throw new IncompleteGeminiStream();
-      await readGeminiStream(res.body, (chunk) => {
+      return extractGeminiResponseText(await res.json());
+    } catch (error) {
+      if (error instanceof GeminiError) throw error;
+      throw new GeminiError("malformed");
+    }
+  }
+  let text = "";
+  try {
+    if (!res.body) throw new IncompleteGeminiStream();
+    await readGeminiStream(
+      res.body,
+      (chunk) => {
         const candidate = chunk.candidates?.[0];
         if (
           chunk.promptFeedback?.blockReason ||
@@ -826,42 +886,103 @@ async function sendGeminiRequestOnce(
         for (const part of candidate?.content?.parts ?? []) {
           if (!part.thought && typeof part.text === "string") text += part.text;
         }
-      });
-      if (!text.trim()) throw new GeminiError("malformed");
-      return text.trim();
-    } catch (error) {
-      if (error instanceof GeminiError) throw error;
-      const phase = "응답 스트림";
-      if (error instanceof InvalidGeminiStream)
-        throw Object.assign(new GeminiError("malformed", res.status), {
-          phase,
-        });
-      throw Object.assign(new GeminiError("unknown", res.status), {
+      },
+      onResponse,
+    );
+    if (!text.trim()) throw new GeminiError("malformed");
+    return text.trim();
+  } catch (error) {
+    if (error instanceof GeminiError) throw error;
+    const phase = "응답 스트림";
+    if (error instanceof InvalidGeminiStream)
+      throw Object.assign(new GeminiError("malformed", res.status), {
         phase,
-        network: true,
-        browserError: safeBrowserError(error) ?? "IncompleteStream",
       });
-    }
-  } finally {
-    if (uploadedFileName)
-      await deleteUploadedFileBestEffort(uploadedFileName, key, fetchFn);
+    throw Object.assign(new GeminiError("unknown", res.status), {
+      phase,
+      network: true,
+      browserError: safeBrowserError(error) ?? "IncompleteStream",
+    });
   }
 }
 
-const retrySubscribers = new Set<() => void>();
-let activeRetries = 0;
+const subscribers = new Set<() => void>();
+type RequestProgress = {
+  id: number;
+  attempt: number;
+  total: number;
+  model: string;
+  cancel: () => void;
+};
+let progress: RequestProgress[] = [];
+let nextRequest = 0;
+
 export function subscribeToGeminiRetry(callback: () => void) {
-  retrySubscribers.add(callback);
+  subscribers.add(callback);
   return () => {
-    retrySubscribers.delete(callback);
+    subscribers.delete(callback);
   };
 }
-export function isGeminiRetrying() {
-  return activeRetries > 0;
+export function getGeminiRequestProgress() {
+  return progress;
 }
-function updateRetries(change: number) {
-  activeRetries += change;
-  retrySubscribers.forEach((callback) => callback());
+function setProgress(id: number, update?: RequestProgress) {
+  progress = [
+    ...progress.filter((item) => item.id !== id),
+    ...(update ? [update] : []),
+  ];
+  subscribers.forEach((callback) => callback());
+}
+
+const FALLBACK_MODELS = GEMINI_MODEL_PRESETS.map(({ id }) => id);
+const RECENT_MODEL_KEY = "mylife.gemini.recent-model";
+const DAY_MS = 24 * 60 * 60 * 1000;
+function isFallbackModel(model: string) {
+  return FALLBACK_MODELS.some((candidate) => candidate === model);
+}
+function modelLabel(model: string) {
+  return isFallbackModel(model) ? model : "설정 모델";
+}
+function modelSequence(configured: string) {
+  let recent: string | undefined;
+  try {
+    const row = JSON.parse(localStorage.getItem(RECENT_MODEL_KEY) ?? "null");
+    const age = Date.now() - row?.time;
+    if (
+      row?.configured === configured &&
+      typeof row.model === "string" &&
+      isFallbackModel(row.model) &&
+      age >= 0 &&
+      age < DAY_MS
+    )
+      recent = row.model;
+  } catch {
+    /* Storage may be disabled. */
+  }
+  return [...new Set([recent ?? configured, configured, ...FALLBACK_MODELS])];
+}
+
+function rememberModel(configured: string, model: string) {
+  if (!isFallbackModel(model)) return;
+  try {
+    const previous = JSON.parse(
+      localStorage.getItem(RECENT_MODEL_KEY) ?? "null",
+    );
+    const age = Date.now() - previous?.time;
+    if (
+      previous?.configured === configured &&
+      previous.model === model &&
+      age >= 0 &&
+      age < DAY_MS
+    )
+      return;
+    localStorage.setItem(
+      RECENT_MODEL_KEY,
+      JSON.stringify({ configured, model, time: Date.now() }),
+    );
+  } catch {
+    /* Storage may be disabled. */
+  }
 }
 
 export function describeGeminiFailure(error: GeminiError, phase = "분석 요청") {
@@ -886,18 +1007,60 @@ export function describeGeminiFailure(error: GeminiError, phase = "분석 요청
     .join(" · ");
 }
 
+function canChangeModel(error: GeminiError) {
+  return (
+    error.network ||
+    error.code === "quota" ||
+    ((error.status ?? 0) >= 500 && (error.status ?? 0) < 600)
+  );
+}
+
 export async function sendGeminiRequest(
   params: GeminiRequestParams,
 ): Promise<string> {
-  const model = normalizeGeminiModel(
-    params.model ?? (await getGeminiModel(params.options?.database ?? db)),
+  const database = params.options?.database ?? db;
+  if (!(await hasAiConsent(params.feature, database)))
+    throw new GeminiError("consent");
+  const key = requireApiKey(params.apiKey ?? (await getGeminiApiKey(database)));
+  const configured = normalizeGeminiModel(
+    params.model ?? (await getGeminiModel(database)),
   );
+  const order = modelSequence(configured);
+  const used = params.options?.attemptedModels ?? new Set<string>();
+  const limits = new Map(Object.entries(activeGeminiQuotas()));
+  const models = order.filter(
+    (model) => !used.has(model) && !limits.has(model),
+  );
+  const quotaSummary = () =>
+    order
+      .flatMap((model) => {
+        const quota = limits.get(model);
+        return quota ? [describeGeminiQuota(modelLabel(model), quota)] : [];
+      })
+      .join(" / ");
+  if (!models.length) {
+    if (!limits.size || order.every((model) => used.has(model))) {
+      throw Object.assign(new GeminiError("unknown"), {
+        message: "이번 요청에서 사용할 수 있는 Gemini 모델을 모두 시도했어요.",
+      });
+    }
+    throw Object.assign(new GeminiError("quota"), {
+      message: `지금 사용할 수 있는 Gemini 모델이 한도에 도달했어요.\n${quotaSummary()}`,
+    });
+  }
   const attempts: string[] = [];
-  let retrying = false;
-  let currentModel = model;
+  const state: RequestMedia = {};
+  const requestId = ++nextRequest;
+  const external = params.options?.signal;
   let preferFiles = false;
-  let interrupt: (() => void) | undefined;
   let backgrounded = false;
+  let cancelled = false;
+  let overloaded = false;
+  let interrupt: (() => void) | undefined;
+  function cancel() {
+    cancelled = true;
+    interrupt?.();
+  }
   function onHidden() {
     backgrounded = true;
     interrupt?.();
@@ -905,103 +1068,141 @@ export async function sendGeminiRequest(
   function onVisibility() {
     if (document.visibilityState === "hidden") onHidden();
   }
-  if (typeof document !== "undefined")
-    document.addEventListener("visibilitychange", onVisibility);
-  if (typeof window !== "undefined")
-    window.addEventListener("pagehide", onHidden);
-  const backgroundFailure = () =>
-    Object.assign(new GeminiError("offline"), {
+  function interruption() {
+    if (cancelled || external?.aborted) return new GeminiError("cancelled");
+    return Object.assign(new GeminiError("offline"), {
       phase: "앱 전환",
       browserError: "AbortError",
       message: "앱이 백그라운드로 이동해 요청을 중지했습니다.",
     });
+  }
+  external?.addEventListener("abort", cancel);
+  if (typeof document !== "undefined")
+    document.addEventListener("visibilitychange", onVisibility);
+  if (typeof window !== "undefined")
+    window.addEventListener("pagehide", onHidden);
   try {
-    for (let attempt = 0; ; attempt++) {
+    for (const [index, model] of models.entries()) {
+      if (cancelled || external?.aborted || backgrounded) throw interruption();
+      used.add(model);
       const started = performance.now();
       const controller = new AbortController();
+      let receiving = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
+      let rejectAttempt: (error: GeminiError) => void = () => {};
+      const interrupted = new Promise<never>((_, reject) => {
+        rejectAttempt = reject;
+      });
+      interrupt = () => {
+        rejectAttempt(interruption());
+        controller.abort();
+      };
+      function resetTimer(delay: number) {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          rejectAttempt(
+            Object.assign(new GeminiError("unknown"), {
+              phase: receiving ? "응답 스트림" : "응답 대기",
+              network: true,
+              browserError: "TimeoutError",
+              message: receiving
+                ? "Gemini 응답 전송이 오래 멈췄습니다."
+                : "Gemini 응답 제한 시간이 지났습니다.",
+            }),
+          );
+          controller.abort();
+        }, delay);
+      }
+      setProgress(requestId, {
+        id: requestId,
+        model: modelLabel(model),
+        attempt: index + 1,
+        total: models.length,
+        cancel,
+      });
+      const isLast = index === models.length - 1;
+      resetTimer(params.options?.attemptTimeoutMs ?? (isLast ? 90000 : 20000));
       try {
-        if (backgrounded) throw backgroundFailure();
-        const cancelled = new Promise<never>((_, reject) => {
-          interrupt = () => {
-            reject(backgroundFailure());
-            controller.abort();
-          };
-          timer = setTimeout(() => {
-            reject(
-              Object.assign(new GeminiError("unknown"), {
-                phase: "응답 대기",
-                network: true,
-                browserError: "TimeoutError",
-                message: "Gemini 응답 제한 시간이 지났습니다.",
-              }),
-            );
-            controller.abort();
-          }, params.options?.attemptTimeoutMs ?? 45000);
-        });
-        return await Promise.race([
-          sendGeminiRequestOnce({
-            ...params,
-            model: currentModel,
-            options: {
-              ...params.options,
-              signal: controller.signal,
-              preferFiles,
+        const result = await Promise.race([
+          sendGeminiRequestOnce(
+            {
+              ...params,
+              model,
+              options: {
+                ...params.options,
+                signal: controller.signal,
+                preferFiles: isLast && preferFiles,
+              },
             },
-          }),
-          cancelled,
+            key,
+            state,
+            () => {
+              receiving = true;
+              resetTimer(params.options?.idleTimeoutMs ?? 45000);
+            },
+          ),
+          interrupted,
         ]);
+        rememberModel(configured, model);
+        return result;
       } catch (error) {
         if (!(error instanceof GeminiError)) throw error;
         attempts.push(
-          `${((performance.now() - started) / 1000).toFixed(1)}초${error.browserError ? ` ${error.browserError}` : error.status ? ` HTTP ${error.status}` : ""}`,
+          `${modelLabel(model)} ${((performance.now() - started) / 1000).toFixed(1)}초 ${error.browserError ?? (error.status ? `HTTP ${error.status}` : error.code)}`,
         );
-        const transient =
-          error.network ||
-          ((error.status ?? 0) >= 500 && (error.status ?? 0) < 600);
-        const alternateEligible =
-          error.network ||
-          error.status === 503 ||
-          error.googleCode === "UNAVAILABLE";
-        if (!backgrounded && transient && attempt < 2) {
-          if (!retrying) updateRetries(1);
-          retrying = true;
-          await new Promise((resolve) =>
-            setTimeout(resolve, 350 * 2 ** attempt),
-          );
+        if (error.code === "cancelled") throw error;
+        if (error.quota) {
+          limits.set(model, error.quota);
+          if (isFallbackModel(model)) saveGeminiQuota(model, error.quota);
+        }
+        overloaded ||=
+          error.status === 503 || error.googleCode === "UNAVAILABLE";
+        if (!backgrounded && !isLast && canChangeModel(error)) {
+          preferFiles ||=
+            !receiving &&
+            error.network &&
+            Boolean(
+              params.media?.mimeType.startsWith("audio/") &&
+              params.media.blob.size <= INLINE_MAX_BYTES,
+            );
           continue;
         }
-        if (!backgrounded && alternateEligible && attempt === 2) {
-          preferFiles = error.network
-            ? Boolean(
-                params.media?.mimeType.startsWith("audio/") &&
-                params.media.blob.size <= INLINE_MAX_BYTES,
-              )
-            : false;
-
-          currentModel =
-            model === "gemini-3.8-flash"
-              ? DEFAULT_GEMINI_MODEL
-              : "gemini-3.8-flash";
-          continue;
+        error.attemptSummary = [
+          `${attempts.length}회 (${attempts.join(", ")})`,
+          quotaSummary(),
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        if (isLast && canChangeModel(error)) {
+          const cause =
+            error.code === "quota"
+              ? "Gemini 모델의 무료 사용 한도를 초과했어요. 나중에 다시 시도해 주세요."
+              : overloaded
+                ? "지금 Google 서버가 붐벼요. 나중에 다시 시도해 주세요."
+                : "Gemini 응답을 받지 못했어요. 잠시 후 다시 시도해 주세요.";
+          error.message = `${cause}\n${describeGeminiFailure(error)}`;
+        } else {
+          error.message = describeGeminiFailure(error);
         }
-        const failure =
-          backgrounded && error.phase !== "앱 전환"
-            ? backgroundFailure()
-            : error;
-        failure.attemptSummary = `${attempts.length}회 (${attempts.join(", ")})`;
-        failure.message = describeGeminiFailure(failure);
-        throw failure;
+        throw error;
       } finally {
         clearTimeout(timer);
         interrupt = undefined;
       }
     }
+    throw new GeminiError("unknown");
   } finally {
+    setProgress(requestId);
+    external?.removeEventListener("abort", cancel);
     if (typeof document !== "undefined")
       document.removeEventListener("visibilitychange", onVisibility);
     if (typeof window !== "undefined")
       window.removeEventListener("pagehide", onHidden);
-    if (retrying) updateRetries(-1);
+    if (state.file)
+      await deleteUploadedFileBestEffort(
+        state.file.name,
+        key,
+        params.options?.fetchFn ?? fetch,
+      );
   }
 }

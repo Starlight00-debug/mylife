@@ -19,14 +19,13 @@ try {
     "https://generativelanguage.googleapis.com/**",
     async (route) => {
       requests.push(route.request());
-      if (requests.length === 1)
-        return route.fulfill({ status: 429, json: {} });
-      if (requests.length === 2)
+      if (requests.length <= 4) return route.fulfill({ status: 429, json: {} });
+      if (requests.length === 5)
         return route.fulfill({
           status: 413,
           json: { error: { status: "INVALID_ARGUMENT" } },
         });
-      if (requests.length === 3)
+      if (requests.length === 6)
         return route.fulfill({
           status: 503,
           json: { error: { status: "UNAVAILABLE" } },
@@ -101,7 +100,7 @@ try {
   assert.equal(requests.length, 0);
   await button("사진 분석").click();
   await button("다시 시도").waitFor();
-  assert.equal(requests.length, 1);
+  assert.equal(requests.length, 4);
   assert.equal(await description.inputValue(), "반 공기");
   const req = requests[0];
   assert.equal(req.headers()["x-goog-api-key"], "test-only");
@@ -151,8 +150,8 @@ try {
   };
   await button("다시 시도").evaluate(twice);
   await page.getByLabel("음식 1 이름", { exact: true }).fill("현미밥");
-  const counts = { analysis: requests.length - 1 };
-  const reduced = requests[2].postDataJSON().contents[0].parts[1].inlineData;
+  const counts = { analysis: requests.length - 4 };
+  const reduced = requests[5].postDataJSON().contents[0].parts[1].inlineData;
   assert.deepEqual(
     await page.evaluate(async (data) => {
       const img = new Image();
@@ -163,7 +162,7 @@ try {
     [384, 768],
   );
   assert.equal(
-    requests[3].postDataJSON().contents[0].parts[1].inlineData.data,
+    requests[6].postDataJSON().contents[0].parts[1].inlineData.data,
     reduced.data,
   );
   assert.equal((await records("meals")).length, 0);

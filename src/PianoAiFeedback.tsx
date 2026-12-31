@@ -1,3 +1,4 @@
+import { GeminiFailureText } from "./GeminiRetryNotice";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   base,
@@ -61,7 +62,8 @@ type ViewMode =
   | "detail"
   | "history";
 
-type StopAction = "finish" | "discard" | "restart" | "interrupt" | "interrupt-hide";
+type StopAction =
+  "finish" | "discard" | "restart" | "interrupt" | "interrupt-hide";
 
 interface DraftRecording {
   id: string;
@@ -180,9 +182,7 @@ const MEMORY_TEMP_REPLACED_WITH_PENDING_NOTICE =
   "이전에 임시 보관하던 녹음은 사라지고 새 녹음으로 바뀌었지만, 아직 저장하지 못한 이전 지적 결과 글은 지난 피드백에 남아 있습니다. 이 녹음은 앱을 닫으면 사라져요";
 
 function localDateFromIso(iso: string): string {
-  return Number.isFinite(Date.parse(iso))
-    ? localDate(new Date(iso))
-    : today();
+  return Number.isFinite(Date.parse(iso)) ? localDate(new Date(iso)) : today();
 }
 
 export function PianoAiFeedback({
@@ -269,9 +269,8 @@ export function PianoAiFeedback({
   const focusRef = useRef(focus);
   const draftRecordingRef = useRef<DraftRecording | null>(draftRecording);
   const memoryDraftRef = useRef<Recording | null>(memoryDraft);
-  const pendingFeedbackSavesRef = useRef<PendingFeedbackSaveMap>(
-    pendingFeedbackSaves,
-  );
+  const pendingFeedbackSavesRef =
+    useRef<PendingFeedbackSaveMap>(pendingFeedbackSaves);
 
   const restartRef = useRef<(kind: MediaKind, facing: FacingMode) => void>(
     () => {},
@@ -508,7 +507,10 @@ export function PianoAiFeedback({
         cleanupHardware();
         onRecordingBusyChange?.(false);
       }
-      if (!unmountedRef.current && (wasPreparing || modeRef.current === "preparing")) {
+      if (
+        !unmountedRef.current &&
+        (wasPreparing || modeRef.current === "preparing")
+      ) {
         modeRef.current = nextMode;
         void Promise.resolve().then(() => {
           if (!unmountedRef.current) setMode(nextMode);
@@ -590,7 +592,12 @@ export function PianoAiFeedback({
       onRecordingBusyChange?.(false);
       if (action === "discard") setViewMode("prepare");
     },
-    [cancelPendingPreparation, cleanupHardware, onRecordingBusyChange, setViewMode],
+    [
+      cancelPendingPreparation,
+      cleanupHardware,
+      onRecordingBusyChange,
+      setViewMode,
+    ],
   );
 
   // Start recording with explicit preparing state & visibility/seq race guards (M1, M2, R3)
@@ -793,7 +800,8 @@ export function PianoAiFeedback({
           (effectiveEndMs - startedAtRef.current) / 1000,
         );
         const recordedAtIso =
-          startedAtIsoRef.current || new Date(startedAtRef.current).toISOString();
+          startedAtIsoRef.current ||
+          new Date(startedAtRef.current).toISOString();
         const rawMime =
           recorder.mimeType ||
           options.mimeType ||
@@ -921,7 +929,8 @@ export function PianoAiFeedback({
       return;
     }
     if (stoppingRef.current) {
-      if (stopActionRef.current === "restart") stopActionRef.current = "discard";
+      if (stopActionRef.current === "restart")
+        stopActionRef.current = "discard";
       return;
     }
     if (recordingActiveRef.current) {
@@ -1193,7 +1202,12 @@ export function PianoAiFeedback({
           setShowConsent(true);
         } else {
           setErrorCode(err.code);
-          setErrorNotice(err.message);
+          const [main, details] = err.message.split("\n", 2);
+          setErrorNotice(
+            details && draftRecording.persisted
+              ? `${main} 녹음은 기기에 남아 있어요.\n${details}`
+              : err.message,
+          );
         }
       } else {
         setErrorCode("unknown");
@@ -1238,7 +1252,8 @@ export function PianoAiFeedback({
   };
 
   const sendChatQuestion = async (confirmConsent = false) => {
-    if (!activeFeedback || !chatInput.trim() || chatSending || chatBusy.current) return;
+    if (!activeFeedback || !chatInput.trim() || chatSending || chatBusy.current)
+      return;
     chatBusy.current = true;
     setChatSending(true);
     try {
@@ -1454,7 +1469,7 @@ export function PianoAiFeedback({
 
           {errorNotice && (
             <p role="alert" className="notice">
-              {errorNotice}
+              <GeminiFailureText message={errorNotice} />
             </p>
           )}
 
@@ -1554,7 +1569,9 @@ export function PianoAiFeedback({
         <div className="ai-panel">
           <div className="section-head">
             <strong>
-              {mediaKind === "video" ? "카메라·마이크 준비 중" : "마이크 준비 중"}
+              {mediaKind === "video"
+                ? "카메라·마이크 준비 중"
+                : "마이크 준비 중"}
             </strong>
             <button
               type="button"
@@ -1753,7 +1770,8 @@ export function PianoAiFeedback({
               <p>{pendingForCurrentDraft.feedback.result.summary}</p>
               {pendingForCurrentDraft.feedback.result.nextPractice && (
                 <p className="muted">
-                  다음 연습: {pendingForCurrentDraft.feedback.result.nextPractice}
+                  다음 연습:{" "}
+                  {pendingForCurrentDraft.feedback.result.nextPractice}
                 </p>
               )}
               <div className="row">
@@ -1772,7 +1790,9 @@ export function PianoAiFeedback({
 
           {errorNotice && (
             <div role="alert" className="notice">
-              <p>{errorNotice}</p>
+              <p>
+                <GeminiFailureText message={errorNotice} />
+              </p>
               <div className="row">
                 {pendingForCurrentDraft ? (
                   <button
@@ -1964,7 +1984,9 @@ export function PianoAiFeedback({
 
           {errorNotice && (
             <div role="alert" className="notice">
-              <p>{errorNotice}</p>
+              <p>
+                <GeminiFailureText message={errorNotice} />
+              </p>
             </div>
           )}
 
@@ -2096,8 +2118,8 @@ export function PianoAiFeedback({
                 )}
                 {unanalyzedRecordings.map((rec) => {
                   const pieceTitle =
-                    pieces.find((p) => p.id === rec.draftMeta?.pieceId)?.title ??
-                    "자유 연주";
+                    pieces.find((p) => p.id === rec.draftMeta?.pieceId)
+                      ?.title ?? "자유 연주";
                   const kind =
                     rec.draftMeta?.mediaKind ??
                     (rec.mimeType.startsWith("video/") ? "video" : "audio");
@@ -2117,7 +2139,9 @@ export function PianoAiFeedback({
                       </div>
                       <small className="muted">
                         {new Date(rec.createdAt).toLocaleString("ko-KR")}
-                        {rec.draftMeta?.focus ? ` · ${rec.draftMeta.focus}` : ""}
+                        {rec.draftMeta?.focus
+                          ? ` · ${rec.draftMeta.focus}`
+                          : ""}
                         {getPendingFeedbackSaveForRecording(
                           pendingFeedbackSaves,
                           rec.id,
@@ -2420,10 +2444,7 @@ export function PianoAiFeedback({
                   onChange={(e) => setChatInput(e.target.value)}
                 />
               </Field>
-              <button
-                type="submit"
-                disabled={chatSending || !chatInput.trim()}
-              >
+              <button type="submit" disabled={chatSending || !chatInput.trim()}>
                 {chatSending ? "답변 기다리는 중..." : "질문 보내기"}
               </button>
             </form>

@@ -85,6 +85,7 @@ async function ask(params: {
   // Checked before any audio decoding as well as in sendGeminiRequest.
   if (!(await hasAiConsent("language", params.options?.database)))
     throw new GeminiError("consent");
+  const attemptedModels = new Set<string>();
   const send = async (blob?: Blob, mimeType = "") => {
     const answer = await sendGeminiRequest({
       feature: "language",
@@ -102,7 +103,7 @@ async function ask(params: {
         attachToContentIndex: params.contents.length - 1,
         detectAudioFormatRejection: true,
       },
-      options: params.options,
+      options: { ...params.options, attemptedModels },
     });
     let parsed: unknown;
     try {

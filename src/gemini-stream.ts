@@ -12,6 +12,7 @@ export class InvalidGeminiStream extends Error {}
 export async function readGeminiStream(
   body: ReadableStream<Uint8Array>,
   onChunk: (chunk: GeminiChunk) => void,
+  onBytes: () => void,
 ) {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -39,6 +40,7 @@ export async function readGeminiStream(
   try {
     for (;;) {
       const { value, done } = await reader.read();
+      if (value?.byteLength) onBytes();
       pending += decoder.decode(value, { stream: !done });
       const lines = pending.split("\n");
       pending = lines.pop() ?? "";

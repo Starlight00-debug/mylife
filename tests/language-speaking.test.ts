@@ -211,7 +211,7 @@ it("limits results, drops empty corrections and never sends without consent", as
   expect(fetchFn).not.toHaveBeenCalled();
 });
 
-it("says so when the words could not be made out, and sends only once on errors", async () => {
+it("says so when the words could not be made out, and tries another model when quota is exhausted", async () => {
   const unheard = await aiDb({ understood: false, reason: "소리가 작아요." });
   await expect(
     requestRepeat({ target: line, clip, model: "m", options: unheard.options }),
@@ -220,7 +220,7 @@ it("says so when the words could not be made out, and sends only once on errors"
   await expect(
     requestRepeat({ target: line, clip, model: "m", options: limited.options }),
   ).rejects.toMatchObject({ code: "quota" });
-  expect(limited.fetchFn).toHaveBeenCalledTimes(1);
+  expect(limited.fetchFn).toHaveBeenCalledTimes(5);
 });
 
 it("asks for the next line until the sixth answer closes the talk", async () => {

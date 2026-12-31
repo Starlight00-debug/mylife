@@ -500,10 +500,62 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
     }
   });
 
+  it.each(["server", "network"])(
+    "materializes a saved recording without playback and retries a %s failure once",
+    async (failure) => {
+      const blob = new Blob(["locally saved audio"], { type: "audio/mp4" });
+      const read = vi.spyOn(blob, "arrayBuffer");
+      const retrieve = vi.fn(async () =>
+        okCandidateResponse(JSON.stringify(sampleResult)),
+      );
+      if (failure === "server")
+        retrieve.mockResolvedValueOnce(
+          new Response("Unavailable", { status: 503 }),
+        );
+      else retrieve.mockRejectedValueOnce(new TypeError("Network unavailable"));
+      const result = await requestPianoFeedback({
+        apiKey: syntheticApiKey(),
+        model: DEFAULT_GEMINI_MODEL,
+        blob,
+        mimeType: blob.type,
+        context: sampleContext,
+        options: { fetchFn: retrieve },
+      });
+      expect(result.summary).toBe(sampleResult.summary);
+      expect(read).toHaveBeenCalledOnce();
+      expect(retrieve).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("shows a sanitized final status and does not send an empty recording", async () => {
+    const key = syntheticApiKey();
+    const fetchFn = vi.fn(async () => new Response(key, { status: 503 }));
+    const params = {
+      apiKey: key,
+      model: DEFAULT_GEMINI_MODEL,
+      mimeType: "audio/mp4",
+      context: sampleContext,
+      options: { fetchFn },
+    };
+    await expect(
+      requestPianoFeedback({ ...params, blob: new Blob([]) }),
+    ).rejects.toThrow("녹음 읽기");
+    expect(fetchFn).not.toHaveBeenCalled();
+    await expect(
+      requestPianoFeedback({ ...params, blob: new Blob(["audio"]) }),
+    ).rejects.toSatisfy((error: Error) => {
+      expect(error.message).toContain("분석 요청 · HTTP 503");
+      expect(error.message).not.toContain(key);
+      return true;
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
   it("D3: falls back to inlineData when x-goog-upload-url is unreadable and size <= 60 MB, and errors with size when > 60 MB", async () => {
     const key = syntheticApiKey();
-    const midBlob = new Blob([new Uint8Array(64)], { type: "audio/wav" });
-    Object.defineProperty(midBlob, "size", { value: INLINE_MAX_BYTES + 2048 });
+    const midBlob = new Blob([new Uint8Array(INLINE_MAX_BYTES + 2048)], {
+      type: "audio/wav",
+    });
 
     const calls: string[] = [];
     const fallbackFetch = vi.fn(
@@ -540,9 +592,8 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
     ]);
 
     // > 60 MB with missing x-goog-upload-url -> size error (never attempts inlineData)
-    const hugeBlob = new Blob([new Uint8Array(16)], { type: "video/mp4" });
-    Object.defineProperty(hugeBlob, "size", {
-      value: INLINE_FALLBACK_MAX_BYTES + 1,
+    const hugeBlob = new Blob([new Uint8Array(INLINE_FALLBACK_MAX_BYTES + 1)], {
+      type: "video/mp4",
     });
     const hugeFetch = vi.fn(async () => new Response(null, { status: 200 }));
     await expect(
@@ -560,8 +611,9 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
 
   it("Design Decision 4: NEVER falls back to inlineData on resumable start 500, upload 500, network error, or JSON parse failure", async () => {
     const key = syntheticApiKey();
-    const midBlob = new Blob([new Uint8Array(64)], { type: "audio/wav" });
-    Object.defineProperty(midBlob, "size", { value: INLINE_MAX_BYTES + 2048 });
+    const midBlob = new Blob([new Uint8Array(INLINE_MAX_BYTES + 2048)], {
+      type: "audio/wav",
+    });
 
     // 1. Resumable start HTTP 500 -> NO inline fallback
     const start500 = vi.fn(
@@ -577,7 +629,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
         options: { fetchFn: start500, isOnline: () => true },
       }),
     ).rejects.toMatchObject({ code: "unknown" });
-    expect(start500).toHaveBeenCalledTimes(1);
+    expect(start500).toHaveBeenCalledTimes(2);
 
     // 2. Resumable upload HTTP 500 -> NO inline fallback
     const upload500 = vi.fn(async (url: string | URL | Request) => {
@@ -602,7 +654,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
         options: { fetchFn: upload500, isOnline: () => true },
       }),
     ).rejects.toMatchObject({ code: "unknown" });
-    expect(upload500).toHaveBeenCalledTimes(2); // start + upload only, ZERO generateContent!
+    expect(upload500).toHaveBeenCalledTimes(4); // two start + upload attempts, ZERO generateContent!
 
     // 3. Resumable network error -> NO inline fallback
     const netErr = vi.fn(async () => {
@@ -618,7 +670,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
         options: { fetchFn: netErr, isOnline: () => true },
       }),
     ).rejects.toMatchObject({ code: "unknown" });
-    expect(netErr).toHaveBeenCalledTimes(1);
+    expect(netErr).toHaveBeenCalledTimes(2);
 
     // 4. Resumable upload JSON parse failure -> malformed, NO inline fallback
     const parseErr = vi.fn(async (url: string | URL | Request) => {
@@ -648,8 +700,9 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
 
   it("R9: sends DELETE cleanup even when Files API returns FAILED or PROCESSING poll times out", async () => {
     const key = syntheticApiKey();
-    const bigBlob = new Blob([new Uint8Array(32)], { type: "audio/wav" });
-    Object.defineProperty(bigBlob, "size", { value: INLINE_MAX_BYTES + 100 });
+    const bigBlob = new Blob([new Uint8Array(INLINE_MAX_BYTES + 100)], {
+      type: "audio/wav",
+    });
 
     for (const terminalState of ["FAILED", "PROCESSING"] as const) {
       const methods: string[] = [];

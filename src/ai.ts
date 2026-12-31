@@ -68,6 +68,8 @@ export const GEMINI_ERROR_MESSAGES: Record<GeminiErrorCode, string> = {
 export class GeminiError extends Error {
   code: GeminiErrorCode;
   status?: number;
+  phase?: string;
+  network = false;
   constructor(code: GeminiErrorCode, status?: number) {
     super(GEMINI_ERROR_MESSAGES[code]);
     this.name = "GeminiError";
@@ -77,13 +79,19 @@ export class GeminiError extends Error {
 }
 
 export class GeminiFormatRejectedError extends Error {
+  phase: string;
   status: number;
   bodyText: string;
-  constructor(status: number, bodyText: string) {
+  constructor(
+    status: number,
+    bodyText: string,
+    phase = "분석 요청",
+  ) {
     super("Format rejected");
     this.name = "GeminiFormatRejectedError";
     this.status = status;
     this.bodyText = bodyText;
+    this.phase = phase;
   }
 }
 
@@ -260,7 +268,10 @@ async function blobToBase64(blob: Blob): Promise<string> {
 export function classifyHttpError(
   status: number,
   bodyText: string,
+  phase?: string,
 ): GeminiError {
+  const create = (code: GeminiErrorCode) =>
+    Object.assign(new GeminiError(code, status), { phase });
   const lower = bodyText.toLowerCase();
   if (
     status === 401 ||
@@ -270,18 +281,18 @@ export function classifyHttpError(
     lower.includes("invalid api key") ||
     lower.includes("permission_denied")
   )
-    return new GeminiError("key", status);
+    return create("key");
   if (
     status === 404 ||
     (lower.includes("not_found") && lower.includes("model"))
   )
-    return new GeminiError("model", status);
+    return create("model");
   if (
     status === 429 ||
     lower.includes("resource_exhausted") ||
     lower.includes("quota")
   )
-    return new GeminiError("quota", status);
+    return create("quota");
   if (
     status === 413 ||
     lower.includes("request payload size exceeds") ||
@@ -289,8 +300,8 @@ export function classifyHttpError(
     lower.includes("request entity too large") ||
     lower.includes("file is too large")
   )
-    return new GeminiError("size", status);
-  return new GeminiError("unknown", status);
+    return create("size");
+  return create("unknown");
 }
 
 const AUDIO_FORMAT_NOUN_PATTERN =
@@ -344,6 +355,12 @@ export function isAudioFormatRejection(
     return false;
   if (status === 415) return true;
   if (status !== 400) return false;
+  if (
+    /\b(?:could not|cannot|unable to|failed to)\s+(?:decode|read|parse|process)\b[^.\n]{0,40}\b(?:audio|input media)\b|\b(?:audio|input media)\b[^.\n]{0,40}\b(?:decoding failed|could not be decoded)\b/.test(
+      lower,
+    )
+  )
+    return true;
   const mentionsAudioMime = /\baudio\/[a-z0-9.+-]+/.test(lower);
   if (
     mentionsAudioMime &&
@@ -360,6 +377,7 @@ async function safeFetch(
   url: string,
   init: RequestInit,
   options?: GeminiClientOptions,
+  phase = "연결",
 ): Promise<Response> {
   checkOnline(options);
   try {
@@ -369,7 +387,11 @@ async function safeFetch(
       redirect: "error",
     });
   } catch {
-    throw new GeminiError(isOnlineNow(options) ? "unknown" : "offline");
+    const online = isOnlineNow(options);
+    throw Object.assign(new GeminiError(online ? "unknown" : "offline"), {
+      phase,
+      network: online,
+    });
   }
 }
 
@@ -416,6 +438,7 @@ async function uploadMediaViaResumableFilesApi(
       }),
     },
     options,
+    "업로드 시작",
   );
 
   if (!startRes.ok) {
@@ -424,8 +447,12 @@ async function uploadMediaViaResumableFilesApi(
       media.detectAudioFormatRejection &&
       isAudioFormatRejection(startRes.status, errText)
     )
-      throw new GeminiFormatRejectedError(startRes.status, errText);
-    throw classifyHttpError(startRes.status, errText);
+      throw new GeminiFormatRejectedError(
+        startRes.status,
+        errText,
+        "업로드 시작",
+      );
+    throw classifyHttpError(startRes.status, errText, "업로드 시작");
   }
 
   // Only fall back to inlineData when resumable start succeeded (2xx) but x-goog-upload-url is unreadable.
@@ -445,6 +472,7 @@ async function uploadMediaViaResumableFilesApi(
       body: media.blob,
     },
     options,
+    "파일 업로드",
   );
 
   if (!uploadRes.ok) {
@@ -453,8 +481,12 @@ async function uploadMediaViaResumableFilesApi(
       media.detectAudioFormatRejection &&
       isAudioFormatRejection(uploadRes.status, errText)
     )
-      throw new GeminiFormatRejectedError(uploadRes.status, errText);
-    throw classifyHttpError(uploadRes.status, errText);
+      throw new GeminiFormatRejectedError(
+        uploadRes.status,
+        errText,
+        "파일 업로드",
+      );
+    throw classifyHttpError(uploadRes.status, errText, "파일 업로드");
   }
 
   let file: UploadedFile | undefined;
@@ -486,10 +518,11 @@ async function uploadMediaViaResumableFilesApi(
         headers: { "x-goog-api-key": apiKey },
       },
       options,
+      "파일 처리 확인",
     );
     if (!statusRes.ok) {
       const errText = await statusRes.text().catch(() => "");
-      throw classifyHttpError(statusRes.status, errText);
+      throw classifyHttpError(statusRes.status, errText, "파일 처리 확인");
     }
     try {
       const parsed = (await statusRes.json()) as
@@ -503,7 +536,13 @@ async function uploadMediaViaResumableFilesApi(
     }
   }
   if (file.state === "FAILED" || file.state === "PROCESSING")
-    throw new GeminiError("unknown");
+    throw Object.assign(new GeminiError("unknown"), {
+      phase: "파일 처리 확인",
+      message:
+        file.state === "FAILED"
+          ? "Gemini에서 파일을 처리하지 못했습니다."
+          : "파일 처리 대기 시간이 초과되었습니다.",
+    });
   return { fallbackInline: false, file };
 }
 
@@ -670,6 +709,7 @@ export async function sendGeminiRequest(
         body: JSON.stringify(requestBody),
       },
       params.options,
+      "분석 요청",
     );
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
@@ -677,8 +717,8 @@ export async function sendGeminiRequest(
         params.media?.detectAudioFormatRejection &&
         isAudioFormatRejection(res.status, errText)
       )
-        throw new GeminiFormatRejectedError(res.status, errText);
-      throw classifyHttpError(res.status, errText);
+        throw new GeminiFormatRejectedError(res.status, errText, "분석 요청");
+      throw classifyHttpError(res.status, errText, "분석 요청");
     }
     let json: unknown;
     try {

@@ -236,38 +236,95 @@ export async function requestPianoFeedback(params: {
     throw new GeminiError("consent");
   }
 
-  return runWithOptionalWavFallback(
-    params.blob,
-    params.context.mediaKind,
-    params.mimeType,
-    async (sendBlob, sendMime) => {
-      const text = await sendGeminiRequest({
-        feature: "piano",
-        apiKey: params.apiKey,
-        model: params.model,
-        systemInstruction: PIANO_SYSTEM_INSTRUCTION,
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: buildContextPrompt(params.context, true) }],
+  let phase = "녹음 읽기";
+  try {
+    const bytes = await params.blob.arrayBuffer();
+    if (!bytes.byteLength || bytes.byteLength !== params.blob.size) {
+      throw new GeminiError("malformed");
+    }
+    const readableBlob = new Blob([bytes], { type: params.mimeType });
+    phase = "녹음 형식 준비";
+    const prepared = await prepareMediaForGemini(
+      readableBlob,
+      params.context.mediaKind,
+      params.mimeType,
+    );
+    let { blob: sendBlob, mimeType: sendMime } = prepared;
+    let retriedTransport = false;
+    let convertedToWav = prepared.converted || sendMime === "audio/wav";
+    for (;;) {
+      phase = "분석 요청";
+      try {
+        const text = await sendGeminiRequest({
+          feature: "piano",
+          apiKey: params.apiKey,
+          model: params.model,
+          systemInstruction: PIANO_SYSTEM_INSTRUCTION,
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: buildContextPrompt(params.context, true) }],
+            },
+          ],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: FEEDBACK_RESPONSE_SCHEMA,
           },
-        ],
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: FEEDBACK_RESPONSE_SCHEMA,
-        },
-        media: {
-          blob: sendBlob,
-          mimeType: sendMime,
-          displayNamePrefix: "piano",
-          attachToContentIndex: 0,
-          detectAudioFormatRejection: true,
-        },
-        options: params.options,
-      });
-      return parseAiFeedbackResult(text);
-    },
-  );
+          media: {
+            blob: sendBlob,
+            mimeType: sendMime,
+            displayNamePrefix: "piano",
+            attachToContentIndex: 0,
+            detectAudioFormatRejection: true,
+          },
+          options: params.options,
+        });
+        phase = "응답 확인";
+        return parseAiFeedbackResult(text);
+      } catch (error) {
+        if (error instanceof GeminiFormatRejectedError) {
+          if (params.context.mediaKind !== "audio" || convertedToWav) {
+            throw classifyHttpError(error.status, error.bodyText, error.phase);
+          }
+          phase = "WAV 변환";
+          sendBlob = await convertAudioBlobToWav16kMono(readableBlob);
+          sendMime = "audio/wav";
+          convertedToWav = true;
+          continue;
+        }
+        if (
+          !retriedTransport &&
+          error instanceof GeminiError &&
+          (error.network ||
+            (error.status != null &&
+              error.status >= 500 &&
+              error.status <= 599))
+        ) {
+          retriedTransport = true;
+          await new Promise((resolve) => setTimeout(resolve, 350));
+          continue;
+        }
+        throw error;
+      }
+    }
+  } catch (error) {
+    const failure =
+      error instanceof GeminiError ? error : new GeminiError("unknown");
+    const cause =
+      phase === "녹음 읽기"
+        ? "녹음 전체를 읽을 수 없거나 데이터가 비어 있습니다."
+        : phase === "WAV 변환" || phase === "녹음 형식 준비"
+          ? "브라우저에서 녹음 형식을 변환하지 못했습니다."
+          : failure.network
+            ? "Gemini에 연결하지 못했습니다."
+            : failure.code === "unknown" && failure.status === 400
+              ? "Gemini가 분석 입력 또는 요청 설정을 거부했습니다."
+              : failure.code === "unknown" && (failure.status ?? 0) >= 500
+                ? "Gemini 서버에서 일시적인 오류가 발생했습니다."
+                : failure.message;
+    failure.message = `${failure.phase ?? phase} · ${failure.status ? `HTTP ${failure.status}` : "HTTP 응답 없음"} · ${cause}`;
+    throw failure;
+  }
 }
 
 export async function askPianoFollowUp(params: {

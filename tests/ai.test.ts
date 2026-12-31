@@ -46,7 +46,9 @@ afterEach(async () => {
 describe("Shared AI module (src/ai.ts): feature-independent key, model, consent & transport", () => {
   it("has zero dependency on piano-specific modules", () => {
     const source = readFileSync("src/ai.ts", "utf8");
-    expect(source).not.toMatch(/piano-media|PianoAiFeedback|\bPIANO_SYSTEM_INSTRUCTION\b/);
+    expect(source).not.toMatch(
+      /piano-media|PianoAiFeedback|\bPIANO_SYSTEM_INSTRUCTION\b/,
+    );
     expect(AI_FEATURES).toEqual(["piano", "meal", "language"]);
   });
 
@@ -150,11 +152,10 @@ describe("Shared AI module (src/ai.ts): feature-independent key, model, consent 
     expect(mealReply).toBe("ok");
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
-    const [reqUrl, reqInit] = fetchMock.mock.calls[0] as [
-      string,
-      RequestInit,
-    ];
-    expect(reqUrl).toContain(`models/${DEFAULT_GEMINI_MODEL}:streamGenerateContent`);
+    const [reqUrl, reqInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(reqUrl).toContain(
+      `models/${DEFAULT_GEMINI_MODEL}:streamGenerateContent`,
+    );
     expect(reqUrl).not.toContain(key);
     expect(
       ((reqInit.headers ?? {}) as Record<string, string>)["x-goog-api-key"],
@@ -202,7 +203,9 @@ describe("Shared AI module (src/ai.ts): feature-independent key, model, consent 
     expect(classifyHttpError(413, "payload size exceeds").code).toBe("size");
     expect(
       extractGeminiResponseText({
-        candidates: [{ finishReason: "STOP", content: { parts: [{ text: "hi" }] } }],
+        candidates: [
+          { finishReason: "STOP", content: { parts: [{ text: "hi" }] } },
+        ],
       }),
     ).toBe("hi");
     expect(() =>
@@ -319,4 +322,75 @@ describe("Gemini streaming transport", () => {
     );
     expect(fetchFn).toHaveBeenCalledTimes(1);
   });
+});
+
+it("uploads small audio once on the last no-response retry and sends only its file reference", async () => {
+  const database = makeDb();
+  await grantAiConsent("piano", database);
+  let inlineCalls = 0;
+  let uploadCalls = 0;
+  let cleanupCalls = 0;
+  const requests: string[] = [];
+  const fetchFn = vi.fn(
+    async (input: URL | Request | string, init?: RequestInit) => {
+      const url = String(input);
+      requests.push(url);
+      if (init?.method === "DELETE") {
+        cleanupCalls++;
+        return new Response(null);
+      }
+      if (url.endsWith("/upload/v1beta/files")) {
+        expect(
+          new Headers(init?.headers).get("x-goog-upload-header-content-type"),
+        ).toBe("audio/m4a");
+        return new Response(null, {
+          headers: {
+            "x-goog-upload-url":
+              "https://generativelanguage.googleapis.com/upload/mock-session",
+          },
+        });
+      }
+      if (url.endsWith("/upload/mock-session")) {
+        uploadCalls++;
+        expect(init?.body).toBeInstanceOf(Blob);
+        return Response.json({
+          file: {
+            uri: "https://generativelanguage.googleapis.com/v1beta/files/mock-audio",
+            name: "files/mock-audio",
+            mimeType: "audio/m4a",
+            state: "ACTIVE",
+          },
+        });
+      }
+      const media = JSON.parse(String(init?.body)).contents[0].parts[1];
+      if (media.inlineData) {
+        inlineCalls++;
+        throw new TypeError("synthetic fetch failure");
+      }
+      expect(media).toEqual({
+        fileData: {
+          fileUri:
+            "https://generativelanguage.googleapis.com/v1beta/files/mock-audio",
+          mimeType: "audio/m4a",
+        },
+      });
+      return streamed([part("{}", "STOP")]);
+    },
+  );
+  await expect(
+    sendGeminiRequest({
+      feature: "piano",
+      apiKey: syntheticApiKey(),
+      contents: [{ role: "user", parts: [{ text: "피아노 피드백" }] }],
+      media: {
+        blob: new Blob(["mock"], { type: "audio/m4a" }),
+        mimeType: "audio/m4a",
+      },
+      options: { database, fetchFn },
+    }),
+  ).resolves.toBe("{}");
+  expect(inlineCalls).toBe(3);
+  expect(uploadCalls).toBe(1);
+  expect(cleanupCalls).toBe(1);
+  expect(requests.at(-2)).toMatch(/gemini-3.8-flash:streamGenerateContent/);
 });

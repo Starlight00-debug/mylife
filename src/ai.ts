@@ -115,6 +115,7 @@ export interface GeminiClientOptions {
   pollIntervalMs?: number;
   attemptTimeoutMs?: number;
   signal?: AbortSignal;
+  preferFiles?: boolean;
   maxPollAttempts?: number;
   isOnline?: () => boolean;
   database?: MyLifeDB;
@@ -616,7 +617,7 @@ async function buildMediaPart(
   onUploadedFileName: (name: string) => void,
   options?: GeminiClientOptions,
 ): Promise<GeminiMediaPart> {
-  if (media.blob.size <= INLINE_MAX_BYTES) {
+  if (!options?.preferFiles && media.blob.size <= INLINE_MAX_BYTES) {
     const data = await blobToBase64(media.blob);
     return { inlineData: { mimeType: media.mimeType, data } };
   }
@@ -629,6 +630,12 @@ async function buildMediaPart(
     options,
   );
   if (uploaded.fallbackInline) {
+    if (options?.preferFiles) {
+      throw Object.assign(new GeminiError("unknown"), {
+        phase: "업로드 시작",
+        message: "브라우저에서 Files API 업로드 주소를 읽지 못했습니다.",
+      });
+    }
     if (media.blob.size > INLINE_FALLBACK_MAX_BYTES)
       throw new GeminiError("size");
     const data = await blobToBase64(media.blob);
@@ -888,6 +895,7 @@ export async function sendGeminiRequest(
   const attempts: string[] = [];
   let retrying = false;
   let currentModel = model;
+  let preferFiles = false;
   let interrupt: (() => void) | undefined;
   let backgrounded = false;
   function onHidden() {
@@ -935,7 +943,11 @@ export async function sendGeminiRequest(
           sendGeminiRequestOnce({
             ...params,
             model: currentModel,
-            options: { ...params.options, signal: controller.signal },
+            options: {
+              ...params.options,
+              signal: controller.signal,
+              preferFiles,
+            },
           }),
           cancelled,
         ]);
@@ -960,6 +972,13 @@ export async function sendGeminiRequest(
           continue;
         }
         if (!backgrounded && alternateEligible && attempt === 2) {
+          preferFiles = error.network
+            ? Boolean(
+                params.media?.mimeType.startsWith("audio/") &&
+                params.media.blob.size <= INLINE_MAX_BYTES,
+              )
+            : false;
+
           currentModel =
             model === "gemini-3.8-flash"
               ? DEFAULT_GEMINI_MODEL

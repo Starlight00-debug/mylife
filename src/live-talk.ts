@@ -48,12 +48,29 @@ type LiveMessage = {
 };
 
 function setup(language: LiveLanguage, topic: string) {
+  if (language === "en") {
+    return {
+      model: `models/${LIVE_MODEL}`,
+      generationConfig: { responseModalities: ["AUDIO"] },
+      systemInstruction: {
+        parts: [
+          {
+            text: `You are a friendly conversation partner for a language learner. Speak only in English and keep each reply short. Do not correct the learner during this conversation. Ask one simple question at a time. ${topic ? `Act as the natural conversation partner for this scene or topic: ${topic}` : "Start a casual conversation."}`,
+          },
+        ],
+      },
+      realtimeInputConfig: {
+        automaticActivityDetection: { disabled: false },
+        activityHandling: "START_OF_ACTIVITY_INTERRUPTS",
+      },
+      inputAudioTranscription: {},
+      outputAudioTranscription: {},
+    };
+  }
   const target =
     language === "ja"
       ? "Japanese"
-      : language === "zh"
-        ? "Mandarin Chinese (Putonghua, Simplified Chinese)"
-        : "English";
+      : "Mandarin Chinese (Putonghua, Simplified Chinese)";
   return {
     model: `models/${LIVE_MODEL}`,
     generationConfig:
@@ -66,12 +83,29 @@ function setup(language: LiveLanguage, topic: string) {
     systemInstruction: {
       parts: [
         {
-          text: `You are a friendly conversation partner for a language learner. Speak only in ${target} and keep each reply short. Do not correct the learner during this conversation. Ask one simple question at a time. ${topic ? `Act as the natural conversation partner for this scene or topic: ${topic}` : "Start a casual conversation."}`,
+          text: [
+            `You are a patient conversation partner for a beginner learning ${target}.`,
+            `Speak only in ${target}.`,
+            "Keep every reply to 1 or 2 short, easy sentences and ask at most one simple question at a time.",
+            "Do not correct the learner during this conversation.",
+            "Wait silently while the learner reads and thinks; never speak again just because of silence.",
+            "If the learner cannot answer or seems stuck, do not ask a new question—rephrase the same question in simpler words.",
+            topic
+              ? `Act as the natural conversation partner for this scene or topic: ${topic}`
+              : "Start a casual conversation.",
+          ].join(" "),
         },
       ],
     },
     realtimeInputConfig: {
-      automaticActivityDetection: { disabled: false },
+      // Beginners read the translation and reply hints before speaking.
+      automaticActivityDetection: {
+        disabled: false,
+        startOfSpeechSensitivity: "START_SENSITIVITY_LOW",
+        endOfSpeechSensitivity: "END_SENSITIVITY_LOW",
+        prefixPaddingMs: 300,
+        silenceDurationMs: 1500,
+      },
       activityHandling: "START_OF_ACTIVITY_INTERRUPTS",
     },
     inputAudioTranscription: {},

@@ -7,9 +7,12 @@ import { EN_TOPICS } from "../src/lang-data/en-topics";
 import { JA_PHRASES } from "../src/lang-data/ja-phrases";
 import { ZH_PHRASE_CATEGORIES, ZH_PHRASES } from "../src/lang-data/zh-phrases";
 import {
+  LIVE_TRANSLATE_MODEL,
   parseLiveReviewPayload,
+  parseLiveTurnHelpPayload,
   requestLiveCorrections,
   requestLiveReview,
+  translateLiveLines,
 } from "../src/live-corrections";
 import {
   advanceLesson,
@@ -629,5 +632,236 @@ describe("Shared live lesson for Chinese", () => {
         ).responseSchema.properties,
       ),
     ).toEqual(["corrections"]);
+  });
+
+  it("uses only Flash-Lite with MINIMAL thinking for live turn translation, preserves recent-model memory, and fills only missing lines post-call", async () => {
+    const database = makeDb();
+    await saveGeminiApiKey("mock-key", database);
+    await grantAiConsent("language", database);
+
+    const existingRecent = JSON.stringify({
+      configured: "gemini-helium",
+      model: "gemini-helium",
+      time: Date.now(),
+    });
+    const memory = new Map([["mylife.gemini.recent-model", existingRecent]]);
+    vi.stubGlobal("localStorage", {
+      getItem: (name: string) => memory.get(name) ?? null,
+      setItem: (name: string, value: string) => memory.set(name, value),
+    });
+
+    try {
+      const seenUrls: string[] = [];
+      const seenBodies: Record<string, unknown>[] = [];
+      const liveFetch = vi.fn(
+        async (url: URL | Request | string, init?: RequestInit) => {
+          seenUrls.push(String(url));
+          seenBodies.push(JSON.parse(String(init?.body)));
+          return new Response(
+            JSON.stringify({
+              candidates: [
+                {
+                  finishReason: "STOP",
+                  content: {
+                    parts: [
+                      {
+                        text: JSON.stringify({
+                          translations: [
+                            { index: 0, ko: "물 주세요.", reading: "무시되어야 함" },
+                            {
+                              index: 1,
+                              reading: "hǎo de, qǐng shāo děng.",
+                              koreanReading: "하오 더, 칭 사오 덩.",
+                              ko: "네, 잠시만요.",
+                              replies: [
+                                {
+                                  text: "谢谢。",
+                                  koreanReading: "시에 시에.",
+                                  meaning: "감사합니다.",
+                                },
+                                {
+                                  text: "请问洗手间在哪里？",
+                                  koreanReading: "칭 원 시 서우 지엔 자이 나 리?",
+                                  meaning: "화장실이 어디인가요?",
+                                },
+                              ],
+                            },
+                          ],
+                        }),
+                      },
+                    ],
+                  },
+                },
+              ],
+            }),
+            { status: 200 },
+          );
+        },
+      );
+      const batchResult = await translateLiveLines(
+        "zh",
+        [
+          { index: 0, speaker: "user", text: "我要水" },
+          { index: 1, speaker: "ai", text: "好的，请稍等。" },
+        ],
+        { database, fetchFn: liveFetch },
+      );
+      expect(liveFetch).toHaveBeenCalledOnce();
+      expect(seenUrls[0]).toContain(`models/${LIVE_TRANSLATE_MODEL}:`);
+      const genCfg = seenBodies[0].generationConfig as {
+        thinkingConfig: { thinkingLevel: string };
+        maxOutputTokens: number;
+      };
+      expect(genCfg.thinkingConfig.thinkingLevel).toBe("MINIMAL");
+      expect(genCfg.maxOutputTokens).toBeLessThanOrEqual(512);
+      // User line keeps ko only; AI line gets reading, koreanReading, ko, and 2 distinct replies
+      expect(batchResult).toEqual({
+        0: { ko: "물 주세요." },
+        1: {
+          reading: "hǎo de, qǐng shāo děng.",
+          koreanReading: "하오 더, 칭 사오 덩.",
+          ko: "네, 잠시만요.",
+          replies: [
+            {
+              text: "谢谢。",
+              koreanReading: "시에 시에.",
+              meaning: "감사합니다.",
+            },
+            {
+              text: "请问洗手间在哪里？",
+              koreanReading: "칭 원 시 서우 지엔 자이 나 리?",
+              meaning: "화장실이 어디인가요?",
+            },
+          ],
+        },
+      });
+      // Partial / malformed live turn help shows whatever valid fields arrived
+      expect(
+        parseLiveTurnHelpPayload(
+          JSON.stringify({
+            translations: [
+              {
+                index: 1,
+                ko: "네, 알겠습니다.",
+                replies: [
+                  { text: "はい。", meaning: "네." },
+                  { text: "", meaning: "빈 원문 무시" },
+                  { text: "いいえ。", koreanReading: "이이에.", meaning: "네." },
+                ],
+              },
+            ],
+          }),
+          [{ index: 1, speaker: "ai", text: "分かりました。" }],
+        ),
+      ).toEqual({
+        1: {
+          ko: "네, 알겠습니다.",
+          replies: [{ text: "はい。", meaning: "네." }],
+        },
+      });
+      // Recent model memory must remain untouched!
+      expect(memory.get("mylife.gemini.recent-model")).toBe(existingRecent);
+
+      // 429 on Flash-Lite fails fast without touching helium/3.8-flash/3.6-flash
+      const rateLimitFetch = vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ error: { status: "RESOURCE_EXHAUSTED" } }),
+            { status: 429 },
+          ),
+      );
+      await expect(
+        translateLiveLines(
+          "ja",
+          [{ index: 2, speaker: "user", text: "ありがとう" }],
+          { database, fetchFn: rateLimitFetch },
+        ),
+      ).rejects.toMatchObject({ code: "quota", status: 429 });
+      expect(rateLimitFetch).toHaveBeenCalledOnce();
+
+      // Post-call review skips already translated lines (0, 1) and requests only missing index 2
+      const reviewBodies: Record<string, unknown>[] = [];
+      const reviewFetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+        reviewBodies.push(JSON.parse(String(init?.body)));
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                finishReason: "STOP",
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        corrections: [],
+                        translations: [
+                          { index: 0, ko: "덮어쓰면 안 됨" },
+                          { index: 2, ko: "감사합니다." },
+                        ],
+                      }),
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      });
+      const partialFill = await requestLiveReview(
+        "zh",
+        [
+          { speaker: "user", text: "我要水" },
+          { speaker: "ai", text: "好的，请稍等。" },
+          { speaker: "user", text: "谢谢" },
+        ],
+        { database, fetchFn: reviewFetch },
+        new Set([0, 1]),
+      );
+      expect(
+        (reviewBodies[0].systemInstruction as { parts: { text: string }[] })
+          .parts[0].text,
+      ).toContain("index(2)");
+      expect(partialFill.translations).toEqual({ 2: "감사합니다." });
+
+      // When all lines are already translated, post-call review omits translations schema
+      const corrOnlyBodies: Record<string, unknown>[] = [];
+      const corrOnlyFetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+        corrOnlyBodies.push(JSON.parse(String(init?.body)));
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                finishReason: "STOP",
+                content: {
+                  parts: [{ text: JSON.stringify({ corrections: [] }) }],
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      });
+      const allDone = await requestLiveReview(
+        "zh",
+        [
+          { speaker: "user", text: "我要水" },
+          { speaker: "ai", text: "好的。" },
+        ],
+        { database, fetchFn: corrOnlyFetch },
+        new Set([0, 1]),
+      );
+      expect(allDone.translations).toEqual({});
+      expect(
+        Object.keys(
+          (
+            corrOnlyBodies[0].generationConfig as {
+              responseSchema: { properties: Record<string, unknown> };
+            }
+          ).responseSchema.properties,
+        ),
+      ).toEqual(["corrections"]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

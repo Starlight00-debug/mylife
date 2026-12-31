@@ -222,7 +222,12 @@ try {
   assert(greetings[0].includes("Greet"));
   assert.deepEqual(setups[0].inputAudioTranscription, {});
   assert.deepEqual(setups[0].outputAudioTranscription, {});
-  checkFreeSetup(setups[0]);
+  assert.deepEqual(setups[0].generationConfig, { responseModalities: ["AUDIO"] });
+  assert.equal(
+    setups[0].realtimeInputConfig.automaticActivityDetection.silenceDurationMs,
+    1500,
+  );
+  assert.equal(setups[0].tools, undefined);
 
   socket.send(
     JSON.stringify({
@@ -246,7 +251,6 @@ try {
   await expect(page.getByText("말하는 중", { exact: true })).toBeVisible();
   socket.send(JSON.stringify({ serverContent: { interrupted: true } }));
   await expect(page.getByText("듣는 중", { exact: true })).toBeVisible();
-  assert.equal(feedbackRequests.length, 0);
   await button("통화 끝내기").click();
   await expect.poll(() => closed).toBe(1);
   await expect(page.getByRole("alert")).toContainText("HTTP 429");

@@ -10,8 +10,11 @@ import GeminiSettings from "./GeminiSettings";
 import { EN_TOPICS } from "./lang-data/en-topics";
 import {
   requestLiveReview,
+  translateLiveLines,
+  type IndexedLiveLine,
   type LiveCorrection,
   type LiveLine,
+  type LiveTurnHelp,
 } from "./live-corrections";
 import {
   advanceLesson,
@@ -141,8 +144,12 @@ export default function LiveTalk({
   const [notice, setNotice] = useState("");
   const [transcript, setTranscript] = useState<LiveLine[]>([]);
   const [translations, setTranslations] = useState<
-    Readonly<Record<number, string>>
+    Readonly<Record<number, LiveTurnHelp>>
   >({});
+  const [translating, setTranslating] = useState<
+    Readonly<Record<number, boolean>>
+  >({});
+  const [liveTranslateNotice, setLiveTranslateNotice] = useState("");
   const [corrections, setCorrections] = useState<LiveCorrection[]>();
   const [correcting, setCorrecting] = useState(false);
   const [correctionError, setCorrectionError] = useState("");
@@ -151,11 +158,31 @@ export default function LiveTalk({
   const call = useRef<ReturnType<typeof startLiveTalk> | null>(null);
   const request = useRef<AbortController | null>(null);
   const lines = useRef<LiveLine[]>([]);
+  const translationsRef = useRef<Readonly<Record<number, LiveTurnHelp>>>({});
+  const liveTransRequested = useRef(new Set<number>());
+  const liveTransQueue = useRef(new Set<number>());
+  const liveTransTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const liveTransAborts = useRef(new Set<AbortController>());
+  const liveTransPaused = useRef(false);
+  const callIdRef = useRef(0);
+  const talkLogRef = useRef<HTMLDivElement | null>(null);
+  const stickToBottom = useRef(true);
   const turnEnded = useRef(false);
   const active = useRef(true);
   const connected = useRef(false);
   const consent = useAiConsent("language");
   const key = useGeminiApiKey();
+
+  function stopLiveTranslations() {
+    clearTimeout(liveTransTimer.current);
+    liveTransTimer.current = undefined;
+    liveTransQueue.current.clear();
+    for (const controller of liveTransAborts.current) controller.abort();
+    liveTransAborts.current.clear();
+    setTranslating({});
+  }
 
   useEffect(() => {
     active.current = true;
@@ -167,13 +194,21 @@ export default function LiveTalk({
     window.addEventListener("pagehide", stop);
     return () => {
       active.current = false;
+      callIdRef.current++;
       request.current?.abort();
+      stopLiveTranslations();
       stop();
       lines.current = [];
+      translationsRef.current = {};
       document.removeEventListener("visibilitychange", onHidden);
       window.removeEventListener("pagehide", stop);
     };
   }, []);
+  useEffect(() => {
+    if (!free || !stickToBottom.current) return;
+    const el = talkLogRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [free, transcript, translations, translating]);
   useEffect(() => {
     if (started === null) return;
     const timer = setInterval(
@@ -191,19 +226,129 @@ export default function LiveTalk({
 
   const wantsTranslations = lang === "ja" || lang === "zh";
 
+  function flushLiveTranslations(sessionId: number) {
+    liveTransTimer.current = undefined;
+    if (
+      !free ||
+      !lessonLang ||
+      liveTransPaused.current ||
+      !active.current ||
+      callIdRef.current !== sessionId ||
+      !call.current
+    ) {
+      liveTransQueue.current.clear();
+      return;
+    }
+    const batch: IndexedLiveLine[] = [];
+    for (const index of [...liveTransQueue.current].sort((a, b) => a - b)) {
+      const line = lines.current[index];
+      if (
+        !line ||
+        !line.text.trim() ||
+        liveTransRequested.current.has(index) ||
+        translationsRef.current[index]?.ko
+      )
+        continue;
+      liveTransRequested.current.add(index);
+      batch.push({ index, speaker: line.speaker, text: line.text });
+    }
+    liveTransQueue.current.clear();
+    if (!batch.length) return;
+
+    setTranslating((prev) => {
+      const next = { ...prev };
+      for (const item of batch) next[item.index] = true;
+      return next;
+    });
+    const controller = new AbortController();
+    liveTransAborts.current.add(controller);
+    void (async () => {
+      try {
+        const result = await translateLiveLines(lessonLang, batch, {
+          signal: controller.signal,
+        });
+        if (
+          !active.current ||
+          callIdRef.current !== sessionId ||
+          controller.signal.aborted
+        )
+          return;
+        if (Object.keys(result).length) {
+          translationsRef.current = { ...translationsRef.current, ...result };
+          setTranslations(translationsRef.current);
+        }
+      } catch (error) {
+        if (
+          !active.current ||
+          callIdRef.current !== sessionId ||
+          controller.signal.aborted
+        )
+          return;
+        if (
+          error instanceof GeminiError &&
+          (error.code === "quota" || error.status === 429)
+        ) {
+          if (!liveTransPaused.current) {
+            liveTransPaused.current = true;
+            stopLiveTranslations();
+            setLiveTranslateNotice(
+              "번역 한도에 도달해 통화 중 번역과 답 예시를 멈췄어요. 통화는 계속됩니다.",
+            );
+          }
+        }
+      } finally {
+        liveTransAborts.current.delete(controller);
+        if (active.current && callIdRef.current === sessionId) {
+          setTranslating((prev) => {
+            const next = { ...prev };
+            for (const item of batch) delete next[item.index];
+            return next;
+          });
+        }
+      }
+    })();
+  }
+
+  function scheduleLiveTranslate(index: number, sessionId: number) {
+    if (
+      !free ||
+      !wantsTranslations ||
+      liveTransPaused.current ||
+      index < 0 ||
+      liveTransRequested.current.has(index) ||
+      translationsRef.current[index]?.ko ||
+      !lines.current[index]?.text.trim()
+    )
+      return;
+    liveTransQueue.current.add(index);
+    if (liveTransTimer.current === undefined) {
+      liveTransTimer.current = setTimeout(
+        () => flushLiveTranslations(sessionId),
+        120,
+      );
+    }
+  }
+
   async function correct(snapshot: LiveLine[]) {
     if (request.current || !active.current) return;
-    const hasInput = wantsTranslations
-      ? snapshot.some((line) => line.text.trim())
-      : snapshot.some((line) => line.speaker === "user" && line.text.trim());
-    if (!hasInput) {
+    const already = new Set(
+      Object.entries(translationsRef.current)
+        .filter(([, help]) => Boolean(help.ko))
+        .map(([k]) => Number(k)),
+    );
+    const hasMissing =
+      wantsTranslations &&
+      snapshot.some((line, index) => line.text.trim() && !already.has(index));
+    const hasUser = snapshot.some(
+      (line) => line.speaker === "user" && line.text.trim(),
+    );
+    if (!hasUser && !hasMissing) {
       setCorrections([]);
-      setTranslations({});
       return;
     }
     if (document.visibilityState === "hidden") {
       setCorrectionError(
-        wantsTranslations
+        hasMissing
           ? "앱으로 돌아왔어요. 통화 글을 바탕으로 번역과 교정을 다시 요청할 수 있어요."
           : "앱으로 돌아왔어요. 통화 글을 바탕으로 교정을 다시 요청할 수 있어요.",
       );
@@ -214,19 +359,32 @@ export default function LiveTalk({
     setCorrecting(true);
     setCorrectionError("");
     try {
-      const result = await requestLiveReview(lang, snapshot, {
-        signal: controller.signal,
-      });
+      const result = await requestLiveReview(
+        lang,
+        snapshot,
+        { signal: controller.signal },
+        already,
+      );
       if (active.current && !controller.signal.aborted) {
         setCorrections(result.corrections);
-        setTranslations(result.translations);
+        if (Object.keys(result.translations).length) {
+          const merged: Record<number, LiveTurnHelp> = {
+            ...translationsRef.current,
+          };
+          for (const [key, ko] of Object.entries(result.translations)) {
+            const idx = Number(key);
+            merged[idx] = { ...merged[idx], ko };
+          }
+          translationsRef.current = merged;
+          setTranslations(merged);
+        }
       }
     } catch (error) {
       if (active.current && !controller.signal.aborted) {
         setCorrectionError(
           error instanceof GeminiError
             ? error.message
-            : wantsTranslations
+            : hasMissing
               ? "번역과 교정을 가져오지 못했어요."
               : "교정을 가져오지 못했어요.",
         );
@@ -239,6 +397,7 @@ export default function LiveTalk({
 
   function begin() {
     if (call.current || request.current || !consent || !key) return;
+    const sessionId = ++callIdRef.current;
     let current =
       free || !lessonLang
         ? undefined
@@ -247,8 +406,14 @@ export default function LiveTalk({
     connected.current = false;
     turnEnded.current = false;
     lines.current = [];
+    translationsRef.current = {};
+    liveTransRequested.current.clear();
+    liveTransPaused.current = false;
+    stopLiveTranslations();
+    stickToBottom.current = true;
     setSeconds(0);
     setNotice("");
+    setLiveTranslateNotice("");
     setCopyNotice("");
     setTranslations({});
     setCorrections(undefined);
@@ -277,6 +442,9 @@ export default function LiveTalk({
               { speaker, text: previous.text + text },
             ];
           } else {
+            if (previous && !turnEnded.current && !current) {
+              scheduleLiveTranslate(lines.current.length - 1, sessionId);
+            }
             lines.current = [...lines.current, { speaker, text }];
           }
           turnEnded.current = false;
@@ -284,9 +452,13 @@ export default function LiveTalk({
         },
         turnEnd() {
           turnEnded.current = true;
+          if (!current && lines.current.length > 0) {
+            scheduleLiveTranslate(lines.current.length - 1, sessionId);
+          }
         },
         end(message) {
           call.current = null;
+          stopLiveTranslations();
           if (!active.current) return;
           setStatus("idle");
           startAt(null);
@@ -314,7 +486,7 @@ export default function LiveTalk({
     const conversation = transcript
       .map((line, index) => {
         const original = `${line.speaker === "user" ? "나" : "AI"}: ${line.text}`;
-        const translated = free ? translations[index] : undefined;
+        const translated = free ? translations[index]?.ko : undefined;
         return translated ? `${original}\n${translated}` : original;
       })
       .join("\n");
@@ -339,17 +511,61 @@ export default function LiveTalk({
     !!lesson &&
     !!lessonStep(lesson) &&
     (status === "listening" || status === "speaking");
-  const talk = transcript.map((line, index) => (
-    <div key={index} className="talk-line">
-      <p style={{ overflowWrap: "anywhere" }}>
-        <strong>{line.speaker === "user" ? "내 말" : "AI 말"}</strong>{" "}
-        <span lang={lesson ? undefined : lang}>{line.text}</span>
-      </p>
-      {free && translations[index] && (
-        <p className="talk-translation">{translations[index]}</p>
-      )}
-    </div>
-  ));
+  const latestAiIndex = transcript.reduce(
+    (last, line, index) => (line.speaker === "ai" ? index : last),
+    -1,
+  );
+  const talk = transcript.map((line, index) => {
+    const help = free ? translations[index] : undefined;
+    const isAi = line.speaker === "ai";
+    const isLatestAi = index === latestAiIndex;
+    return (
+      <div key={index} className="talk-line">
+        <p className="talk-text" style={{ overflowWrap: "anywhere" }}>
+          <strong>{isAi ? "AI 말" : "내 말"}</strong>{" "}
+          <span lang={lesson ? undefined : lang}>{line.text}</span>
+        </p>
+        {isAi && help?.reading && (
+          <p
+            className="talk-reading"
+            lang={lang === "zh" ? "zh-Latn" : "ja"}
+          >
+            {help.reading}
+          </p>
+        )}
+        {isAi && help?.koreanReading && (
+          <p className="talk-korean-reading">{help.koreanReading}</p>
+        )}
+        {help?.ko ? (
+          <p className="talk-translation">{help.ko}</p>
+        ) : free && translating[index] ? (
+          <p className="talk-translation talk-translating">번역 중…</p>
+        ) : null}
+        {isAi && help?.replies && help.replies.length > 0 && (
+          <details
+            key={`${index}-${isLatestAi ? "open" : "closed"}`}
+            className="talk-replies"
+            open={isLatestAi}
+          >
+            <summary>이렇게 답해 보세요</summary>
+            <ul>
+              {help.replies.map((reply, rIndex) => (
+                <li key={rIndex}>
+                  <strong lang={lang}>{reply.text}</strong>
+                  {reply.koreanReading && (
+                    <p className="talk-reply-pron">{reply.koreanReading}</p>
+                  )}
+                  {reply.meaning && (
+                    <p className="talk-reply-meaning">{reply.meaning}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+    );
+  });
 
   return (
     <section aria-labelledby="live-title">
@@ -378,8 +594,13 @@ export default function LiveTalk({
                 selectTopic("");
                 showLesson(undefined);
                 lines.current = [];
+                translationsRef.current = {};
+                liveTransRequested.current.clear();
+                liveTransPaused.current = false;
+                stopLiveTranslations();
                 setTranscript([]);
                 setTranslations({});
+                setLiveTranslateNotice("");
                 setCorrections(undefined);
                 setCorrectionError("");
                 setCopyNotice("");
@@ -461,6 +682,7 @@ export default function LiveTalk({
         </button>
       )}
       {notice && <p role="alert">{notice}</p>}
+      {liveTranslateNotice && <p role="status">{liveTranslateNotice}</p>}
       {lesson && status !== "idle" && (
         <>
           <LessonNow lesson={lesson} />
@@ -502,7 +724,17 @@ export default function LiveTalk({
       ) : (
         <>
           <h2>통화 글</h2>
-          {talk}
+          <div
+            className="talk-log"
+            ref={talkLogRef}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              stickToBottom.current =
+                el.scrollHeight - el.scrollTop - el.clientHeight <= 24;
+            }}
+          >
+            {talk}
+          </div>
         </>
       )}
       {correcting && (

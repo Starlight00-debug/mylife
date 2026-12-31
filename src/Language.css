@@ -126,14 +126,76 @@
   color: var(--green);
   font-weight: 700;
 }
+.language .talk-log {
+  max-height: 48vh;
+  overflow-y: auto;
+}
 .language .talk-line {
-  margin: 10px 0;
+  margin: 12px 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
 }
 .language .talk-line p {
   margin: 2px 0;
 }
-.language .talk-translation {
+.language .talk-text {
+  font-size: 17px;
+  line-height: 1.45;
+}
+.language .talk-reading {
+  font-size: 12.5px;
   color: var(--muted);
-  font-size: 14px;
   padding-left: 8px;
+}
+.language .talk-korean-reading {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--green);
+  padding-left: 8px;
+}
+.language .talk-translation {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  padding-left: 8px;
+}
+.language .talk-translating {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  font-style: italic;
+}
+.language .talk-replies {
+  margin-top: 6px;
+  padding-left: 8px;
+  border-top: none;
+}
+.language .talk-replies summary {
+  padding: 6px 0;
+  font-size: 14px;
+}
+.language .talk-replies ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.language .talk-replies li {
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.language .talk-replies li strong {
+  display: block;
+  font-size: 16px;
+}
+.language .talk-reply-pron {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green);
+}
+.language .talk-reply-meaning {
+  font-size: 14px;
+  color: var(--muted);
 }

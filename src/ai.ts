@@ -151,6 +151,9 @@ export interface GeminiRequestParams {
   contents: GeminiContent[];
   generationConfig?: Record<string, unknown>;
   allowTruncated?: boolean;
+  singleModel?: boolean;
+  skipRememberModel?: boolean;
+  skipProgress?: boolean;
   onResponseModel?: (model: string) => void;
   media?: GeminiMediaAttachment | null;
   options?: GeminiClientOptions;
@@ -1040,7 +1043,9 @@ export async function sendGeminiRequest(
   const configured = normalizeGeminiModel(
     params.model ?? (await getGeminiModel(database)),
   );
-  const order = modelSequence(configured, params.feature);
+  const order = params.singleModel
+    ? [configured]
+    : modelSequence(configured, params.feature);
   const used = params.options?.attemptedModels ?? new Set<string>();
   const limits = new Map(Object.entries(activeGeminiQuotas()));
   const models = order.filter(
@@ -1128,13 +1133,15 @@ export async function sendGeminiRequest(
           controller.abort();
         }, delay);
       }
-      setProgress(requestId, {
-        id: requestId,
-        model: modelLabel(model),
-        attempt: index + 1,
-        total: models.length,
-        cancel,
-      });
+      if (!params.skipProgress) {
+        setProgress(requestId, {
+          id: requestId,
+          model: modelLabel(model),
+          attempt: index + 1,
+          total: models.length,
+          cancel,
+        });
+      }
       const isLast = index === models.length - 1;
       resetTimer(
         params.options?.attemptTimeoutMs ??
@@ -1161,7 +1168,8 @@ export async function sendGeminiRequest(
           ),
           interrupted,
         ]);
-        rememberModel(configured, model, params.feature);
+        if (!params.skipRememberModel)
+          rememberModel(configured, model, params.feature);
         params.onResponseModel?.(
           model !== key && /^gemini-[a-z0-9.-]{1,80}$/i.test(model)
             ? model
@@ -1215,7 +1223,7 @@ export async function sendGeminiRequest(
     }
     throw new GeminiError("unknown");
   } finally {
-    setProgress(requestId);
+    if (!params.skipProgress) setProgress(requestId);
     external?.removeEventListener("abort", cancel);
     if (typeof document !== "undefined")
       document.removeEventListener("visibilitychange", onVisibility);

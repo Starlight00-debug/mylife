@@ -2,6 +2,16 @@ import assert from "node:assert/strict";
 import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
 
+// Free conversation keeps the server's own turn-taking and has no lesson tool.
+function checkFreeSetup(setup) {
+  assert.deepEqual(setup.generationConfig, { responseModalities: ["AUDIO"] });
+  assert.deepEqual(setup.realtimeInputConfig, {
+    automaticActivityDetection: { disabled: false },
+    activityHandling: "START_OF_ACTIVITY_INTERRUPTS",
+  });
+  assert.equal(setup.tools, undefined);
+}
+
 const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
 const browser = await chromium.launch({
   args: [
@@ -190,6 +200,7 @@ try {
     page.getByRole("heading", { name: "일본어 실시간 회화" }),
   ).toBeVisible();
   await button("언어 연습 전송에 동의").click();
+  await button("자유 회화").click();
   await page.getByLabel("대화 주제").selectOption("restaurant");
   assert.equal(tokenRequests, 0);
   await button("통화 시작").click();
@@ -205,10 +216,7 @@ try {
   assert(greetings[0].includes("Greet"));
   assert.deepEqual(setups[0].inputAudioTranscription, {});
   assert.deepEqual(setups[0].outputAudioTranscription, {});
-  assert.equal(
-    setups[0].realtimeInputConfig.activityHandling,
-    "START_OF_ACTIVITY_INTERRUPTS",
-  );
+  checkFreeSetup(setups[0]);
 
   socket.send(
     JSON.stringify({
@@ -263,6 +271,8 @@ try {
   await button("통화 시작").click();
   await expect(page.getByText("듣는 중", { exact: true })).toBeVisible();
   assert.match(setups[1].systemInstruction.parts[0].text, /English.*morning/i);
+  checkFreeSetup(setups[1]);
+  await expect(button("자유 회화")).toHaveCount(0);
   socket.send(
     JSON.stringify({
       serverContent: { inputTranscription: { text: "I get up at seven." } },

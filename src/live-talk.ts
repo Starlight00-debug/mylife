@@ -14,12 +14,30 @@ type LiveCallbacks = {
   end: (notice?: string) => void;
 };
 
+type LessonResult = "good" | "again";
+/** The app decides the step; these return what to tell the teacher next. */
+export type LiveLesson = {
+  instruction: string;
+  opening: () => string;
+  advance: (result: LessonResult) => string;
+  finished: () => boolean;
+};
+
 type LiveMessage = {
   setupComplete?: object;
   goAway?: object;
   error?: { code?: number };
+  toolCall?: {
+    functionCalls?: {
+      id?: string;
+      name?: string;
+      args?: { result?: string };
+    }[];
+  };
+  toolCallCancellation?: { ids?: string[] };
   serverContent?: {
     interrupted?: boolean;
+    generationComplete?: boolean;
     turnComplete?: boolean;
     inputTranscription?: { text?: string };
     outputTranscription?: { text?: string };
@@ -43,6 +61,50 @@ function setup(language: LiveLanguage, topic: string) {
     },
     realtimeInputConfig: {
       automaticActivityDetection: { disabled: false },
+      activityHandling: "START_OF_ACTIVITY_INTERRUPTS",
+    },
+    inputAudioTranscription: {},
+    outputAudioTranscription: {},
+  };
+}
+
+function lessonSetup(instruction: string) {
+  return {
+    model: `models/${LIVE_MODEL}`,
+    generationConfig: {
+      responseModalities: ["AUDIO"],
+      // The default conditioning is en-US; the teacher speaks Korean.
+      speechConfig: { languageCode: "ko-KR" },
+    },
+    systemInstruction: { parts: [{ text: instruction }] },
+    tools: [
+      {
+        functionDeclarations: [
+          {
+            name: "next_step",
+            description:
+              "지금 단계를 마치고 앱에서 다음 단계를 받는다. 학습자가 문장을 충분히 비슷하게 말했거나 상황극을 마치면 good, 세 번 해도 어렵거나 넘어가고 싶어 하면 again.",
+            behavior: "BLOCKING",
+            parameters: {
+              type: "OBJECT",
+              properties: {
+                result: { type: "STRING", enum: ["good", "again"] },
+              },
+              required: ["result"],
+            },
+          },
+        ],
+      },
+    ],
+    realtimeInputConfig: {
+      // Beginners pause mid-sentence; the server default is about 800 ms.
+      automaticActivityDetection: {
+        disabled: false,
+        startOfSpeechSensitivity: "START_SENSITIVITY_LOW",
+        endOfSpeechSensitivity: "END_SENSITIVITY_LOW",
+        prefixPaddingMs: 300,
+        silenceDurationMs: 1500,
+      },
       activityHandling: "START_OF_ACTIVITY_INTERRUPTS",
     },
     inputAudioTranscription: {},
@@ -94,7 +156,10 @@ export function startLiveTalk(
   language: LiveLanguage,
   topic: string,
   callbacks: LiveCallbacks,
+  lesson?: LiveLesson,
 ) {
+  // Sound held back before playing, so late network chunks leave no gaps.
+  const lead = lesson ? 0.4 : language === "ja" ? 0.2 : 0;
   const abort = new AbortController();
   const sources = new Set<AudioBufferSourceNode>();
   let context: AudioContext | undefined;
@@ -106,6 +171,14 @@ export function startLiveTalk(
   let ready = false;
   let closed = false;
   let timeout: ReturnType<typeof setTimeout> | undefined;
+  // Lesson turn-taking: the microphone is sent only while `listening`.
+  let listening = false;
+  let generating = false;
+  let discarding = false;
+  let awaiting: ReturnType<typeof setTimeout> | undefined;
+  let reopening: ReturnType<typeof setTimeout> | undefined;
+  let pending:
+    { ids: (string | undefined)[]; result: LessonResult } | undefined;
   const audioSession = (
     navigator as Navigator & { audioSession?: { type: string } }
   ).audioSession;
@@ -125,6 +198,8 @@ export function startLiveTalk(
     if (closed) return;
     closed = true;
     if (timeout !== undefined) clearTimeout(timeout);
+    clearTimeout(awaiting);
+    clearTimeout(reopening);
     abort.abort();
     if (socket) {
       socket.onmessage = socket.onerror = socket.onclose = socket.onopen = null;
@@ -145,6 +220,77 @@ export function startLiveTalk(
     queueMicrotask(() => callbacks.end(notice));
   }
 
+  function send(message: object) {
+    if (!closed && socket?.readyState === WebSocket.OPEN)
+      socket.send(JSON.stringify(message));
+  }
+
+  function mute() {
+    clearTimeout(reopening);
+    reopening = undefined;
+    if (listening) {
+      listening = false;
+      send({ realtimeInput: { audioStreamEnd: true } });
+    }
+    callbacks.status("speaking");
+  }
+
+  function expectReply() {
+    mute();
+    clearTimeout(awaiting);
+    // Never leave the learner muted if the teacher does not answer.
+    awaiting = setTimeout(() => {
+      awaiting = undefined;
+      settle();
+    }, 10000);
+  }
+
+  /** Instructs the teacher, answering a waiting tool call if there is one. */
+  function direct(text: string) {
+    clearPlayback();
+    if (pending) {
+      const { ids } = pending;
+      pending = undefined;
+      send({
+        toolResponse: {
+          functionResponses: ids.map((id) => ({
+            id,
+            name: "next_step",
+            response: { result: text },
+          })),
+        },
+      });
+    } else {
+      // The rest of an unfinished reply is about the previous request.
+      discarding = generating;
+      send({
+        clientContent: {
+          turns: [{ role: "user", parts: [{ text }] }],
+          turnComplete: true,
+        },
+      });
+    }
+    generating = false;
+    expectReply();
+  }
+
+  /** Runs once the teacher has gone quiet, both on the wire and aloud. */
+  function settle() {
+    if (!lesson || closed || !ready) return;
+    if (generating || awaiting !== undefined || sources.size) return;
+    if (lesson.finished()) close("수업을 모두 마쳤어요.");
+    else if (pending) direct(lesson.advance(pending.result));
+    else if (!listening && reopening === undefined) {
+      // Let the speaker's tail fade so the teacher does not hear itself.
+      const tail = 300 + Math.min(700, (context?.outputLatency || 0) * 1000);
+      reopening = setTimeout(() => {
+        reopening = undefined;
+        listening = true;
+        callbacks.status("listening");
+      }, tail);
+    }
+  }
+
   function play(data: string, mime: string) {
     if (!context) return;
     const pcm = atob(data);
@@ -163,9 +309,14 @@ export function startLiveTalk(
     source.onended = () => {
       sources.delete(source);
       source.disconnect();
-      if (!closed && !sources.size) callbacks.status("listening");
+      if (closed || sources.size) return;
+      if (lesson) settle();
+      else callbacks.status("listening");
     };
-    const start = Math.max(context.currentTime, playbackEnd);
+    const start =
+      playbackEnd > context.currentTime
+        ? playbackEnd
+        : context.currentTime + lead;
     source.start(start);
     sources.add(source);
     playbackEnd = start + buffer.duration;
@@ -179,7 +330,13 @@ export function startLiveTalk(
     socket = session;
     session.binaryType = "arraybuffer";
     session.onopen = () =>
-      session.send(JSON.stringify({ setup: setup(language, topic) }));
+      session.send(
+        JSON.stringify({
+          setup: lesson
+            ? lessonSetup(lesson.instruction)
+            : setup(language, topic),
+        }),
+      );
     session.onerror = () =>
       close("Live 연결 · WS_NETWORK · 연결에 실패했습니다.");
     session.onclose = (event) =>
@@ -213,6 +370,7 @@ export function startLiveTalk(
           capture = new AudioWorkletNode(audio, "live-talk-capture");
           capture.port.onmessage = (chunk: MessageEvent<ArrayBuffer>) => {
             if (closed || session.readyState !== WebSocket.OPEN) return;
+            if (lesson && !listening) return;
             if (session.bufferedAmount > 256 * 1024) {
               close(
                 "마이크 전송 · WS_BACKPRESSURE · 네트워크가 느려 통화를 종료했습니다.",
@@ -239,33 +397,74 @@ export function startLiveTalk(
           session.send(
             JSON.stringify({
               realtimeInput: {
-                text: "Begin now. Greet the learner and ask your first short question in the selected language.",
+                text: lesson
+                  ? lesson.opening()
+                  : "Begin now. Greet the learner and ask your first short question in the selected language.",
               },
             }),
           );
-          callbacks.status("listening");
+          if (lesson) expectReply();
+          else callbacks.status("listening");
+        }
+        if (lesson && message.toolCall?.functionCalls?.length) {
+          const calls = message.toolCall.functionCalls;
+          // The model waits for this answer, so nothing more is on its way.
+          generating = discarding = false;
+          clearTimeout(awaiting);
+          awaiting = undefined;
+          pending = {
+            ids: calls.map((call) => call.id),
+            result: calls[0].args?.result === "good" ? "good" : "again",
+          };
+          mute();
+          settle();
+        }
+        if (
+          pending?.ids.some(
+            (id) => id && message.toolCallCancellation?.ids?.includes(id),
+          )
+        ) {
+          pending = undefined;
+          settle();
         }
         const content = message.serverContent;
         if (!content) return;
         if (content.interrupted) {
           clearPlayback();
-          callbacks.status("listening");
+          if (!lesson) callbacks.status("listening");
         }
         if (typeof content.inputTranscription?.text === "string")
           callbacks.transcript("user", content.inputTranscription.text);
-        if (typeof content.outputTranscription?.text === "string")
+        if (
+          !discarding &&
+          typeof content.outputTranscription?.text === "string"
+        )
           callbacks.transcript("ai", content.outputTranscription.text);
-        if (!content.interrupted) {
+        if (!content.interrupted && !discarding) {
           for (const part of content.modelTurn?.parts ?? []) {
             if (
               part.inlineData?.data &&
               part.inlineData.mimeType?.startsWith("audio/pcm")
             ) {
+              if (lesson) {
+                generating = true;
+                clearTimeout(awaiting);
+                awaiting = undefined;
+                mute();
+              }
               play(part.inlineData.data, part.inlineData.mimeType);
             }
           }
         }
         if (content.turnComplete || content.interrupted) callbacks.turnEnd();
+        if (
+          content.generationComplete ||
+          content.turnComplete ||
+          content.interrupted
+        ) {
+          generating = discarding = false;
+          settle();
+        }
       } catch (error) {
         close(
           error instanceof LiveFailure
@@ -342,5 +541,15 @@ export function startLiveTalk(
     }
   })();
 
-  return { stop: () => close() };
+  return {
+    stop: () => close(),
+    /** Moves on at the learner's request, keeping a verdict already given. */
+    next() {
+      if (lesson && ready && !closed && !lesson.finished())
+        direct(lesson.advance(pending?.result ?? "again"));
+    },
+    say(text: string) {
+      if (lesson && ready && !closed && !lesson.finished()) direct(text);
+    },
+  };
 }

@@ -1,3 +1,4 @@
+import GeminiSettings from "./GeminiSettings";
 import NumberInput from "./NumberInput";
 import Dexie from "dexie";
 import { useEffect, useState } from "react";
@@ -333,6 +334,7 @@ export default function Settings() {
         </Field>
       </Card>
       <MealGoalSettings />
+      <GeminiSettings />
       <Card>
         <h2>아이폰에 설치하기</h2>
         <p>

@@ -1,3 +1,5 @@
+import MealPhoto, { Preview, SavedPhoto } from "./MealPhoto";
+import { savePhotoMeal } from "./meal-photo";
 import { useEffect, useState } from "react";
 import NumberInput from "./NumberInput";
 import { MealGoalFields } from "./MealGoalSettings";
@@ -43,6 +45,7 @@ interface DraftItem extends MealItem {
 }
 
 interface MealDraft {
+  thumbnail?: Blob;
   id: string;
   createdAt: string;
   updatedAt: string;
@@ -237,7 +240,8 @@ export default function Meals() {
         source: draft.source,
         photoId: draft.photoId,
       };
-      await save("meals", record);
+      if (draft.thumbnail) await savePhotoMeal(record, draft.thumbnail);
+      else await save("meals", record);
       selectDate(draft.date);
       setDraft(null);
       setMessage("식단을 기록했어요.");
@@ -382,6 +386,25 @@ export default function Meals() {
             </div>
           )}
 
+          {!draft && (
+            <Card>
+              <MealPhoto
+                review={(items, memo, thumbnail) => {
+                  const next = createDraft(customDate);
+                  setDraft({
+                    ...next,
+                    thumbnail,
+                    memo,
+                    source: items.length ? "photo" : "manual",
+                    items: items.length
+                      ? items.map((item) => makeDraftItem(item, false))
+                      : next.items,
+                  });
+                  setMessage("");
+                }}
+              />
+            </Card>
+          )}
           {!draft && recentMenus.length > 0 && (
             <Card>
               <h3>최근 메뉴 다시 넣기</h3>
@@ -417,9 +440,14 @@ export default function Meals() {
                 }}
               >
                 <div className="meals-summary-head">
-                  <h2>식단 직접 입력</h2>
+                  <h2>
+                    {draft.source === "photo"
+                      ? "식단 분석 확인"
+                      : "식단 직접 입력"}
+                  </h2>
                   <span className="meals-approx-tag">저장 전 미기록</span>
                 </div>
+                {draft.thumbnail && <Preview blob={draft.thumbnail} />}
                 <div className="split">
                   <Field label="식단 날짜">
                     <input
@@ -501,6 +529,9 @@ export default function Meals() {
                         항목 삭제
                       </button>
                     </div>
+                    {item.confidence && (
+                      <small>확신 정도 · {item.confidence}</small>
+                    )}
                     <Field label={`음식 ${idx + 1} 이름`}>
                       <input
                         placeholder="예: 현미밥, 닭가슴살 샐러드"
@@ -554,7 +585,9 @@ export default function Meals() {
                       </Field>
                     </div>
                     <div className="split">
-                      <Field label={`음식 ${idx + 1} 탄수화물 (g, 선택)`}>
+                      <Field
+                        label={`음식 ${idx + 1} 탄수화물 (g, 선택, 어림값)`}
+                      >
                         <NumberInput
                           emptyZero={item.isNew}
                           min="0"
@@ -569,7 +602,7 @@ export default function Meals() {
                           }
                         />
                       </Field>
-                      <Field label={`음식 ${idx + 1} 지방 (g, 선택)`}>
+                      <Field label={`음식 ${idx + 1} 지방 (g, 선택, 어림값)`}>
                         <NumberInput
                           emptyZero={item.isNew}
                           min="0"
@@ -677,6 +710,7 @@ export default function Meals() {
                           {formatNumber(sub.protein)}g (어림값)
                         </small>
                       </div>
+                      {meal.photoId && <SavedPhoto id={meal.photoId} />}
                       <ul className="meal-entry-list">
                         {meal.items.map((item, i) => (
                           <li

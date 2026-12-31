@@ -99,6 +99,15 @@ export interface Setting extends Base {
   key: string;
   value: string;
 }
+export interface LocalSecret {
+  key: string;
+  value: string;
+}
+export interface MealPhoto {
+  id: string;
+  blob: Blob;
+  createdAt: number;
+}
 export interface Records {
   langCards: LangCard;
   exercises: Exercise;
@@ -175,6 +184,13 @@ export class MyLifeDB extends Dexie {
     this.version(5).stores({
       langCards: "id,deletedAt,dueDate,&[lang+kind+itemKey]",
     });
+    this.version(6).stores({ localSecrets: "key", mealPhotos: "id,createdAt" });
+  }
+  localSecretsTable(): Table<LocalSecret, string> {
+    return this.table("localSecrets");
+  }
+  mealPhotosTable(): Table<MealPhoto, string> {
+    return this.table("mealPhotos");
   }
   records<N extends Name>(n: N): Table<Records[N], string> {
     return this.table(n);
@@ -256,4 +272,46 @@ export async function seed() {
       .add({ ...base(), key: "initialized", value: "true" });
   });
   refresh();
+}
+
+export async function getLocalSecret(
+  key: string,
+  database: MyLifeDB = db,
+): Promise<string> {
+  return (await database.localSecretsTable().get(key))?.value ?? "";
+}
+export async function setLocalSecret(
+  key: string,
+  value: string,
+  database: MyLifeDB = db,
+): Promise<void> {
+  await database.localSecretsTable().put({ key, value });
+  if (database === db) refresh();
+}
+export async function deleteLocalSecret(
+  key: string,
+  database: MyLifeDB = db,
+): Promise<void> {
+  await database.localSecretsTable().delete(key);
+  if (database === db) refresh();
+}
+export function useLocalSecret(key: string): string {
+  const [value, setValue] = useState("");
+  useEffect(() => {
+    let mounted = true;
+    const load = () => {
+      void getLocalSecret(key)
+        .then((v) => {
+          if (mounted) setValue(v);
+        })
+        .catch(() => {});
+    };
+    listeners.add(load);
+    load();
+    return () => {
+      mounted = false;
+      listeners.delete(load);
+    };
+  }, [key]);
+  return value;
 }

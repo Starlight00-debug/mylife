@@ -117,7 +117,7 @@ describe("gym display without rewriting saved records", () => {
     const db = new MyLifeDB(name);
     try {
       const before = await exportBackup(db);
-      expect(db.verno).toBe(5);
+      expect(db.verno).toBe(6);
       const legacy = { ...before, schemaVersion: 1 };
       await importBackup(JSON.stringify(legacy), db);
       const after = await exportBackup(db);

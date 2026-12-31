@@ -1,0 +1,675 @@
+import {
+  base,
+  db,
+  deleteLocalSecret,
+  getLocalSecret,
+  setLocalSecret,
+  setSetting,
+  useLocalSecret,
+  useSetting,
+  type MyLifeDB,
+} from "./data";
+
+export type AiFeature = "piano" | "meal" | "language";
+
+export const AI_FEATURES: readonly AiFeature[] = [
+  "piano",
+  "meal",
+  "language",
+] as const;
+
+export const AI_CONSENT_SECRET_KEYS: Record<AiFeature, string> = {
+  piano: "aiConsent:piano",
+  meal: "aiConsent:meal",
+  language: "aiConsent:language",
+};
+
+export const GEMINI_API_BASE = "https://generativelanguage.googleapis.com";
+export const GEMINI_KEY_SECRET_KEY = "geminiApiKey";
+export const GEMINI_KEY_PAGE_URL = "https://aistudio.google.com/apikey";
+export const GEMINI_MODEL_SETTING_KEY = "geminiModel";
+export const DEFAULT_GEMINI_MODEL = "gemini-helium";
+export const GEMINI_MODEL_PRESETS = [
+  { id: "gemini-helium", label: "gemini-helium (기본 · 안정)" },
+  { id: "gemini-3.8-flash", label: "gemini-3.8-flash" },
+  { id: "gemini-3.5-flash-lite", label: "gemini-3.5-flash-lite" },
+] as const;
+
+export const INLINE_MAX_BYTES = 14 * 1024 * 1024;
+export const INLINE_FALLBACK_MAX_BYTES = 60 * 1024 * 1024;
+
+export type GeminiErrorCode =
+  | "consent"
+  | "offline"
+  | "key"
+  | "model"
+  | "quota"
+  | "size"
+  | "blocked"
+  | "malformed"
+  | "unknown";
+
+export const GEMINI_ERROR_MESSAGES: Record<GeminiErrorCode, string> = {
+  consent:
+    "전송 동의가 필요합니다. 이 기기에서 먼저 동의한 뒤 다시 시도해 주세요.",
+  offline: "오프라인 상태입니다. 인터넷에 연결한 뒤 다시 시도해 주세요.",
+  key: "Gemini API 키가 없거나 올바르지 않습니다. 설정에서 API 키를 확인한 뒤 다시 시도해 주세요.",
+  model:
+    "선택한 Gemini 모델을 찾을 수 없습니다. 설정에서 모델 ID를 확인한 뒤 다시 시도해 주세요.",
+  quota:
+    "Gemini 무료 사용 한도를 초과했습니다. 잠시 후 다시 시도하거나 설정에서 다른 모델을 선택해 주세요.",
+  size: "파일 용량이 전송 한도를 초과했습니다. 더 작은 파일로 다시 시도해 주세요.",
+  blocked:
+    "안전 정책 또는 콘텐츠 제한으로 답변이 거부되었습니다. 다른 내용으로 시도해 주세요.",
+  malformed: "AI 응답 형식이 깨져 읽을 수 없었습니다. 다시 시도해 주세요.",
+  unknown: "Gemini 요청 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+};
+
+export class GeminiError extends Error {
+  code: GeminiErrorCode;
+  status?: number;
+  constructor(code: GeminiErrorCode, status?: number) {
+    super(GEMINI_ERROR_MESSAGES[code]);
+    this.name = "GeminiError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+export class GeminiFormatRejectedError extends Error {
+  status: number;
+  bodyText: string;
+  constructor(status: number, bodyText: string) {
+    super("Format rejected");
+    this.name = "GeminiFormatRejectedError";
+    this.status = status;
+    this.bodyText = bodyText;
+  }
+}
+
+export type GeminiMediaPart =
+  | { inlineData: { mimeType: string; data: string } }
+  | { fileData: { fileUri: string; mimeType: string } };
+
+export type GeminiContentPart = { text: string } | GeminiMediaPart;
+
+export interface GeminiContent {
+  role: "user" | "model";
+  parts: GeminiContentPart[];
+}
+
+export interface GeminiClientOptions {
+  fetchFn?: typeof fetch;
+  pollIntervalMs?: number;
+  maxPollAttempts?: number;
+  isOnline?: () => boolean;
+  database?: MyLifeDB;
+}
+
+export interface GeminiMediaAttachment {
+  blob: Blob;
+  mimeType: string;
+  displayNamePrefix?: string;
+  attachToContentIndex?: number;
+  detectAudioFormatRejection?: boolean;
+}
+
+export interface GeminiRequestParams {
+  feature: AiFeature;
+  apiKey?: string;
+  model?: string;
+  systemInstruction?: string;
+  contents: GeminiContent[];
+  generationConfig?: Record<string, unknown>;
+  media?: GeminiMediaAttachment | null;
+  options?: GeminiClientOptions;
+}
+
+interface UploadedFile {
+  name: string;
+  uri: string;
+  mimeType: string;
+  state?: string;
+}
+
+// Per-feature device-only consent (stored in localSecrets, never backed up or restored)
+export function getAiConsentKey(feature: AiFeature): string {
+  return AI_CONSENT_SECRET_KEYS[feature];
+}
+
+export async function hasAiConsent(
+  feature: AiFeature,
+  database: MyLifeDB = db,
+): Promise<boolean> {
+  return (await getLocalSecret(getAiConsentKey(feature), database)) === "true";
+}
+
+export async function grantAiConsent(
+  feature: AiFeature,
+  database: MyLifeDB = db,
+): Promise<void> {
+  await setLocalSecret(getAiConsentKey(feature), "true", database);
+}
+
+export async function revokeAiConsent(
+  feature: AiFeature,
+  database: MyLifeDB = db,
+): Promise<void> {
+  await deleteLocalSecret(getAiConsentKey(feature), database);
+}
+
+export function useAiConsent(feature: AiFeature): boolean {
+  return useLocalSecret(getAiConsentKey(feature)) === "true";
+}
+
+// Device-only Gemini API key storage
+export async function getGeminiApiKey(
+  database: MyLifeDB = db,
+): Promise<string> {
+  return getLocalSecret(GEMINI_KEY_SECRET_KEY, database);
+}
+
+export async function saveGeminiApiKey(
+  apiKey: string,
+  database: MyLifeDB = db,
+): Promise<void> {
+  await setLocalSecret(GEMINI_KEY_SECRET_KEY, apiKey.trim(), database);
+}
+
+export async function clearGeminiApiKey(
+  database: MyLifeDB = db,
+): Promise<void> {
+  await deleteLocalSecret(GEMINI_KEY_SECRET_KEY, database);
+}
+
+export function useGeminiApiKey(): string {
+  return useLocalSecret(GEMINI_KEY_SECRET_KEY);
+}
+
+// Shared model selection
+export function normalizeGeminiModel(model: string): string {
+  const cleaned = model.trim().replace(/^models\//, "");
+  return cleaned || DEFAULT_GEMINI_MODEL;
+}
+
+export async function getGeminiModel(database: MyLifeDB = db): Promise<string> {
+  const row = await database
+    .records("settings")
+    .where("key")
+    .equals(GEMINI_MODEL_SETTING_KEY)
+    .first();
+  return normalizeGeminiModel(row?.value ?? DEFAULT_GEMINI_MODEL);
+}
+
+export async function setGeminiModel(
+  model: string,
+  database: MyLifeDB = db,
+): Promise<void> {
+  const normalized = normalizeGeminiModel(model);
+  if (database === db) {
+    await setSetting(GEMINI_MODEL_SETTING_KEY, normalized);
+    return;
+  }
+  await database.transaction("rw", database.records("settings"), async () => {
+    const prev = await database
+      .records("settings")
+      .where("key")
+      .equals(GEMINI_MODEL_SETTING_KEY)
+      .first();
+    await database.records("settings").put({
+      ...(prev ?? base()),
+      key: GEMINI_MODEL_SETTING_KEY,
+      value: normalized,
+      updatedAt: new Date().toISOString(),
+    });
+  });
+}
+
+export function useGeminiModel(): string {
+  return useSetting(GEMINI_MODEL_SETTING_KEY, DEFAULT_GEMINI_MODEL);
+}
+
+function isOnlineNow(options?: GeminiClientOptions): boolean {
+  return options?.isOnline
+    ? options.isOnline()
+    : typeof navigator === "undefined"
+      ? true
+      : navigator.onLine !== false;
+}
+
+function checkOnline(options?: GeminiClientOptions) {
+  if (!isOnlineNow(options)) throw new GeminiError("offline");
+}
+
+function requireApiKey(apiKey: string): string {
+  const trimmed = apiKey.trim();
+  if (!trimmed) throw new GeminiError("key");
+  return trimmed;
+}
+
+async function blobToBase64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const chunkSize = 0x8000;
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+export function classifyHttpError(
+  status: number,
+  bodyText: string,
+): GeminiError {
+  const lower = bodyText.toLowerCase();
+  if (
+    status === 401 ||
+    status === 403 ||
+    lower.includes("api_key_invalid") ||
+    lower.includes("api key not valid") ||
+    lower.includes("invalid api key") ||
+    lower.includes("permission_denied")
+  )
+    return new GeminiError("key", status);
+  if (
+    status === 404 ||
+    (lower.includes("not_found") && lower.includes("model"))
+  )
+    return new GeminiError("model", status);
+  if (
+    status === 429 ||
+    lower.includes("resource_exhausted") ||
+    lower.includes("quota")
+  )
+    return new GeminiError("quota", status);
+  if (
+    status === 413 ||
+    lower.includes("request payload size exceeds") ||
+    lower.includes("payload size exceeds") ||
+    lower.includes("request entity too large") ||
+    lower.includes("file is too large")
+  )
+    return new GeminiError("size", status);
+  return new GeminiError("unknown", status);
+}
+
+export function isAudioFormatRejection(
+  status: number,
+  bodyText: string,
+): boolean {
+  const lower = bodyText.toLowerCase();
+  if (
+    lower.includes("response_mime_type") ||
+    lower.includes("responsemimetype") ||
+    lower.includes("response_schema") ||
+    lower.includes("responseschema") ||
+    lower.includes("generation_config") ||
+    lower.includes("generationconfig") ||
+    lower.includes("application/json") ||
+    lower.includes("api_key_invalid") ||
+    lower.includes("api key") ||
+    lower.includes("request payload size exceeds") ||
+    lower.includes("payload size exceeds") ||
+    lower.includes("invalid json payload")
+  )
+    return false;
+  if (status === 415) return true;
+  if (status !== 400) return false;
+  const mentionsAudioMime = /\baudio\/[a-z0-9.+-]+/.test(lower);
+  const hasFormatRejectionWord =
+    lower.includes("unsupported") ||
+    lower.includes("not supported") ||
+    lower.includes("invalid") ||
+    lower.includes("mime") ||
+    lower.includes("format") ||
+    lower.includes("codec") ||
+    lower.includes("decode");
+  if (mentionsAudioMime && hasFormatRejectionWord) return true;
+  return (
+    lower.includes("unsupported audio") ||
+    lower.includes("invalid audio") ||
+    lower.includes("audio format") ||
+    lower.includes("audio codec") ||
+    lower.includes("audio mime") ||
+    lower.includes("decode audio") ||
+    lower.includes("decoding audio")
+  );
+}
+
+async function safeFetch(
+  fetchFn: typeof fetch,
+  url: string,
+  init: RequestInit,
+  options?: GeminiClientOptions,
+): Promise<Response> {
+  checkOnline(options);
+  try {
+    return await fetchFn(url, {
+      ...init,
+      cache: "no-store",
+      redirect: "error",
+    });
+  } catch {
+    throw new GeminiError(isOnlineNow(options) ? "unknown" : "offline");
+  }
+}
+
+async function deleteUploadedFileBestEffort(
+  fileName: string,
+  apiKey: string,
+  fetchFn: typeof fetch,
+): Promise<void> {
+  try {
+    await fetchFn(`${GEMINI_API_BASE}/v1beta/${fileName}`, {
+      method: "DELETE",
+      headers: { "x-goog-api-key": apiKey },
+    });
+  } catch {
+    /* Best-effort cleanup: ignore deletion failures. */
+  }
+}
+
+async function uploadMediaViaResumableFilesApi(
+  media: GeminiMediaAttachment,
+  displayNamePrefix: string,
+  apiKey: string,
+  fetchFn: typeof fetch,
+  onUploadedFileName: (name: string) => void,
+  options?: GeminiClientOptions,
+): Promise<
+  { fallbackInline: true } | { fallbackInline: false; file: UploadedFile }
+> {
+  const startRes = await safeFetch(
+    fetchFn,
+    `${GEMINI_API_BASE}/upload/v1beta/files`,
+    {
+      method: "POST",
+      headers: {
+        "x-goog-api-key": apiKey,
+        "X-Goog-Upload-Protocol": "resumable",
+        "X-Goog-Upload-Command": "start",
+        "X-Goog-Upload-Header-Content-Length": String(media.blob.size),
+        "X-Goog-Upload-Header-Content-Type": media.mimeType,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        file: { display_name: `${displayNamePrefix}-${Date.now()}` },
+      }),
+    },
+    options,
+  );
+
+  if (!startRes.ok) {
+    const errText = await startRes.text().catch(() => "");
+    if (
+      media.detectAudioFormatRejection &&
+      isAudioFormatRejection(startRes.status, errText)
+    )
+      throw new GeminiFormatRejectedError(startRes.status, errText);
+    throw classifyHttpError(startRes.status, errText);
+  }
+
+  // Only fall back to inlineData when resumable start succeeded (2xx) but x-goog-upload-url is unreadable.
+  const uploadUrl = startRes.headers.get("x-goog-upload-url");
+  if (!uploadUrl) return { fallbackInline: true };
+
+  const uploadRes = await safeFetch(
+    fetchFn,
+    uploadUrl,
+    {
+      method: "POST",
+      headers: {
+        "X-Goog-Upload-Offset": "0",
+        "X-Goog-Upload-Command": "upload, finalize",
+        "Content-Type": media.mimeType,
+      },
+      body: media.blob,
+    },
+    options,
+  );
+
+  if (!uploadRes.ok) {
+    const errText = await uploadRes.text().catch(() => "");
+    if (
+      media.detectAudioFormatRejection &&
+      isAudioFormatRejection(uploadRes.status, errText)
+    )
+      throw new GeminiFormatRejectedError(uploadRes.status, errText);
+    throw classifyHttpError(uploadRes.status, errText);
+  }
+
+  let file: UploadedFile | undefined;
+  try {
+    const parsed = (await uploadRes.json()) as
+      UploadedFile | { file?: UploadedFile };
+    file =
+      "file" in parsed && parsed.file ? parsed.file : (parsed as UploadedFile);
+  } catch {
+    throw new GeminiError("malformed");
+  }
+  if (!file?.name || !file?.uri) throw new GeminiError("malformed");
+
+  // Register file name immediately so DELETE runs in finally even on FAILED or poll timeout.
+  onUploadedFileName(file.name);
+
+  const pollInterval = options?.pollIntervalMs ?? 1500;
+  const maxAttempts = options?.maxPollAttempts ?? 20;
+  let attempts = 0;
+  while (file.state === "PROCESSING" && attempts < maxAttempts) {
+    if (pollInterval > 0)
+      await new Promise((resolve) => setTimeout(resolve, pollInterval));
+    attempts++;
+    const statusRes = await safeFetch(
+      fetchFn,
+      `${GEMINI_API_BASE}/v1beta/${file.name}`,
+      {
+        method: "GET",
+        headers: { "x-goog-api-key": apiKey },
+      },
+      options,
+    );
+    if (!statusRes.ok) {
+      const errText = await statusRes.text().catch(() => "");
+      throw classifyHttpError(statusRes.status, errText);
+    }
+    try {
+      const parsed = (await statusRes.json()) as
+        UploadedFile | { file?: UploadedFile };
+      file =
+        "file" in parsed && parsed.file
+          ? parsed.file
+          : (parsed as UploadedFile);
+    } catch {
+      throw new GeminiError("malformed");
+    }
+  }
+  if (file.state === "FAILED" || file.state === "PROCESSING")
+    throw new GeminiError("unknown");
+  return { fallbackInline: false, file };
+}
+
+async function buildMediaPart(
+  media: GeminiMediaAttachment,
+  displayNamePrefix: string,
+  apiKey: string,
+  fetchFn: typeof fetch,
+  onUploadedFileName: (name: string) => void,
+  options?: GeminiClientOptions,
+): Promise<GeminiMediaPart> {
+  if (media.blob.size <= INLINE_MAX_BYTES) {
+    const data = await blobToBase64(media.blob);
+    return { inlineData: { mimeType: media.mimeType, data } };
+  }
+  const uploaded = await uploadMediaViaResumableFilesApi(
+    media,
+    displayNamePrefix,
+    apiKey,
+    fetchFn,
+    onUploadedFileName,
+    options,
+  );
+  if (uploaded.fallbackInline) {
+    if (media.blob.size > INLINE_FALLBACK_MAX_BYTES)
+      throw new GeminiError("size");
+    const data = await blobToBase64(media.blob);
+    return { inlineData: { mimeType: media.mimeType, data } };
+  }
+  return {
+    fileData: {
+      fileUri: uploaded.file.uri,
+      mimeType: uploaded.file.mimeType || media.mimeType,
+    },
+  };
+}
+
+const BLOCKED_REASONS = new Set([
+  "SAFETY",
+  "BLOCKLIST",
+  "PROHIBITED_CONTENT",
+  "RECITATION",
+  "SPII",
+  "OTHER",
+]);
+
+export function extractGeminiResponseText(payload: unknown): string {
+  if (!payload || typeof payload !== "object")
+    throw new GeminiError("malformed");
+  const data = payload as {
+    promptFeedback?: { blockReason?: string };
+    candidates?: {
+      finishReason?: string;
+      content?: { parts?: { text?: string }[] };
+    }[];
+  };
+  if (data.promptFeedback?.blockReason) throw new GeminiError("blocked");
+  const candidate = data.candidates?.[0];
+  if (!candidate) throw new GeminiError("malformed");
+  if (
+    candidate.finishReason &&
+    BLOCKED_REASONS.has(candidate.finishReason.toUpperCase())
+  )
+    throw new GeminiError("blocked");
+  if (!Array.isArray(candidate.content?.parts))
+    throw new GeminiError("malformed");
+  const text = candidate.content.parts
+    .map((p) => (typeof p?.text === "string" ? p.text : ""))
+    .join("")
+    .trim();
+  if (!text) throw new GeminiError("malformed");
+  return text;
+}
+
+export async function verifyGeminiApiKey(
+  apiKey: string,
+  options?: GeminiClientOptions,
+): Promise<{ ok: true }> {
+  const key = requireApiKey(apiKey);
+  const fetchFn = options?.fetchFn ?? fetch;
+  const res = await safeFetch(
+    fetchFn,
+    `${GEMINI_API_BASE}/v1beta/models?pageSize=1`,
+    {
+      method: "GET",
+      headers: { "x-goog-api-key": key },
+    },
+    options,
+  );
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw classifyHttpError(res.status, errText);
+  }
+  return { ok: true };
+}
+
+export async function sendGeminiRequest(
+  params: GeminiRequestParams,
+): Promise<string> {
+  const database = params.options?.database ?? db;
+  // Mandatory per-feature device-only consent guard: never send without explicit consent for this feature.
+  if (!(await hasAiConsent(params.feature, database))) {
+    throw new GeminiError("consent");
+  }
+  const rawKey =
+    params.apiKey !== undefined
+      ? params.apiKey
+      : await getGeminiApiKey(database);
+  const key = requireApiKey(rawKey);
+  const model = normalizeGeminiModel(
+    params.model ?? (await getGeminiModel(database)),
+  );
+  const fetchFn = params.options?.fetchFn ?? fetch;
+  checkOnline(params.options);
+
+  let uploadedFileName: string | null = null;
+  try {
+    let contents: GeminiContent[] = params.contents.map((c) => ({
+      role: c.role,
+      parts: [...c.parts],
+    }));
+
+    if (params.media) {
+      const mediaPart = await buildMediaPart(
+        params.media,
+        params.media.displayNamePrefix ?? params.feature,
+        key,
+        fetchFn,
+        (name) => {
+          uploadedFileName = name;
+        },
+        params.options,
+      );
+      const targetIndex = params.media.attachToContentIndex ?? 0;
+      if (!contents[targetIndex]) {
+        contents = [{ role: "user", parts: [mediaPart] }, ...contents];
+      } else {
+        contents[targetIndex] = {
+          ...contents[targetIndex],
+          parts: [...contents[targetIndex].parts, mediaPart],
+        };
+      }
+    }
+
+    const requestBody: Record<string, unknown> = { contents };
+    if (params.systemInstruction) {
+      requestBody.systemInstruction = {
+        parts: [{ text: params.systemInstruction }],
+      };
+    }
+    if (params.generationConfig) {
+      requestBody.generationConfig = params.generationConfig;
+    }
+
+    const res = await safeFetch(
+      fetchFn,
+      `${GEMINI_API_BASE}/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": key,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody),
+      },
+      params.options,
+    );
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      if (
+        params.media?.detectAudioFormatRejection &&
+        isAudioFormatRejection(res.status, errText)
+      )
+        throw new GeminiFormatRejectedError(res.status, errText);
+      throw classifyHttpError(res.status, errText);
+    }
+    let json: unknown;
+    try {
+      json = await res.json();
+    } catch {
+      throw new GeminiError("malformed");
+    }
+    return extractGeminiResponseText(json);
+  } finally {
+    if (uploadedFileName)
+      await deleteUploadedFileBestEffort(uploadedFileName, key, fetchFn);
+  }
+}

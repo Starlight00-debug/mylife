@@ -353,7 +353,7 @@ describe("Dexie DB v5 upgrade and legacy database preservation", () => {
 
     const upgraded = openTestDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(5);
+    expect(upgraded.verno).toBe(6);
     expect(upgraded.tables.map((t) => t.name)).toContain("meals");
     expect(await upgraded.records("exercises").get(ex.id)).toEqual(ex);
     expect(await upgraded.records("pianoPieces").get(piece.id)).toEqual(piece);
@@ -390,7 +390,7 @@ describe("Dexie DB v5 upgrade and legacy database preservation", () => {
 
     const upgraded = openTestDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(5);
+    expect(upgraded.verno).toBe(6);
     expect(upgraded.tables.map((t) => t.name)).toContain("meals");
     expect(upgraded.tables.map((t) => t.name)).not.toContain("golfRounds");
     expect(upgraded.tables.map((t) => t.name)).not.toContain("deviceButtons");
@@ -421,7 +421,7 @@ describe("Dexie DB v5 upgrade and legacy database preservation", () => {
 
     const upgraded = openTestDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(5);
+    expect(upgraded.verno).toBe(6);
     expect(await upgraded.records("gymSessions").get(session.id)).toEqual(
       session,
     );

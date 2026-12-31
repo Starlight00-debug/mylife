@@ -37,6 +37,8 @@ export interface TalkEvaluation {
   nextFocus: string;
 }
 
+export type TalkScoreKind = "talk" | "level-test";
+
 export interface TalkScore extends Base {
   callId: string;
   lang: TalkLang;
@@ -50,6 +52,21 @@ export interface TalkScore extends Base {
   nextFocus: string;
   model: string;
   rubricVersion: number;
+  // Optional fields for level tests (absent on free-talk rows and older backups).
+  kind?: TalkScoreKind;
+  testForm?: 1 | 2 | 3;
+  readingScore?: number;
+  speakingScore?: number;
+  scoringModel?: string;
+  scoringRubricVersion?: number;
+}
+
+export function isLevelTestScore(row: Pick<TalkScore, "kind">): boolean {
+  return row.kind === "level-test";
+}
+
+export function isFreeTalkScore(row: Pick<TalkScore, "kind">): boolean {
+  return row.kind !== "level-test";
 }
 
 export const TALK_RUBRIC_PROMPT = [
@@ -352,6 +369,49 @@ export function validateTalkScore(row: Record<string, unknown>) {
     const val = s[key];
     if (typeof val !== "number" || !Number.isInteger(val) || val < 0 || val > 5)
       throw new Error(`talkScores: scores.${key} 값이 올바르지 않습니다.`);
+  }
+
+  if (
+    row.kind !== undefined &&
+    row.kind !== "talk" &&
+    row.kind !== "level-test"
+  )
+    throw new Error("talkScores: kind 값이 올바르지 않습니다.");
+  if (
+    row.testForm !== undefined &&
+    (typeof row.testForm !== "number" ||
+      !Number.isInteger(row.testForm) ||
+      row.testForm < 1 ||
+      row.testForm > 3)
+  )
+    throw new Error("talkScores: testForm 값이 올바르지 않습니다.");
+  for (const field of ["readingScore", "speakingScore"]) {
+    const val = row[field];
+    if (
+      val !== undefined &&
+      (typeof val !== "number" || !Number.isFinite(val) || val < 0 || val > 100)
+    )
+      throw new Error(`talkScores: ${field} 값이 올바르지 않습니다.`);
+  }
+  if (
+    row.scoringModel !== undefined &&
+    (typeof row.scoringModel !== "string" || !row.scoringModel.trim())
+  )
+    throw new Error("talkScores: scoringModel 값이 올바르지 않습니다.");
+  if (
+    row.scoringRubricVersion !== undefined &&
+    (typeof row.scoringRubricVersion !== "number" ||
+      !Number.isInteger(row.scoringRubricVersion) ||
+      row.scoringRubricVersion < 1)
+  )
+    throw new Error("talkScores: scoringRubricVersion 값이 올바르지 않습니다.");
+  if (row.kind === "level-test") {
+    if (
+      row.testForm === undefined ||
+      row.readingScore === undefined ||
+      row.speakingScore === undefined
+    )
+      throw new Error("talkScores: 레벨 테스트 필수 항목이 누락되었습니다.");
   }
 }
 

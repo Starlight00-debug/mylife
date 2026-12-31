@@ -1,6 +1,9 @@
 import LiveTalk from "./LiveTalk";
+import LevelTest from "./LevelTest";
 import { useEffect, useState } from "react";
 import { setSetting, today, useRows, useSetting } from "./data";
+import type { LevelTestFormNumber } from "./lang-data/level-tests";
+import { pickNextLevelTestForm } from "./level-test";
 import { Card, Field } from "./ui";
 import { JA_PHRASE_CATEGORIES, JA_PHRASES } from "./lang-data/ja-phrases";
 import { EN_TOPICS } from "./lang-data/en-topics";
@@ -421,11 +424,16 @@ function Modes({
 export default function Language({
   review,
   onRecord,
+  onGuardChange,
 }: {
   review: boolean;
   onRecord: () => void;
+  onGuardChange?: (guard: (() => boolean) | null) => void;
 }) {
   const [showLive, setShowLive] = useState(false);
+  const [levelTestForm, setLevelTestForm] =
+    useState<LevelTestFormNumber | null>(null);
+  const talkScores = useRows("talkScores");
   const saved = useSetting("language", "ja");
   const [selected, select] = useState(review ? "ja" : undefined);
   const lang = selected ?? saved;
@@ -438,6 +446,22 @@ export default function Language({
   }
   const [mode, setMode] = useState(review ? "카드" : "여행 문장");
   const activeLang = lang === "en" || lang === "zh" ? lang : "ja";
+  function openLevelTest() {
+    setLevelTestForm(pickNextLevelTestForm(activeLang, talkScores));
+  }
+  if (levelTestForm !== null)
+    return (
+      <div className="language">
+        <LevelTest
+          key={`${activeLang}-${levelTestForm}`}
+          lang={activeLang}
+          formNumber={levelTestForm}
+          onRecord={onRecord}
+          onGuardChange={onGuardChange}
+          back={() => setLevelTestForm(null)}
+        />
+      </div>
+    );
   if (showLive)
     return (
       <div className="language">
@@ -489,7 +513,7 @@ export default function Language({
               remember("language", "ja");
             }}
           />
-          <TalkGrowthCard lang="zh" />
+          <TalkGrowthCard lang="zh" onStartLevelTest={openLevelTest} />
         </>
       ) : (
         <>
@@ -527,7 +551,7 @@ export default function Language({
               )}
             </>
           )}
-          <TalkGrowthCard lang={activeLang} />
+          <TalkGrowthCard lang={activeLang} onStartLevelTest={openLevelTest} />
           <LanguageHistory lang={activeLang} hide={hide} />
         </>
       )}

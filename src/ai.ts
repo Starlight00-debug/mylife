@@ -152,6 +152,7 @@ export interface GeminiRequestParams {
   generationConfig?: Record<string, unknown>;
   allowTruncated?: boolean;
   singleModel?: boolean;
+  ignoreRecentModel?: boolean;
   skipRememberModel?: boolean;
   skipProgress?: boolean;
   onResponseModel?: (model: string) => void;
@@ -284,7 +285,7 @@ function requireApiKey(apiKey: string): string {
   return trimmed;
 }
 
-async function blobToBase64(blob: Blob): Promise<string> {
+export async function blobToBase64(blob: Blob): Promise<string> {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const chunkSize = 0x8000;
   let binary = "";
@@ -953,23 +954,29 @@ function isFallbackModel(model: string) {
 function modelLabel(model: string) {
   return isFallbackModel(model) ? model : "설정 모델";
 }
-function modelSequence(configured: string, feature: AiFeature) {
+function modelSequence(
+  configured: string,
+  feature: AiFeature,
+  ignoreRecent = false,
+) {
   const piano = feature === "piano";
   const cacheKey = piano ? PIANO_RECENT_MODEL_KEY : RECENT_MODEL_KEY;
   let recent: string | undefined;
-  try {
-    const row = JSON.parse(localStorage.getItem(cacheKey) ?? "null");
-    const age = Date.now() - row?.time;
-    if (
-      row?.configured === configured &&
-      typeof row.model === "string" &&
-      isFallbackModel(row.model) &&
-      age >= 0 &&
-      age < DAY_MS
-    )
-      recent = row.model;
-  } catch {
-    /* Storage may be disabled. */
+  if (!ignoreRecent) {
+    try {
+      const row = JSON.parse(localStorage.getItem(cacheKey) ?? "null");
+      const age = Date.now() - row?.time;
+      if (
+        row?.configured === configured &&
+        typeof row.model === "string" &&
+        isFallbackModel(row.model) &&
+        age >= 0 &&
+        age < DAY_MS
+      )
+        recent = row.model;
+    } catch {
+      /* Storage may be disabled. */
+    }
   }
   const models = [
     ...new Set([recent ?? configured, configured, ...FALLBACK_MODELS]),
@@ -1045,7 +1052,7 @@ export async function sendGeminiRequest(
   );
   const order = params.singleModel
     ? [configured]
-    : modelSequence(configured, params.feature);
+    : modelSequence(configured, params.feature, params.ignoreRecentModel);
   const used = params.options?.attemptedModels ?? new Set<string>();
   const limits = new Map(Object.entries(activeGeminiQuotas()));
   const models = order.filter(

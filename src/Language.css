@@ -264,11 +264,87 @@
   display: block;
   margin: 8px 0;
 }
-.language .talk-score-history-row {
+.language .talk-score-history-row,
+.language .level-test-history-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
+}
+.language .level-test-growth-card {
+  border: 1.5px solid var(--green);
+}
+.language .level-test-growth-head,
+.language .level-test-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.language .level-test-headline {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+.language .level-test-headline strong {
+  font-size: 36px;
+  color: var(--green);
+}
+.language .level-test-diff-badge {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green);
+}
+.language .level-test-model-badge {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.language .level-test-next-date {
+  margin: 6px 0;
+  font-size: 14px;
+}
+.language .level-test-prompt strong {
+  display: block;
+  font-size: 22px;
+  line-height: 1.45;
+  margin: 8px 0 4px;
+}
+.language .level-test-reading {
+  font-size: 16px;
+  color: var(--muted);
+  margin: 2px 0;
+}
+.language .level-test-meaning {
+  font-size: 16px;
+  margin: 6px 0 12px;
+}
+.language .level-test-recorder {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+.language .level-test-recorder audio {
+  width: 100%;
+}
+.language .level-test-rerecord-done {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+}
+.language .level-test-tips {
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+.language .level-test-tips ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.language .level-test-exit-guard {
+  border: 1.5px solid var(--accent);
 }

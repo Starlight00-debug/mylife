@@ -16,6 +16,7 @@ import Language, { ReviewLink } from "./Language";
 const tabs = ["홈", "운동", "식단", "피아노", "언어"];
 export default function App() {
   const scroller = useRef<HTMLDivElement>(null);
+  const leaveGuardRef = useRef<(() => boolean) | null>(null);
   const [metro, setMetro] = useState<MetroView>({
     playing: false,
     bpm: 80,
@@ -73,6 +74,7 @@ export default function App() {
     };
   }, []);
   const go = (t: string, q = "") => {
+    if (leaveGuardRef.current && !leaveGuardRef.current()) return;
     setTab(t);
     showSettings(false);
     setQuick(q);
@@ -91,6 +93,8 @@ export default function App() {
             className="icon-button"
             aria-label={settings ? "설정 닫기" : "설정"}
             onClick={() => {
+              if (!settings && leaveGuardRef.current && !leaveGuardRef.current())
+                return;
               showSettings(!settings);
               scroller.current?.scrollTo(0, 0);
             }}
@@ -230,6 +234,9 @@ export default function App() {
               key={tick}
               review={quick === "복습"}
               onRecord={() => setStopMetro((n) => n + 1)}
+              onGuardChange={(fn) => {
+                leaveGuardRef.current = fn;
+              }}
             />
           )}
         </main>

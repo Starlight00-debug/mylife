@@ -2,6 +2,7 @@ import {
   AI_CONSENT_SECRET_KEYS,
   classifyHttpError,
   DEFAULT_GEMINI_MODEL,
+  describeGeminiFailure,
   GEMINI_API_BASE,
   GEMINI_ERROR_MESSAGES,
   GEMINI_KEY_PAGE_URL,
@@ -250,7 +251,6 @@ export async function requestPianoFeedback(params: {
       params.mimeType,
     );
     let { blob: sendBlob, mimeType: sendMime } = prepared;
-    let retriedTransport = false;
     let convertedToWav = prepared.converted || sendMime === "audio/wav";
     for (;;) {
       phase = "분석 요청";
@@ -292,37 +292,20 @@ export async function requestPianoFeedback(params: {
           convertedToWav = true;
           continue;
         }
-        if (
-          !retriedTransport &&
-          error instanceof GeminiError &&
-          (error.network ||
-            (error.status != null &&
-              error.status >= 500 &&
-              error.status <= 599))
-        ) {
-          retriedTransport = true;
-          await new Promise((resolve) => setTimeout(resolve, 350));
-          continue;
-        }
         throw error;
       }
     }
   } catch (error) {
     const failure =
       error instanceof GeminiError ? error : new GeminiError("unknown");
-    const cause =
-      phase === "녹음 읽기"
-        ? "녹음 전체를 읽을 수 없거나 데이터가 비어 있습니다."
-        : phase === "WAV 변환" || phase === "녹음 형식 준비"
-          ? "브라우저에서 녹음 형식을 변환하지 못했습니다."
-          : failure.network
-            ? "Gemini에 연결하지 못했습니다."
-            : failure.code === "unknown" && failure.status === 400
-              ? "Gemini가 분석 입력 또는 요청 설정을 거부했습니다."
-              : failure.code === "unknown" && (failure.status ?? 0) >= 500
-                ? "Gemini 서버에서 일시적인 오류가 발생했습니다."
-                : failure.message;
-    failure.message = `${failure.phase ?? phase} · ${failure.status ? `HTTP ${failure.status}` : "HTTP 응답 없음"} · ${cause}`;
+    if (phase === "녹음 읽기") {
+      failure.message = "녹음 전체를 읽을 수 없거나 데이터가 비어 있습니다.";
+    } else if (phase === "WAV 변환" || phase === "녹음 형식 준비") {
+      failure.message = "브라우저에서 녹음 형식을 변환하지 못했습니다.";
+    }
+    if (!failure.status && !failure.network && !failure.phase) {
+      failure.message = describeGeminiFailure(failure, phase);
+    }
     throw failure;
   }
 }

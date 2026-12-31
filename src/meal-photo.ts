@@ -2,7 +2,7 @@ import { GeminiError, sendGeminiRequest } from "./ai";
 import type { MealItem } from "./data";
 
 // Decode with the browser's EXIF orientation, then encode only the drawn pixels.
-export async function preparePhoto(file: File) {
+export async function preparePhoto(file: Blob, maxSide = 1024) {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
@@ -11,7 +11,7 @@ export async function preparePhoto(file: File) {
     const canvas = document.createElement("canvas");
     const scale = Math.min(
       1,
-      1280 / Math.max(img.naturalWidth, img.naturalHeight),
+      maxSide / Math.max(img.naturalWidth, img.naturalHeight),
     );
     canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -83,7 +83,7 @@ export function parseMealPhoto(text: string): MealItem[] {
     };
   });
 }
-export async function analyzePhoto(blob: Blob, description: string) {
+async function analyzePhotoOnce(blob: Blob, description: string) {
   return parseMealPhoto(
     await sendGeminiRequest({
       feature: "meal",
@@ -116,4 +116,13 @@ export async function analyzePhoto(blob: Blob, description: string) {
       },
     }),
   );
+}
+
+export async function analyzePhoto(blob: Blob, description: string) {
+  try {
+    return await analyzePhotoOnce(blob, description);
+  } catch (error) {
+    if (!(error instanceof GeminiError) || error.code !== "size") throw error;
+    return analyzePhotoOnce(await preparePhoto(blob, 768), description);
+  }
 }

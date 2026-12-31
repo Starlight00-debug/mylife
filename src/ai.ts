@@ -70,6 +70,7 @@ export class GeminiError extends Error {
   status?: number;
   phase?: string;
   network = false;
+  googleCode?: string;
   constructor(code: GeminiErrorCode, status?: number) {
     super(GEMINI_ERROR_MESSAGES[code]);
     this.name = "GeminiError";
@@ -82,11 +83,7 @@ export class GeminiFormatRejectedError extends Error {
   phase: string;
   status: number;
   bodyText: string;
-  constructor(
-    status: number,
-    bodyText: string,
-    phase = "분석 요청",
-  ) {
+  constructor(status: number, bodyText: string, phase = "분석 요청") {
     super("Format rejected");
     this.name = "GeminiFormatRejectedError";
     this.status = status;
@@ -265,13 +262,49 @@ async function blobToBase64(blob: Blob): Promise<string> {
   return btoa(binary);
 }
 
+const GOOGLE_ERROR_CODES = new Set([
+  "CANCELLED",
+  "UNKNOWN",
+  "INVALID_ARGUMENT",
+  "DEADLINE_EXCEEDED",
+  "NOT_FOUND",
+  "ALREADY_EXISTS",
+  "PERMISSION_DENIED",
+  "RESOURCE_EXHAUSTED",
+  "FAILED_PRECONDITION",
+  "ABORTED",
+  "OUT_OF_RANGE",
+  "UNIMPLEMENTED",
+  "INTERNAL",
+  "UNAVAILABLE",
+  "DATA_LOSS",
+  "UNAUTHENTICATED",
+]);
+
+function readGoogleErrorCode(body: string): string | undefined {
+  try {
+    const status: unknown = JSON.parse(body)?.error?.status;
+    return typeof status === "string" && GOOGLE_ERROR_CODES.has(status)
+      ? status
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function classifyHttpError(
   status: number,
   bodyText: string,
   phase?: string,
 ): GeminiError {
-  const create = (code: GeminiErrorCode) =>
-    Object.assign(new GeminiError(code, status), { phase });
+  const create = (code: GeminiErrorCode) => {
+    const error = Object.assign(new GeminiError(code, status), {
+      phase,
+      googleCode: readGoogleErrorCode(bodyText),
+    });
+    error.message = describeGeminiFailure(error);
+    return error;
+  };
   const lower = bodyText.toLowerCase();
   if (
     status === 401 ||
@@ -298,7 +331,11 @@ export function classifyHttpError(
     lower.includes("request payload size exceeds") ||
     lower.includes("payload size exceeds") ||
     lower.includes("request entity too large") ||
-    lower.includes("file is too large")
+    lower.includes("file is too large") ||
+    (status === 400 &&
+      /(?:image|payload|request|file).{0,24}(?:too (?:large|big)|size limit|exceeds.{0,14}limit)/i.test(
+        bodyText,
+      ))
   )
     return create("size");
   return create("unknown");
@@ -639,7 +676,7 @@ export async function verifyGeminiApiKey(
   return { ok: true };
 }
 
-export async function sendGeminiRequest(
+async function sendGeminiRequestOnce(
   params: GeminiRequestParams,
 ): Promise<string> {
   const database = params.options?.database ?? db;
@@ -730,5 +767,82 @@ export async function sendGeminiRequest(
   } finally {
     if (uploadedFileName)
       await deleteUploadedFileBestEffort(uploadedFileName, key, fetchFn);
+  }
+}
+
+const retrySubscribers = new Set<() => void>();
+let activeRetries = 0;
+export function subscribeToGeminiRetry(callback: () => void) {
+  retrySubscribers.add(callback);
+  return () => {
+    retrySubscribers.delete(callback);
+  };
+}
+export function isGeminiRetrying() {
+  return activeRetries > 0;
+}
+function updateRetries(change: number) {
+  activeRetries += change;
+  retrySubscribers.forEach((callback) => callback());
+}
+
+export function describeGeminiFailure(error: GeminiError, phase = "분석 요청") {
+  const cause = error.network
+    ? "Gemini에 연결하지 못했습니다."
+    : error.code === "unknown" && error.status === 400
+      ? "Gemini가 입력 또는 요청 설정을 거부했습니다."
+      : error.code === "unknown" && (error.status ?? 0) >= 500
+        ? "Gemini 서버에서 일시적인 오류가 발생했습니다."
+        : error.message;
+  return [
+    error.phase ?? phase,
+    error.status ? `HTTP ${error.status}` : "HTTP 응답 없음",
+    error.googleCode,
+    cause,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+export async function sendGeminiRequest(
+  params: GeminiRequestParams,
+): Promise<string> {
+  const model = normalizeGeminiModel(
+    params.model ?? (await getGeminiModel(params.options?.database ?? db)),
+  );
+  let retrying = false;
+  let currentModel = model;
+  try {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await sendGeminiRequestOnce({ ...params, model: currentModel });
+      } catch (error) {
+        if (!(error instanceof GeminiError)) throw error;
+        const transient =
+          error.network ||
+          ((error.status ?? 0) >= 500 && (error.status ?? 0) < 600);
+        const overloaded =
+          error.status === 503 || error.googleCode === "UNAVAILABLE";
+        if (transient && attempt < 2) {
+          if (!retrying) updateRetries(1);
+          retrying = true;
+          await new Promise((resolve) =>
+            setTimeout(resolve, 350 * 2 ** attempt),
+          );
+          continue;
+        }
+        if (overloaded && attempt === 2) {
+          currentModel =
+            model === "gemini-3.8-flash"
+              ? DEFAULT_GEMINI_MODEL
+              : "gemini-3.8-flash";
+          continue;
+        }
+        if (!error.status) error.message = describeGeminiFailure(error);
+        throw error;
+      }
+    }
+  } finally {
+    if (retrying) updateRetries(-1);
   }
 }

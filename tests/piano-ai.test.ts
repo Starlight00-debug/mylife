@@ -529,7 +529,13 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
 
   it("shows a sanitized final status and does not send an empty recording", async () => {
     const key = syntheticApiKey();
-    const fetchFn = vi.fn(async () => new Response(key, { status: 503 }));
+    const fetchFn = vi.fn(
+      async (_url: string | URL | Request) =>
+        new Response(
+          JSON.stringify({ error: { status: "UNAVAILABLE", message: key } }),
+          { status: 503 },
+        ),
+    );
     const params = {
       apiKey: key,
       model: DEFAULT_GEMINI_MODEL,
@@ -544,11 +550,12 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
     await expect(
       requestPianoFeedback({ ...params, blob: new Blob(["audio"]) }),
     ).rejects.toSatisfy((error: Error) => {
-      expect(error.message).toContain("분석 요청 · HTTP 503");
+      expect(error.message).toContain("분석 요청 · HTTP 503 · UNAVAILABLE");
       expect(error.message).not.toContain(key);
       return true;
     });
-    expect(fetchFn).toHaveBeenCalledTimes(2);
+    expect(fetchFn).toHaveBeenCalledTimes(4);
+    expect(String(fetchFn.mock.calls[3]?.[0])).toContain("gemini-3.8-flash");
   });
 
   it("D3: falls back to inlineData when x-goog-upload-url is unreadable and size <= 60 MB, and errors with size when > 60 MB", async () => {
@@ -629,7 +636,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
         options: { fetchFn: start500, isOnline: () => true },
       }),
     ).rejects.toMatchObject({ code: "unknown" });
-    expect(start500).toHaveBeenCalledTimes(2);
+    expect(start500).toHaveBeenCalledTimes(3);
 
     // 2. Resumable upload HTTP 500 -> NO inline fallback
     const upload500 = vi.fn(async (url: string | URL | Request) => {
@@ -654,7 +661,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
         options: { fetchFn: upload500, isOnline: () => true },
       }),
     ).rejects.toMatchObject({ code: "unknown" });
-    expect(upload500).toHaveBeenCalledTimes(4); // two start + upload attempts, ZERO generateContent!
+    expect(upload500).toHaveBeenCalledTimes(6); // three start + upload attempts, ZERO generateContent!
 
     // 3. Resumable network error -> NO inline fallback
     const netErr = vi.fn(async () => {
@@ -670,7 +677,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
         options: { fetchFn: netErr, isOnline: () => true },
       }),
     ).rejects.toMatchObject({ code: "unknown" });
-    expect(netErr).toHaveBeenCalledTimes(2);
+    expect(netErr).toHaveBeenCalledTimes(3);
 
     // 4. Resumable upload JSON parse failure -> malformed, NO inline fallback
     const parseErr = vi.fn(async (url: string | URL | Request) => {

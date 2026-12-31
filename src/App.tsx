@@ -1,3 +1,4 @@
+import { GeminiRetryNotice } from "./GeminiRetryNotice";
 import { useEffect, useRef, useState } from "react";
 import type { MetroView } from "./Metronome";
 import { seed, today, useRows, useSetting } from "./data";
@@ -98,6 +99,7 @@ export default function App() {
           </button>
         </header>
         <main>
+          <GeminiRetryNotice />
           <PwaUpdates />
           {error && (
             <p role="alert" className="notice">

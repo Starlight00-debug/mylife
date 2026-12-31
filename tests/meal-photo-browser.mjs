@@ -20,6 +20,16 @@ try {
       requests.push(route.request());
       if (requests.length === 1)
         return route.fulfill({ status: 429, json: {} });
+      if (requests.length === 2)
+        return route.fulfill({
+          status: 413,
+          json: { error: { status: "INVALID_ARGUMENT" } },
+        });
+      if (requests.length === 3)
+        return route.fulfill({
+          status: 503,
+          json: { error: { status: "UNAVAILABLE" } },
+        });
       const text = JSON.stringify({
         isFood: true,
         items: [
@@ -90,7 +100,7 @@ try {
       await img.decode();
       return [img.naturalWidth, img.naturalHeight];
     }, image.data),
-    [640, 1280],
+    [512, 1024],
   );
   const records = (store) =>
     page.evaluate(
@@ -126,6 +136,20 @@ try {
   await button("다시 시도").evaluate(twice);
   await page.getByLabel("음식 1 이름", { exact: true }).fill("현미밥");
   const counts = { analysis: requests.length - 1 };
+  const reduced = requests[2].postDataJSON().contents[0].parts[1].inlineData;
+  assert.deepEqual(
+    await page.evaluate(async (data) => {
+      const img = new Image();
+      img.src = "data:image/jpeg;base64," + data;
+      await img.decode();
+      return [img.naturalWidth, img.naturalHeight];
+    }, reduced.data),
+    [384, 768],
+  );
+  assert.equal(
+    requests[3].postDataJSON().contents[0].parts[1].inlineData.data,
+    reduced.data,
+  );
   assert.equal((await records("meals")).length, 0);
   assert(
     await page.evaluate(() => document.documentElement.scrollWidth <= 390),
@@ -149,7 +173,7 @@ try {
   await page.getByAltText("식단 사진").waitFor();
   await button("식단 저장").evaluate(twice);
   await button("식단 저장").waitFor({ state: "detached" });
-  assert.deepEqual(counts, { analysis: 1 });
+  assert.deepEqual(counts, { analysis: 3 });
   const saved = await records("meals");
   assert.equal(saved.length, 2);
   const apple = saved.find((row) => row.items[0].name === "사과");

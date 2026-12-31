@@ -1,4 +1,9 @@
 import {
+  IncompleteGeminiStream,
+  InvalidGeminiStream,
+  readGeminiStream,
+} from "./gemini-stream";
+import {
   base,
   db,
   deleteLocalSecret,
@@ -71,6 +76,8 @@ export class GeminiError extends Error {
   phase?: string;
   network = false;
   googleCode?: string;
+  browserError?: string;
+  attemptSummary?: string;
   constructor(code: GeminiErrorCode, status?: number) {
     super(GEMINI_ERROR_MESSAGES[code]);
     this.name = "GeminiError";
@@ -106,6 +113,8 @@ export interface GeminiContent {
 export interface GeminiClientOptions {
   fetchFn?: typeof fetch;
   pollIntervalMs?: number;
+  attemptTimeoutMs?: number;
+  signal?: AbortSignal;
   maxPollAttempts?: number;
   isOnline?: () => boolean;
   database?: MyLifeDB;
@@ -302,7 +311,6 @@ export function classifyHttpError(
       phase,
       googleCode: readGoogleErrorCode(bodyText),
     });
-    error.message = describeGeminiFailure(error);
     return error;
   };
   const lower = bodyText.toLowerCase();
@@ -409,6 +417,19 @@ export function isAudioFormatRejection(
   );
 }
 
+const BROWSER_ERRORS = new Set([
+  "TypeError",
+  "AbortError",
+  "NetworkError",
+  "TimeoutError",
+  "NotReadableError",
+  "SecurityError",
+]);
+function safeBrowserError(error: unknown) {
+  const name = error instanceof Error ? error.name : "";
+  return BROWSER_ERRORS.has(name) ? name : undefined;
+}
+
 async function safeFetch(
   fetchFn: typeof fetch,
   url: string,
@@ -417,17 +438,20 @@ async function safeFetch(
   phase = "연결",
 ): Promise<Response> {
   checkOnline(options);
+  options?.signal?.throwIfAborted();
   try {
     return await fetchFn(url, {
       ...init,
       cache: "no-store",
       redirect: "error",
+      signal: options?.signal,
     });
-  } catch {
+  } catch (error) {
     const online = isOnlineNow(options);
     throw Object.assign(new GeminiError(online ? "unknown" : "offline"), {
       phase,
       network: online,
+      browserError: safeBrowserError(error),
     });
   }
 }
@@ -441,6 +465,7 @@ async function deleteUploadedFileBestEffort(
     await fetchFn(`${GEMINI_API_BASE}/v1beta/${fileName}`, {
       method: "DELETE",
       headers: { "x-goog-api-key": apiKey },
+      signal: AbortSignal.timeout(3000),
     });
   } catch {
     /* Best-effort cleanup: ignore deletion failures. */
@@ -730,13 +755,24 @@ async function sendGeminiRequestOnce(
         parts: [{ text: params.systemInstruction }],
       };
     }
-    if (params.generationConfig) {
-      requestBody.generationConfig = params.generationConfig;
+    const knownThinkingModel =
+      model === DEFAULT_GEMINI_MODEL || model === "gemini-3.8-flash";
+    if (params.generationConfig || knownThinkingModel) {
+      requestBody.generationConfig = {
+        ...(knownThinkingModel
+          ? {
+              thinkingConfig: {
+                thinkingLevel: params.feature === "piano" ? "MEDIUM" : "LOW",
+              },
+            }
+          : {}),
+        ...params.generationConfig,
+      };
     }
 
     const res = await safeFetch(
       fetchFn,
-      `${GEMINI_API_BASE}/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      `${GEMINI_API_BASE}/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
       {
         method: "POST",
         headers: {
@@ -757,13 +793,48 @@ async function sendGeminiRequestOnce(
         throw new GeminiFormatRejectedError(res.status, errText, "분석 요청");
       throw classifyHttpError(res.status, errText, "분석 요청");
     }
-    let json: unknown;
-    try {
-      json = await res.json();
-    } catch {
-      throw new GeminiError("malformed");
+    if (!res.headers.get("content-type")?.includes("text/event-stream")) {
+      // Some HTTP intermediaries deliver a single GenerateContentResponse.
+      try {
+        return extractGeminiResponseText(await res.json());
+      } catch (error) {
+        if (error instanceof GeminiError) throw error;
+        throw new GeminiError("malformed");
+      }
     }
-    return extractGeminiResponseText(json);
+    let text = "";
+    try {
+      if (!res.body) throw new IncompleteGeminiStream();
+      await readGeminiStream(res.body, (chunk) => {
+        const candidate = chunk.candidates?.[0];
+        if (
+          chunk.promptFeedback?.blockReason ||
+          (candidate?.finishReason &&
+            BLOCKED_REASONS.has(candidate.finishReason))
+        ) {
+          throw new GeminiError("blocked");
+        }
+        if (candidate?.finishReason === "MAX_TOKENS")
+          throw new GeminiError("malformed");
+        for (const part of candidate?.content?.parts ?? []) {
+          if (!part.thought && typeof part.text === "string") text += part.text;
+        }
+      });
+      if (!text.trim()) throw new GeminiError("malformed");
+      return text.trim();
+    } catch (error) {
+      if (error instanceof GeminiError) throw error;
+      const phase = "응답 스트림";
+      if (error instanceof InvalidGeminiStream)
+        throw Object.assign(new GeminiError("malformed", res.status), {
+          phase,
+        });
+      throw Object.assign(new GeminiError("unknown", res.status), {
+        phase,
+        network: true,
+        browserError: safeBrowserError(error) ?? "IncompleteStream",
+      });
+    }
   } finally {
     if (uploadedFileName)
       await deleteUploadedFileBestEffort(uploadedFileName, key, fetchFn);
@@ -787,18 +858,22 @@ function updateRetries(change: number) {
 }
 
 export function describeGeminiFailure(error: GeminiError, phase = "분석 요청") {
-  const cause = error.network
-    ? "Gemini에 연결하지 못했습니다."
-    : error.code === "unknown" && error.status === 400
-      ? "Gemini가 입력 또는 요청 설정을 거부했습니다."
-      : error.code === "unknown" && (error.status ?? 0) >= 500
-        ? "Gemini 서버에서 일시적인 오류가 발생했습니다."
-        : error.message;
+  const cause =
+    error.phase === "앱 전환" || error.browserError === "TimeoutError"
+      ? error.message
+      : error.network
+        ? "Gemini에 연결하지 못했습니다."
+        : error.code === "unknown" && error.status === 400
+          ? "Gemini가 입력 또는 요청 설정을 거부했습니다."
+          : error.code === "unknown" && (error.status ?? 0) >= 500
+            ? "Gemini 서버에서 일시적인 오류가 발생했습니다."
+            : error.message;
   return [
     error.phase ?? phase,
     error.status ? `HTTP ${error.status}` : "HTTP 응답 없음",
     error.googleCode,
     cause,
+    error.attemptSummary,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -810,20 +885,73 @@ export async function sendGeminiRequest(
   const model = normalizeGeminiModel(
     params.model ?? (await getGeminiModel(params.options?.database ?? db)),
   );
+  const attempts: string[] = [];
   let retrying = false;
   let currentModel = model;
+  let interrupt: (() => void) | undefined;
+  let backgrounded = false;
+  function onHidden() {
+    backgrounded = true;
+    interrupt?.();
+  }
+  function onVisibility() {
+    if (document.visibilityState === "hidden") onHidden();
+  }
+  if (typeof document !== "undefined")
+    document.addEventListener("visibilitychange", onVisibility);
+  if (typeof window !== "undefined")
+    window.addEventListener("pagehide", onHidden);
+  const backgroundFailure = () =>
+    Object.assign(new GeminiError("offline"), {
+      phase: "앱 전환",
+      browserError: "AbortError",
+      message: "앱이 백그라운드로 이동해 요청을 중지했습니다.",
+    });
   try {
     for (let attempt = 0; ; attempt++) {
+      const started = performance.now();
+      const controller = new AbortController();
+      let timer: ReturnType<typeof setTimeout> | undefined;
       try {
-        return await sendGeminiRequestOnce({ ...params, model: currentModel });
+        if (backgrounded) throw backgroundFailure();
+        const cancelled = new Promise<never>((_, reject) => {
+          interrupt = () => {
+            reject(backgroundFailure());
+            controller.abort();
+          };
+          timer = setTimeout(() => {
+            reject(
+              Object.assign(new GeminiError("unknown"), {
+                phase: "응답 대기",
+                network: true,
+                browserError: "TimeoutError",
+                message: "Gemini 응답 제한 시간이 지났습니다.",
+              }),
+            );
+            controller.abort();
+          }, params.options?.attemptTimeoutMs ?? 45000);
+        });
+        return await Promise.race([
+          sendGeminiRequestOnce({
+            ...params,
+            model: currentModel,
+            options: { ...params.options, signal: controller.signal },
+          }),
+          cancelled,
+        ]);
       } catch (error) {
         if (!(error instanceof GeminiError)) throw error;
+        attempts.push(
+          `${((performance.now() - started) / 1000).toFixed(1)}초${error.browserError ? ` ${error.browserError}` : error.status ? ` HTTP ${error.status}` : ""}`,
+        );
         const transient =
           error.network ||
           ((error.status ?? 0) >= 500 && (error.status ?? 0) < 600);
-        const overloaded =
-          error.status === 503 || error.googleCode === "UNAVAILABLE";
-        if (transient && attempt < 2) {
+        const alternateEligible =
+          error.network ||
+          error.status === 503 ||
+          error.googleCode === "UNAVAILABLE";
+        if (!backgrounded && transient && attempt < 2) {
           if (!retrying) updateRetries(1);
           retrying = true;
           await new Promise((resolve) =>
@@ -831,18 +959,30 @@ export async function sendGeminiRequest(
           );
           continue;
         }
-        if (overloaded && attempt === 2) {
+        if (!backgrounded && alternateEligible && attempt === 2) {
           currentModel =
             model === "gemini-3.8-flash"
               ? DEFAULT_GEMINI_MODEL
               : "gemini-3.8-flash";
           continue;
         }
-        if (!error.status) error.message = describeGeminiFailure(error);
-        throw error;
+        const failure =
+          backgrounded && error.phase !== "앱 전환"
+            ? backgroundFailure()
+            : error;
+        failure.attemptSummary = `${attempts.length}회 (${attempts.join(", ")})`;
+        failure.message = describeGeminiFailure(failure);
+        throw failure;
+      } finally {
+        clearTimeout(timer);
+        interrupt = undefined;
       }
     }
   } finally {
+    if (typeof document !== "undefined")
+      document.removeEventListener("visibilitychange", onVisibility);
+    if (typeof window !== "undefined")
+      window.removeEventListener("pagehide", onHidden);
     if (retrying) updateRetries(-1);
   }
 }

@@ -1,4 +1,4 @@
-import { chromium } from "@playwright/test";
+import { chromium, webkit } from "@playwright/test";
 import { createServer } from "vite";
 import assert from "node:assert/strict";
 
@@ -6,7 +6,8 @@ const server = await createServer({
   server: { host: "127.0.0.1", port: 4347 },
 });
 await server.listen();
-const browser = await chromium.launch();
+const engine = process.env.MEAL_BROWSER === "webkit" ? webkit : chromium;
+const browser = await engine.launch();
 try {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -44,8 +45,23 @@ try {
           },
         ],
       });
+      const split = Math.floor(text.length / 2);
+      const frames = [text.slice(0, split), text.slice(split)].map(
+        (piece, i) =>
+          "data: " +
+          JSON.stringify({
+            candidates: [
+              {
+                finishReason: i ? "STOP" : undefined,
+                content: { parts: [{ text: piece }] },
+              },
+            ],
+          }) +
+          "\n\n",
+      );
       await route.fulfill({
-        json: { candidates: [{ content: { parts: [{ text }] } }] },
+        contentType: "text/event-stream",
+        body: frames.join(""),
       });
     },
   );
@@ -179,7 +195,7 @@ try {
   const apple = saved.find((row) => row.items[0].name === "사과");
   assert.equal(apple.photoId, null);
   assert.equal(apple.items[0].kcal, 123);
-  console.log("Chromium meal photo flow passed");
+  console.log(`${engine.name()} meal photo SSE flow passed`);
 } finally {
   await browser.close();
   await server.close();

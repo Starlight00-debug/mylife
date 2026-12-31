@@ -26,11 +26,11 @@ const results = {
 // Verify built service worker excludes Gemini API from caching
 const swContent = await fs.readFile("dist/sw.js", "utf8");
 assert.ok(
-  swContent.includes("generativelanguage") && swContent.includes("NetworkOnly"),
-  "dist/sw.js must register NetworkOnly for generativelanguage.googleapis.com",
+  !swContent.includes("generativelanguage"),
+  "dist/sw.js must leave generativelanguage.googleapis.com untouched",
 );
 results.checks.push(
-  "Service Worker build: dist/sw.js explicitly uses NetworkOnly for generativelanguage.googleapis.com",
+  "Service Worker build: dist/sw.js does not route generativelanguage.googleapis.com",
 );
 
 const browser = await chromium.launch({ headless: true });
@@ -636,7 +636,7 @@ try {
   assert.equal(geminiRequests.length, beforeChat + 1);
   // Verify R8 (used updated model gemini-3.8-flash) AND R5(b) (practiceId NOT overwritten to null!)
   assert.ok(
-    geminiRequests.at(-1).url.includes("models/gemini-3.8-flash:generateContent"),
+    geminiRequests.at(-1).url.includes("models/gemini-3.8-flash:streamGenerateContent"),
     `Expected follow-up to use updated model gemini-3.8-flash, got ${geminiRequests.at(-1).url}`,
   );
   await page.getByText("✓ 연습 기록에 연결됨", { exact: true }).waitFor();

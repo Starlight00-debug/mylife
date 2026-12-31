@@ -36,23 +36,6 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,png,svg,ico}"],
         navigateFallback: "/mylife/index.html",
         cleanupOutdatedCaches: true,
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/generativelanguage\.googleapis\.com\//i,
-            method: "GET",
-            handler: "NetworkOnly",
-          },
-          {
-            urlPattern: /^https:\/\/generativelanguage\.googleapis\.com\//i,
-            method: "POST",
-            handler: "NetworkOnly",
-          },
-          {
-            urlPattern: /^https:\/\/generativelanguage\.googleapis\.com\//i,
-            method: "DELETE",
-            handler: "NetworkOnly",
-          },
-        ],
       },
     }),
   ],

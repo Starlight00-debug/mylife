@@ -374,7 +374,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
     expect(res).toEqual(sampleResult);
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe(
-      `https://generativelanguage.googleapis.com/v1beta/models/${DEFAULT_GEMINI_MODEL}:generateContent`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${DEFAULT_GEMINI_MODEL}:streamGenerateContent?alt=sse`,
     );
     expect(calls[0].url).not.toContain(key);
     expect(calls[0].url).not.toContain("key=");
@@ -458,7 +458,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
             { status: 200, headers: { "Content-Type": "application/json" } },
           );
         }
-        if (u.includes(":generateContent")) {
+        if (u.includes(":streamGenerateContent")) {
           const body = JSON.parse(String(init?.body));
           expect(body.contents[0].parts[1]).toEqual({
             fileData: {
@@ -492,7 +492,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
       "POST https://generativelanguage.googleapis.com/upload/v1beta/files?upload_id=session-1",
       "GET https://generativelanguage.googleapis.com/v1beta/files/resumable-123",
       "GET https://generativelanguage.googleapis.com/v1beta/files/resumable-123",
-      `POST https://generativelanguage.googleapis.com/v1beta/models/${DEFAULT_GEMINI_MODEL}:generateContent`,
+      `POST https://generativelanguage.googleapis.com/v1beta/models/${DEFAULT_GEMINI_MODEL}:streamGenerateContent?alt=sse`,
       "DELETE https://generativelanguage.googleapis.com/v1beta/files/resumable-123",
     ]);
     for (const c of calls) {
@@ -573,7 +573,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
           // Simulate browser unable to read x-goog-upload-url due to CORS header omission
           return new Response(null, { status: 200 });
         }
-        if (u.includes(":generateContent")) {
+        if (u.includes(":streamGenerateContent")) {
           const body = JSON.parse(String(init?.body));
           expect(body.contents[0].parts[1].inlineData.mimeType).toBe(
             "audio/wav",
@@ -595,7 +595,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
     expect(res.summary).toBe(sampleResult.summary);
     expect(calls).toEqual([
       "https://generativelanguage.googleapis.com/upload/v1beta/files",
-      `https://generativelanguage.googleapis.com/v1beta/models/${DEFAULT_GEMINI_MODEL}:generateContent`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${DEFAULT_GEMINI_MODEL}:streamGenerateContent?alt=sse`,
     ]);
 
     // > 60 MB with missing x-goog-upload-url -> size error (never attempts inlineData)
@@ -677,7 +677,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
         options: { fetchFn: netErr, isOnline: () => true },
       }),
     ).rejects.toMatchObject({ code: "unknown" });
-    expect(netErr).toHaveBeenCalledTimes(3);
+    expect(netErr).toHaveBeenCalledTimes(4);
 
     // 4. Resumable upload JSON parse failure -> malformed, NO inline fallback
     const parseErr = vi.fn(async (url: string | URL | Request) => {
@@ -960,7 +960,7 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
     });
     expect(withMedia.sentWithMedia).toBe(true);
     expect(String(chatFetch.mock.calls[0][0])).toContain(
-      "models/gemini-3.8-flash:generateContent",
+      "models/gemini-3.8-flash:streamGenerateContent",
     );
 
     const textOnly = await askPianoFollowUp({
@@ -975,13 +975,13 @@ describe("Gemini API client: D3 resumable/fallback/m4a-retry & R7/R9 error/clean
     });
     expect(textOnly.sentWithMedia).toBe(false);
     expect(String(chatFetch.mock.calls[1][0])).toContain(
-      "models/gemini-3.5-flash-lite:generateContent",
+      "models/gemini-3.5-flash-lite:streamGenerateContent",
     );
   });
 });
 
 describe("D2 & Security: draft persistence, prioritized 10-cap eviction, QuotaExceededError, migration", () => {
-  it("excludes localSecrets and recordings (including pending drafts) from JSON export, and configures SW NetworkOnly", async () => {
+  it("excludes localSecrets and recordings (including pending drafts) from JSON export, and bypasses SW routing for Gemini", async () => {
     const d = makeDb();
     const key = syntheticApiKey();
     const uniqueRecordingMarker = "UNIQUE_RECORDING_BINARY_PAYLOAD_MARKER_999";
@@ -1027,8 +1027,8 @@ describe("D2 & Security: draft persistence, prioritized 10-cap eviction, QuotaEx
     expect(localDate(nearMidnightLocal)).toBe("2026-12-20");
 
     const viteCfg = readFileSync("vite.config.ts", "utf8");
-    expect(viteCfg).toContain("generativelanguage");
-    expect(viteCfg).toContain("NetworkOnly");
+    expect(viteCfg).not.toContain("generativelanguage");
+    expect(viteCfg).not.toContain("runtimeCaching");
   });
 
   it("D2: prioritizes evicting oldest ANALYZED recordings before unanalyzed drafts when exceeding 10 recordings", async () => {

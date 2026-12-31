@@ -154,7 +154,7 @@ describe("Shared AI module (src/ai.ts): feature-independent key, model, consent 
       string,
       RequestInit,
     ];
-    expect(reqUrl).toContain(`models/${DEFAULT_GEMINI_MODEL}:generateContent`);
+    expect(reqUrl).toContain(`models/${DEFAULT_GEMINI_MODEL}:streamGenerateContent`);
     expect(reqUrl).not.toContain(key);
     expect(
       ((reqInit.headers ?? {}) as Record<string, string>)["x-goog-api-key"],
@@ -208,5 +208,115 @@ describe("Shared AI module (src/ai.ts): feature-independent key, model, consent 
     expect(() =>
       extractGeminiResponseText({ promptFeedback: { blockReason: "SAFETY" } }),
     ).toThrow(GeminiError);
+  });
+});
+
+function streamed(events: object[], truncate = false) {
+  const frames = events
+    .map((event) => "data: " + JSON.stringify(event) + "\r\n\r\n")
+    .join("");
+  const bytes = new TextEncoder().encode(frames);
+  return new Response(
+    new ReadableStream<Uint8Array>({
+      start(controller) {
+        // Split every byte to exercise event and multibyte text boundaries.
+        for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
+        if (truncate) controller.error(new TypeError("synthetic interruption"));
+        else controller.close();
+      },
+    }),
+    { headers: { "Content-Type": "text/event-stream" } },
+  );
+}
+const part = (text: string, finishReason?: string) => ({
+  candidates: [{ finishReason, content: { parts: [{ text }] } }],
+});
+
+describe("Gemini streaming transport", () => {
+  async function setup(fetchFn: typeof fetch, attemptTimeoutMs = 45000) {
+    const database = makeDb();
+    await grantAiConsent("meal", database);
+    return {
+      feature: "meal" as const,
+      apiKey: syntheticApiKey(),
+      contents: [{ role: "user" as const, parts: [{ text: "사진 분석" }] }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: { type: "OBJECT" },
+      },
+      options: { database, fetchFn, attemptTimeoutMs },
+    };
+  }
+
+  it("collects structured JSON across split SSE chunks", async () => {
+    const fetchFn = vi.fn(
+      async (_url: string | URL | Request, _init?: RequestInit) =>
+        streamed([part('{"text":"'), part('한글"}', "STOP")]),
+    );
+    const params = await setup(fetchFn);
+    expect(JSON.parse(await sendGeminiRequest(params))).toEqual({
+      text: "한글",
+    });
+    const [url, init] = fetchFn.mock.calls[0];
+    expect(String(url)).toContain(":streamGenerateContent?alt=sse");
+    expect(JSON.parse(String(init?.body)).generationConfig).toMatchObject({
+      responseMimeType: "application/json",
+      thinkingConfig: { thinkingLevel: "LOW" },
+    });
+  });
+
+  it("uses the alternate model on the last attempt after fetch failures", async () => {
+    const fetchFn = vi.fn(async (url: string | URL | Request) => {
+      if (!String(url).includes("gemini-3.8-flash"))
+        throw new TypeError("synthetic error");
+      return streamed([part("{}", "STOP")]);
+    });
+    expect(await sendGeminiRequest(await setup(fetchFn))).toBe("{}");
+    expect(fetchFn).toHaveBeenCalledTimes(4);
+  });
+
+  it("times out an unresponsive fetch and reports all attempts without raw messages", async () => {
+    const fetchFn = vi.fn(
+      async (_url: string | URL | Request, init?: RequestInit) =>
+        new Promise<Response>((_, reject) =>
+          init?.signal?.addEventListener(
+            "abort",
+            () => reject(init.signal?.reason),
+            { once: true },
+          ),
+        ),
+    );
+    await expect(sendGeminiRequest(await setup(fetchFn, 12))).rejects.toThrow(
+      /응답 제한 시간.*4회.*TimeoutError/,
+    );
+    expect(fetchFn).toHaveBeenCalledTimes(4);
+  });
+
+  it.each([false, true])(
+    "retries a truncated stream (read error: %s) without saving partial text",
+    async (readError) => {
+      const fetchFn = vi.fn(async () =>
+        streamed([part('{"ok":true}', "STOP")]),
+      );
+      fetchFn.mockResolvedValueOnce(streamed([part('{"partial":')], readError));
+      expect(await sendGeminiRequest(await setup(fetchFn))).toBe('{"ok":true}');
+      expect(fetchFn).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("stops retrying and reports backgrounding distinctly", async () => {
+    const fakeDocument = Object.assign(new EventTarget(), {
+      visibilityState: "visible",
+    });
+    vi.stubGlobal("document", fakeDocument);
+    const fetchFn = vi.fn(async () => {
+      fakeDocument.visibilityState = "hidden";
+      fakeDocument.dispatchEvent(new Event("visibilitychange"));
+      return streamed([part("{}", "STOP")]);
+    });
+    await expect(sendGeminiRequest(await setup(fetchFn))).rejects.toThrow(
+      /앱 전환.*1회.*AbortError/,
+    );
+    expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 });

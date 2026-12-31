@@ -1,3 +1,4 @@
+import LiveTalk from "./LiveTalk";
 import { useEffect, useState } from "react";
 import { setSetting, today, useRows, useSetting } from "./data";
 import { Card, Field } from "./ui";
@@ -519,6 +520,7 @@ export default function Language({
 }) {
   const pending = usePendingCount();
   const [showPending, setShowPending] = useState(false);
+  const [showLive, setShowLive] = useState(false);
   const saved = useSetting("language", "ja");
   const [selected, select] = useState(review ? "ja" : undefined);
   const lang = selected ?? saved;
@@ -530,6 +532,15 @@ export default function Language({
     void setSetting(key, value).catch(() => setFailed(true));
   }
   const [mode, setMode] = useState(review ? "카드" : "여행 문장");
+  if (showLive)
+    return (
+      <div className="language">
+        <LiveTalk
+          initial={lang === "en" ? "en" : "ja"}
+          back={() => setShowLive(false)}
+        />
+      </div>
+    );
   return (
     <div className="language">
       <p className="eyebrow">DAILY LANGUAGE</p>
@@ -551,6 +562,13 @@ export default function Language({
           </button>
         ))}
       </div>
+      <button
+        className="answer quiet"
+        type="button"
+        onClick={() => setShowLive(true)}
+      >
+        실시간 회화 시험
+      </button>
       {failed && <p role="alert">언어 설정을 저장하지 못했어요.</p>}
       {(pending > 0 || showPending) && (
         <button

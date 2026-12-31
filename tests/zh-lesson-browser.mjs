@@ -19,6 +19,13 @@ try {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => {
     window.starts = [];
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copiedZhTalk = text;
+        },
+      },
+    });
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (when = 0) {
       window.starts.push({
@@ -31,11 +38,19 @@ try {
   });
 
   let correctionCalls = 0;
-  await page.route("https://generativelanguage.googleapis.com/**", (route) => {
+  await page.route("https://generativelanguage.googleapis.com/**", async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === "/v1beta/auth_tokens")
       return route.fulfill({ json: { name: "auth_tokens/test-zh" } });
     correctionCalls++;
+    // Fail the first attempt (across all 4 fallback models) to verify retry preserves transcript.
+    if (correctionCalls <= 4) {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      return route.fulfill({
+        status: 429,
+        json: { error: { status: "RESOURCE_EXHAUSTED" } },
+      });
+    }
     const payload = {
       candidates: [
         {
@@ -51,6 +66,11 @@ try {
                       reading: "qǐng gěi wǒ yì bēi bīng shuǐ.",
                       reason: "请给我를 쓰면 더 공손한 부탁이 됩니다.",
                     },
+                  ],
+                  // Deliberately omit index 2 to verify partial translation still shows received items & corrections.
+                  translations: [
+                    { index: 0, ko: "물 주세요." },
+                    { index: 1, ko: "네, 잠시만 기다려 주세요." },
                   ],
                 }),
               },
@@ -222,10 +242,28 @@ try {
     serverContent: {
       inputTranscription: { text: "我要水" },
       outputTranscription: { text: "好的，请稍等。" },
+      turnComplete: true,
+    },
+  });
+  send({
+    serverContent: {
+      inputTranscription: { text: "谢谢" },
+      turnComplete: true,
     },
   });
   await expect(page.getByText("我要水", { exact: true })).toBeVisible();
+  await expect(page.getByText("谢谢", { exact: true })).toBeVisible();
+  // No translation during active call
+  await expect(page.locator(".talk-translation")).toHaveCount(0);
   await button("통화 끝내기").click();
+  await expect(
+    page.getByText("번역과 교정을 만들고 있어요…", { exact: true }),
+  ).toBeVisible();
+  // After failure, transcript remains visible and retry button fetches both translations & corrections.
+  await expect(page.getByRole("alert")).toContainText("HTTP 429");
+  await expect(page.getByText("我要水", { exact: true })).toBeVisible();
+  await expect(page.getByText("好的，请稍等。", { exact: true })).toBeVisible();
+  await button("교정 다시 시도").click();
   await expect(page.getByText("请给我一杯冰水。", { exact: true })).toBeVisible();
   await expect(
     page.getByText("qǐng gěi wǒ yì bēi bīng shuǐ.", { exact: true }),
@@ -233,7 +271,20 @@ try {
   await expect(
     page.getByText("请给我를 쓰면 더 공손한 부탁이 됩니다.", { exact: true }),
   ).toBeVisible();
-  assert.equal(correctionCalls, 1);
+  await expect(page.locator(".talk-translation")).toHaveCount(2);
+  await expect(page.locator(".talk-line").nth(0)).toContainText("물 주세요.");
+  await expect(page.locator(".talk-line").nth(1)).toContainText(
+    "네, 잠시만 기다려 주세요.",
+  );
+  await expect(page.locator(".talk-line").nth(2)).toContainText("谢谢");
+  await button("통화 글과 교정 복사").click();
+  const copiedZh = await page.evaluate(() => window.copiedZhTalk);
+  assert(
+    copiedZh.includes("나: 我要水\n물 주세요.") &&
+      copiedZh.includes("AI: 好的，请稍等。\n네, 잠시만 기다려 주세요.") &&
+      copiedZh.includes("请给我一杯冰水。"),
+  );
+  assert.equal(correctionCalls, 5);
 
   // Verify zero DB records written for Chinese lessons or free talk
   const dbCounts = await page.evaluate(

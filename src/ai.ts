@@ -150,6 +150,7 @@ export interface GeminiRequestParams {
   systemInstruction?: string;
   contents: GeminiContent[];
   generationConfig?: Record<string, unknown>;
+  allowTruncated?: boolean;
   onResponseModel?: (model: string) => void;
   media?: GeminiMediaAttachment | null;
   options?: GeminiClientOptions;
@@ -882,7 +883,10 @@ async function sendGeminiRequestOnce(
         ) {
           throw new GeminiError("blocked");
         }
-        if (candidate?.finishReason === "MAX_TOKENS")
+        if (
+          candidate?.finishReason === "MAX_TOKENS" &&
+          !params.allowTruncated
+        )
           throw new GeminiError("malformed");
         for (const part of candidate?.content?.parts ?? []) {
           if (!part.thought && typeof part.text === "string") text += part.text;

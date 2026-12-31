@@ -9,7 +9,7 @@ import {
 import GeminiSettings from "./GeminiSettings";
 import { EN_TOPICS } from "./lang-data/en-topics";
 import {
-  requestLiveCorrections,
+  requestLiveReview,
   type LiveCorrection,
   type LiveLine,
 } from "./live-corrections";
@@ -140,6 +140,9 @@ export default function LiveTalk({
   const [seconds, setSeconds] = useState(0);
   const [notice, setNotice] = useState("");
   const [transcript, setTranscript] = useState<LiveLine[]>([]);
+  const [translations, setTranslations] = useState<
+    Readonly<Record<number, string>>
+  >({});
   const [corrections, setCorrections] = useState<LiveCorrection[]>();
   const [correcting, setCorrecting] = useState(false);
   const [correctionError, setCorrectionError] = useState("");
@@ -186,15 +189,23 @@ export default function LiveTalk({
     return () => clearInterval(timer);
   }, [started]);
 
+  const wantsTranslations = lang === "ja" || lang === "zh";
+
   async function correct(snapshot: LiveLine[]) {
     if (request.current || !active.current) return;
-    if (!snapshot.some((line) => line.speaker === "user" && line.text.trim())) {
+    const hasInput = wantsTranslations
+      ? snapshot.some((line) => line.text.trim())
+      : snapshot.some((line) => line.speaker === "user" && line.text.trim());
+    if (!hasInput) {
       setCorrections([]);
+      setTranslations({});
       return;
     }
     if (document.visibilityState === "hidden") {
       setCorrectionError(
-        "앱으로 돌아왔어요. 통화 글을 바탕으로 교정을 다시 요청할 수 있어요.",
+        wantsTranslations
+          ? "앱으로 돌아왔어요. 통화 글을 바탕으로 번역과 교정을 다시 요청할 수 있어요."
+          : "앱으로 돌아왔어요. 통화 글을 바탕으로 교정을 다시 요청할 수 있어요.",
       );
       return;
     }
@@ -203,16 +214,21 @@ export default function LiveTalk({
     setCorrecting(true);
     setCorrectionError("");
     try {
-      const result = await requestLiveCorrections(lang, snapshot, {
+      const result = await requestLiveReview(lang, snapshot, {
         signal: controller.signal,
       });
-      if (active.current && !controller.signal.aborted) setCorrections(result);
+      if (active.current && !controller.signal.aborted) {
+        setCorrections(result.corrections);
+        setTranslations(result.translations);
+      }
     } catch (error) {
       if (active.current && !controller.signal.aborted) {
         setCorrectionError(
           error instanceof GeminiError
             ? error.message
-            : "교정을 가져오지 못했어요.",
+            : wantsTranslations
+              ? "번역과 교정을 가져오지 못했어요."
+              : "교정을 가져오지 못했어요.",
         );
       }
     } finally {
@@ -234,6 +250,7 @@ export default function LiveTalk({
     setSeconds(0);
     setNotice("");
     setCopyNotice("");
+    setTranslations({});
     setCorrections(undefined);
     setCorrectionError("");
     setStatus("connecting");
@@ -295,7 +312,11 @@ export default function LiveTalk({
 
   async function copy() {
     const conversation = transcript
-      .map((line) => `${line.speaker === "user" ? "나" : "AI"}: ${line.text}`)
+      .map((line, index) => {
+        const original = `${line.speaker === "user" ? "나" : "AI"}: ${line.text}`;
+        const translated = free ? translations[index] : undefined;
+        return translated ? `${original}\n${translated}` : original;
+      })
       .join("\n");
     const feedback = corrections
       ?.map((item) =>
@@ -319,10 +340,15 @@ export default function LiveTalk({
     !!lessonStep(lesson) &&
     (status === "listening" || status === "speaking");
   const talk = transcript.map((line, index) => (
-    <p key={index} style={{ overflowWrap: "anywhere" }}>
-      <strong>{line.speaker === "user" ? "내 말" : "AI 말"}</strong>{" "}
-      <span lang={lesson ? undefined : lang}>{line.text}</span>
-    </p>
+    <div key={index} className="talk-line">
+      <p style={{ overflowWrap: "anywhere" }}>
+        <strong>{line.speaker === "user" ? "내 말" : "AI 말"}</strong>{" "}
+        <span lang={lesson ? undefined : lang}>{line.text}</span>
+      </p>
+      {free && translations[index] && (
+        <p className="talk-translation">{translations[index]}</p>
+      )}
+    </div>
   ));
 
   return (
@@ -353,6 +379,7 @@ export default function LiveTalk({
                 showLesson(undefined);
                 lines.current = [];
                 setTranscript([]);
+                setTranslations({});
                 setCorrections(undefined);
                 setCorrectionError("");
                 setCopyNotice("");
@@ -478,7 +505,13 @@ export default function LiveTalk({
           {talk}
         </>
       )}
-      {correcting && <p role="status">고칠 표현을 확인하고 있어요…</p>}
+      {correcting && (
+        <p role="status">
+          {wantsTranslations
+            ? "번역과 교정을 만들고 있어요…"
+            : "고칠 표현을 확인하고 있어요…"}
+        </p>
+      )}
       {correctionError && (
         <>
           <p role="alert">

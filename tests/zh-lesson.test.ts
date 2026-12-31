@@ -6,7 +6,11 @@ import { base, MyLifeDB } from "../src/data";
 import { EN_TOPICS } from "../src/lang-data/en-topics";
 import { JA_PHRASES } from "../src/lang-data/ja-phrases";
 import { ZH_PHRASE_CATEGORIES, ZH_PHRASES } from "../src/lang-data/zh-phrases";
-import { requestLiveCorrections } from "../src/live-corrections";
+import {
+  parseLiveReviewPayload,
+  requestLiveCorrections,
+  requestLiveReview,
+} from "../src/live-corrections";
 import {
   advanceLesson,
   lessonGuide,
@@ -468,5 +472,162 @@ describe("Shared live lesson for Chinese", () => {
     await importBackup(text, target);
     const settings = await target.records("settings").toArray();
     expect(settings.find((s) => s.key === "language")?.value).toBe("zh");
+  });
+
+  it("returns indexed per-line translations alongside corrections in a single request for zh and ja, and keeps en unchanged", async () => {
+    const database = makeDb();
+    await saveGeminiApiKey("mock-key", database);
+    await grantAiConsent("language", database);
+
+    // 1. Chinese single request: both ai & user lines translated by index (even out of order)
+    const zhBodies: Record<string, unknown>[] = [];
+    const zhFetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      zhBodies.push(JSON.parse(String(init?.body)));
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              finishReason: "STOP",
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      corrections: [
+                        {
+                          said: "我要水",
+                          better: "请给我一杯冰水。",
+                          reading: "qǐng gěi wǒ yì bēi bīng shuǐ.",
+                          reason: "더 공손한 표현이에요.",
+                        },
+                      ],
+                      translations: [
+                        { index: 1, ko: "네, 잠시만 기다려 주세요." },
+                        { index: 0, ko: "물 주세요." },
+                        { index: 99, ko: "범위 밖 무시" },
+                      ],
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    });
+    const zhReview = await requestLiveReview(
+      "zh",
+      [
+        { speaker: "user", text: "我要水" },
+        { speaker: "ai", text: "好的，请稍等。" },
+      ],
+      { database, fetchFn: zhFetch },
+    );
+    expect(zhFetch).toHaveBeenCalledOnce();
+    expect(
+      JSON.parse(
+        (
+          zhBodies[0].contents as { parts: { text: string }[] }[]
+        )[0].parts[0].text,
+      ),
+    ).toEqual([
+      { index: 0, speaker: "user", text: "我要水" },
+      { index: 1, speaker: "ai", text: "好的，请稍等。" },
+    ]);
+    expect(zhReview.translations).toEqual({
+      0: "물 주세요.",
+      1: "네, 잠시만 기다려 주세요.",
+    });
+    expect(zhReview.corrections).toHaveLength(1);
+
+    // 2. Japanese truncated MAX_TOKENS SSE response preserves corrections and received translations
+    const truncatedJson =
+      '{"corrections":[{"said":"水ください","better":"お水をください。","reading":"おみずをください。","reason":"정중한 표현이에요."}],"translations":[{"index":0,"ko":"물 주세요."},{"index":1,"ko":"네, 여기 있습';
+    const jaFetch = vi.fn(
+      async () =>
+        new Response(
+          `data: ${JSON.stringify({
+            candidates: [
+              {
+                finishReason: "MAX_TOKENS",
+                content: { parts: [{ text: truncatedJson }] },
+              },
+            ],
+          })}\n\n`,
+          { status: 200, headers: { "Content-Type": "text/event-stream" } },
+        ),
+    );
+    const jaReview = await requestLiveReview(
+      "ja",
+      [
+        { speaker: "user", text: "水ください" },
+        { speaker: "ai", text: "はい、どうぞ。" },
+        { speaker: "user", text: "ありがとう" },
+      ],
+      { database, fetchFn: jaFetch },
+    );
+    expect(jaFetch).toHaveBeenCalledOnce();
+    expect(jaReview.corrections).toHaveLength(1);
+    expect(jaReview.translations).toEqual({ 0: "물 주세요." });
+
+    // 3. Broken/missing translations never fail valid corrections
+    const noTrans = parseLiveReviewPayload(
+      JSON.stringify({
+        corrections: [
+          {
+            said: "水ください",
+            better: "お水をください。",
+            reading: "おみずをください。",
+            reason: "정중해요.",
+          },
+        ],
+        translations: "invalid",
+      }),
+      [{ speaker: "user", text: "水ください" }],
+      "ja",
+      true,
+    );
+    expect(noTrans.corrections).toHaveLength(1);
+    expect(noTrans.translations).toEqual({});
+
+    // 4. English keeps original schema without translations and skips AI-only talk
+    const enBodies: Record<string, unknown>[] = [];
+    const enFetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      enBodies.push(JSON.parse(String(init?.body)));
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              finishReason: "STOP",
+              content: { parts: [{ text: JSON.stringify({ corrections: [] }) }] },
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    });
+    expect(
+      await requestLiveReview("en", [{ speaker: "ai", text: "Hi!" }], {
+        database,
+        fetchFn: enFetch,
+      }),
+    ).toEqual({ corrections: [], translations: {} });
+    expect(enFetch).not.toHaveBeenCalled();
+
+    const enReview = await requestLiveReview(
+      "en",
+      [{ speaker: "user", text: "I go yesterday." }],
+      { database, fetchFn: enFetch },
+    );
+    expect(enReview).toEqual({ corrections: [], translations: {} });
+    expect(
+      Object.keys(
+        (
+          enBodies[0].generationConfig as {
+            responseSchema: { properties: Record<string, unknown> };
+          }
+        ).responseSchema.properties,
+      ),
+    ).toEqual(["corrections"]);
   });
 });

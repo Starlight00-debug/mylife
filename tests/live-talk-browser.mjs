@@ -74,22 +74,28 @@ try {
           status: 429,
           json: { error: { status: "RESOURCE_EXHAUSTED" } },
         });
-      const corrections =
+      const review =
         feedbackRequests.length === 5
-          ? [
-              {
-                said: "水ください",
-                better: "お水をください。",
-                reading: "おみずをください。",
-                reason: "정중한 주문 표현이에요.",
-              },
-            ]
-          : [];
+          ? {
+              corrections: [
+                {
+                  said: "水ください",
+                  better: "お水をください。",
+                  reading: "おみずをください。",
+                  reason: "정중한 주문 표현이에요.",
+                },
+              ],
+              translations: [
+                { index: 0, ko: "물 주세요." },
+                { index: 1, ko: "네, 여기 있습니다." },
+              ],
+            }
+          : { corrections: [] };
       const payload = {
         candidates: [
           {
             finishReason: "STOP",
-            content: { parts: [{ text: JSON.stringify({ corrections }) }] },
+            content: { parts: [{ text: JSON.stringify(review) }] },
           },
         ],
       };
@@ -252,8 +258,18 @@ try {
   await expect(
     page.getByText("おみずをください。", { exact: true }),
   ).toBeVisible();
+  await expect(page.locator(".talk-translation")).toHaveCount(2);
+  await expect(page.locator(".talk-line").nth(0)).toContainText("물 주세요.");
+  await expect(page.locator(".talk-line").nth(1)).toContainText(
+    "네, 여기 있습니다.",
+  );
   await button("통화 글과 교정 복사").click();
-  assert.match(await page.evaluate(() => window.copiedTalk), /お水をください/);
+  const copiedJa = await page.evaluate(() => window.copiedTalk);
+  assert.match(copiedJa, /お水をください/);
+  assert(
+    copiedJa.includes("나: 水ください\n물 주세요.") &&
+      copiedJa.includes("AI: はい、どうぞ。\n네, 여기 있습니다."),
+  );
   assert(
     await page.evaluate(() =>
       window.liveTracks.every((track) => track.readyState === "ended"),
@@ -288,6 +304,7 @@ try {
   socket.close({ code: 1011, reason: "mock" });
   await expect(page.getByText(/연결이 종료됐습니다/)).toBeVisible();
   await expect(page.getByText("뚜렷하게 고칠 표현은 없었어요.")).toBeVisible();
+  await expect(page.locator(".talk-translation")).toHaveCount(0);
   assert(
     feedbackRequests[5].some((line) => line.text === "I get up at seven."),
   );

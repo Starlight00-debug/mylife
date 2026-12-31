@@ -1,6 +1,6 @@
 import MealPhoto, { Preview, SavedPhoto } from "./MealPhoto";
 import { savePhotoMeal } from "./meal-photo";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import NumberInput from "./NumberInput";
 import { MealGoalFields } from "./MealGoalSettings";
 import {
@@ -104,6 +104,9 @@ export default function Meals() {
   const [customDate, setCustomDate] = useState<string | null>(null);
   const [, setClockToday] = useState(() => today());
   const [draft, setDraft] = useState<MealDraft | null>(null);
+  const savingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const [failedPhotoId, setFailedPhotoId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [trendDays, setTrendDays] = useState<7 | 30>(7);
   const [trendMetric, setTrendMetric] = useState<"kcal" | "protein">("kcal");
@@ -206,8 +209,8 @@ export default function Meals() {
     });
   };
 
-  const persistDraft = async () => {
-    if (!draft) return;
+  const persistDraft = async (withoutPhoto = false) => {
+    if (!draft || savingRef.current) return;
     const cleaned: MealItem[] = draft.items
       .map((item) => ({
         name: item.name.trim(),
@@ -226,6 +229,9 @@ export default function Meals() {
     const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)
       ? draft.time
       : localTime();
+    savingRef.current = true;
+    setSaving(true);
+    setMessage("");
     try {
       const record: Meal = {
         id: draft.id,
@@ -238,15 +244,24 @@ export default function Meals() {
         items: cleaned,
         memo: draft.memo.trim(),
         source: draft.source,
-        photoId: draft.photoId,
+        photoId: withoutPhoto ? null : draft.photoId,
       };
-      if (draft.thumbnail) await savePhotoMeal(record, draft.thumbnail);
+      if (draft.thumbnail && !withoutPhoto)
+        await savePhotoMeal(record, draft.thumbnail);
       else await save("meals", record);
+      setFailedPhotoId(null);
       selectDate(draft.date);
       setDraft(null);
       setMessage("식단을 기록했어요.");
-    } catch (error) {
-      setMessage(String(error));
+    } catch {
+      if (draft.thumbnail && !withoutPhoto) setFailedPhotoId(draft.id);
+      else
+        setMessage(
+          "식단을 저장하지 못했어요. 기기 저장 공간을 확인하고 다시 시도해 주세요.",
+        );
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   };
 
@@ -661,12 +676,31 @@ export default function Meals() {
                 </Field>
 
                 <div className="row">
-                  <button type="submit">식단 저장</button>
+                  {draft.thumbnail && failedPhotoId === draft.id && (
+                    <>
+                      <p role="alert">
+                        사진을 저장하지 못했어요. 저장 공간을 확인하거나 사진
+                        없이 식단만 저장해 주세요.
+                      </p>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => void persistDraft(true)}
+                      >
+                        사진 없이 저장
+                      </button>
+                    </>
+                  )}
+                  <button type="submit" disabled={saving}>
+                    식단 저장
+                  </button>
                   <button
                     type="button"
                     className="text-button"
+                    disabled={saving}
                     onClick={() => {
                       setDraft(null);
+                      setFailedPhotoId(null);
                       setMessage("");
                     }}
                   >

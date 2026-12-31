@@ -100,8 +100,13 @@ export type MetroView = { playing: boolean; bpm: number; visible: boolean };
 export type MetroControls = {
   onState?: (state: MetroView) => void;
   stopSignal?: number;
+  recordingLocked?: boolean;
 };
-export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
+export function Metronome({
+  onState,
+  stopSignal = 0,
+  recordingLocked = false,
+}: MetroControls = {}) {
   const [config, setConfig] = useState<MetroSettings>(defaults),
     [raw, setRaw] = useState("80"),
     [ready, setReady] = useState(false);
@@ -172,6 +177,10 @@ export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
     );
   };
   const selectSound = (sound: Sound) => {
+    if (recordingLocked) {
+      setError("녹음 중에는 메트로놈과 미리듣기를 사용할 수 없습니다.");
+      return;
+    }
     update({ sound });
     preview.current?.close();
     preview.current = null;
@@ -244,8 +253,12 @@ export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
           </div>
           <button
             type="button"
-            disabled={starting}
+            disabled={starting || recordingLocked}
             onClick={() => {
+              if (recordingLocked) {
+                setError("녹음 중에는 메트로놈을 켤 수 없습니다.");
+                return;
+              }
               commit();
               if (playing) {
                 engine.current?.close();
@@ -293,7 +306,13 @@ export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
                 ? "메트로놈 정지"
                 : "메트로놈 시작"}
           </button>
-          {error && <p role="alert">{error}</p>}
+          {recordingLocked ? (
+            <p role="status" className="muted">
+              녹음 중에는 메트로놈과 미리듣기를 사용할 수 없습니다.
+            </p>
+          ) : (
+            error && <p role="alert">{error}</p>
+          )}
           <div className="split">
             <Field label="박자">
               <select
@@ -321,6 +340,7 @@ export function Metronome({ onState, stopSignal = 0 }: MetroControls = {}) {
               <button
                 type="button"
                 key={s.id}
+                disabled={recordingLocked}
                 aria-pressed={config.sound === s.id}
                 onClick={() => selectSound(s.id)}
               >

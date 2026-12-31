@@ -9,7 +9,13 @@ import {
 } from "./data";
 import { validateCard } from "./language-cards";
 import { validateMealRow } from "./meals-logic";
-export const schemaVersion = 5;
+export const schemaVersion = 7;
+const isDeviceOnlySettingKey = (key: unknown): boolean =>
+  key === "favoriteDeviceIds" ||
+  key === "geminiApiKey" ||
+  key === "geminiUploadConsent" ||
+  (typeof key === "string" &&
+    (key.startsWith("geminiUploadConsent") || key.startsWith("aiConsent:")));
 export interface Backup {
   app: "mylife";
   schemaVersion: number;
@@ -17,7 +23,8 @@ export interface Backup {
   tables: { [N in Name]: Records[N][] };
 }
 export async function exportBackup(database: MyLifeDB = db): Promise<Backup> {
-  return database.transaction("r", database.tables, async () => ({
+  const backedUpTables = names.map((n) => database.table(n));
+  return database.transaction("r", backedUpTables, async () => ({
     app: "mylife",
     schemaVersion,
     exportedAt: new Date().toISOString(),
@@ -26,7 +33,7 @@ export async function exportBackup(database: MyLifeDB = db): Promise<Backup> {
         names.map(async (n) => [
           n,
           (await database.table(n).toArray()).filter(
-            (row) => n !== "settings" || row.key !== "favoriteDeviceIds",
+            (row) => n !== "settings" || !isDeviceOnlySettingKey(row.key),
           ),
         ]),
       ),
@@ -125,13 +132,22 @@ const required: Record<
     step: "number",
     dueDate: "string",
   },
+  aiFeedbacks: {
+    date: "string",
+    focus: "string",
+    mediaKind: "string",
+    durationSec: "number",
+    model: "string",
+    result: "object",
+    messages: "object",
+  },
 };
 export function parseBackup(text: string): Backup {
   const b = JSON.parse(text);
   if (
     !b ||
     b.app !== "mylife" ||
-    ![1, 2, 3, 4, 5].includes(b.schemaVersion) ||
+    ![1, 2, 3, 4, 5, 6, 7].includes(b.schemaVersion) ||
     !b.tables ||
     !Number.isFinite(Date.parse(b.exportedAt))
   )
@@ -143,11 +159,15 @@ export function parseBackup(text: string): Backup {
     delete b.tables.golfRounds;
   }
   if (b.schemaVersion < 4) b.tables.meals ??= [];
-  // Obsolete data is deliberately ignored even when an old field is malformed.
+  if (b.schemaVersion < 7) b.tables.aiFeedbacks ??= [];
+  // Obsolete or device-only tables are deliberately ignored.
   delete b.tables.deviceButtons;
+  delete b.tables.recordings;
+  delete b.tables.localSecrets;
+  delete b.tables.mealPhotos;
   if (Array.isArray(b.tables.settings))
     b.tables.settings = b.tables.settings.filter(
-      (row: { key?: unknown } | null) => row?.key !== "favoriteDeviceIds",
+      (row: { key?: unknown } | null) => !isDeviceOnlySettingKey(row?.key),
     );
   for (const name of names) {
     if (!Array.isArray(b.tables[name]))
@@ -199,6 +219,7 @@ export function parseBackup(text: string): Backup {
           mealType: ["아침", "점심", "저녁", "간식"],
           source: ["photo", "manual"],
         },
+        aiFeedbacks: { mediaKind: ["audio", "video"] },
       };
       for (const [field, values] of Object.entries(enums[name] ?? {}))
         if (!values.includes(row[field]))
@@ -236,6 +257,55 @@ export function parseBackup(text: string): Backup {
       )
         throw new Error("잘못된 클럽 목록입니다.");
       if (name === "meals") validateMealRow(row);
+      if (name === "aiFeedbacks") {
+        if (
+          !(row.pieceId === null || typeof row.pieceId === "string") ||
+          !(row.practiceId === null || typeof row.practiceId === "string") ||
+          !(row.recordingId === null || typeof row.recordingId === "string") ||
+          !(
+            row.targetBpm === null ||
+            (typeof row.targetBpm === "number" &&
+              Number.isFinite(row.targetBpm) &&
+              row.targetBpm >= 0)
+          )
+        )
+          throw new Error("aiFeedbacks: 선택 항목 값이 올바르지 않습니다.");
+        const res = row.result;
+        if (
+          !res ||
+          typeof res !== "object" ||
+          typeof res.summary !== "string" ||
+          typeof res.nextPractice !== "string" ||
+          !Array.isArray(res.strengths) ||
+          res.strengths.some((s: unknown) => typeof s !== "string") ||
+          !Array.isArray(res.improvements) ||
+          res.improvements.some(
+            (item: Record<string, unknown> | null) =>
+              !item ||
+              typeof item !== "object" ||
+              typeof item.startSec !== "number" ||
+              !Number.isFinite(item.startSec) ||
+              typeof item.issue !== "string" ||
+              typeof item.practiceTip !== "string" ||
+              !["high", "medium", "low"].includes(String(item.confidence)),
+          )
+        )
+          throw new Error("aiFeedbacks: 지적 결과 형식이 올바르지 않습니다.");
+        if (
+          !Array.isArray(row.messages) ||
+          row.messages.some(
+            (m: Record<string, unknown> | null) =>
+              !m ||
+              typeof m !== "object" ||
+              typeof m.id !== "string" ||
+              !["user", "model"].includes(String(m.role)) ||
+              typeof m.text !== "string" ||
+              typeof m.createdAt !== "string" ||
+              !Number.isFinite(Date.parse(m.createdAt)),
+          )
+        )
+          throw new Error("aiFeedbacks: 대화 기록 형식이 올바르지 않습니다.");
+      }
     }
   }
   const tables = b.tables as Backup["tables"];
@@ -263,6 +333,12 @@ export function parseBackup(text: string): Backup {
   for (const p of tables.pianoPractices)
     if (p.pieceIds.some((id) => !exists("pianoPieces", id)))
       throw new Error("피아노 곡 연결이 올바르지 않습니다.");
+  for (const f of tables.aiFeedbacks) {
+    if (f.pieceId && !exists("pianoPieces", f.pieceId))
+      throw new Error("AI 피드백 곡 연결이 올바르지 않습니다.");
+    if (f.practiceId && !exists("pianoPractices", f.practiceId))
+      throw new Error("AI 피드백 연습 기록 연결이 올바르지 않습니다.");
+  }
   b.schemaVersion = schemaVersion;
   b.tables = Object.fromEntries(names.map((name) => [name, b.tables[name]]));
   return b;
@@ -280,7 +356,8 @@ export async function importBackup(text: string, database: MyLifeDB = db) {
   } finally {
     recovery.close();
   }
-  await database.transaction("rw", database.tables, async () => {
+  const backedUpTables = names.map((n) => database.table(n));
+  await database.transaction("rw", backedUpTables, async () => {
     for (const name of names) {
       await database.table(name).clear();
       await database.table(name).bulkAdd(backup.tables[name]);

@@ -2,7 +2,9 @@ import { chromium } from "@playwright/test";
 import { createServer } from "vite";
 import assert from "node:assert/strict";
 
-const server = await createServer({ server: { host: "127.0.0.1", port: 4347 } });
+const server = await createServer({
+  server: { host: "127.0.0.1", port: 4347 },
+});
 await server.listen();
 const browser = await chromium.launch();
 try {
@@ -24,7 +26,7 @@ try {
           {
             name: "밥",
             amount: "반 공기",
-            kcal: 150,
+            kcal: 150.9,
             protein: 3,
             carbs: 30,
             fat: 1,
@@ -54,13 +56,11 @@ try {
     "ffe1002245786966000049492a0008000000010012010300010000000600000000000000",
     "hex",
   );
-  await page
-    .locator('input[aria-label="앨범 사진"]')
-    .setInputFiles({
-      name: "meal.jpg",
-      mimeType: "image/jpeg",
-      buffer: Buffer.concat([jpeg.subarray(0, 2), exif, jpeg.subarray(2)]),
-    });
+  await page.locator('input[aria-label="앨범 사진"]').setInputFiles({
+    name: "meal.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.concat([jpeg.subarray(0, 2), exif, jpeg.subarray(2)]),
+  });
   const description = page.getByPlaceholder("밥 반 공기만 먹음");
   await description.fill("반 공기");
   await button("Gemini 설정 바로가기").click();
@@ -108,15 +108,19 @@ try {
         }),
       store,
     );
-  await button("다시 시도").click();
+  const twice = (el) => {
+    el.click();
+    el.click();
+  };
+  await button("다시 시도").evaluate(twice);
   await page.getByLabel("음식 1 이름", { exact: true }).fill("현미밥");
-  assert.equal(requests.length, 2);
+  const counts = { analysis: requests.length - 1 };
   assert.equal((await records("meals")).length, 0);
   assert.equal((await records("mealPhotos")).length, 0);
   assert(
     await page.evaluate(() => document.documentElement.scrollWidth <= 390),
   );
-  await button("식단 저장").click();
+  await button("식단 저장").evaluate(twice);
   await button("사진만 삭제").waitFor();
   assert.equal((await records("meals"))[0].items[0].name, "현미밥");
   assert.equal(
@@ -126,9 +130,39 @@ try {
     }),
     640,
   );
+  counts.photos = (await records("mealPhotos")).length;
+  assert.equal((await records("meals"))[0].items[0].kcal, 151);
   await button("사진만 삭제").click();
   await button("사진만 삭제").waitFor({ state: "detached" });
   assert.equal((await records("meals")).length, 1);
+  await page
+    .locator('input[aria-label="앨범 사진"]')
+    .setInputFiles({ name: "meal.jpg", mimeType: "image/jpeg", buffer: jpeg });
+  await button("직접 입력으로 전환").click();
+  await page.getByLabel("음식 1 이름", { exact: true }).fill("사과");
+  await page
+    .getByLabel("음식 1 칼로리 (kcal, 어림값)", { exact: true })
+    .fill("123.9");
+  await page.evaluate(() => {
+    const add = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add = function (...args) {
+      if (this.name === "mealPhotos")
+        throw new DOMException("Storage full", "QuotaExceededError");
+      return add.apply(this, args);
+    };
+  });
+  await button("식단 저장").click();
+  assert.deepEqual(counts, { analysis: 1, photos: 1 });
+  await button("사진 없이 저장").waitFor({ timeout: 10000 });
+  await page.getByRole("alert").filter({hasText:"사진을 저장하지 못했어요"}).waitFor();
+  assert.equal((await records("meals")).length, 1);
+  await button("사진 없이 저장").evaluate(twice);
+  await button("식단 저장").waitFor({ state: "detached" });
+  const saved = await records("meals");
+  assert.equal(saved.length, 2);
+  const apple = saved.find((row) => row.items[0].name === "사과");
+  assert.equal(apple.photoId, null);
+  assert.equal(apple.items[0].kcal, 123);
   console.log("Chromium meal photo flow passed");
 } finally {
   await browser.close();

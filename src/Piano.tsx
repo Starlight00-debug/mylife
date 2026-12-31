@@ -1,18 +1,21 @@
 import NumberInput from "./NumberInput";
 import { Metronome, type MetroControls } from "./Metronome";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   base,
+  db,
   remove,
   save,
   today,
   useRows,
   useSetting,
+  type AiFeedback,
   type Piece,
   type Practice,
 } from "./data";
 import { Card, Chart, Delete, Empty, Field } from "./ui";
 import { streak, weekly } from "./logic";
+import { PianoAiFeedback } from "./PianoAiFeedback";
 import { PracticeTimer } from "./timers";
 
 const newPractice = (): Practice => ({
@@ -28,29 +31,74 @@ const newPractice = (): Practice => ({
 export default function Piano({
   quick = "",
   tick = 0,
+  visible = true,
   onState,
-  stopSignal,
+  stopSignal = 0,
+  onOpenSettings,
 }: {
   quick?: string;
   tick?: number;
+  visible?: boolean;
+  onOpenSettings?: () => void;
 } & MetroControls) {
   const pieces = useRows("pianoPieces"),
     practices = useRows("pianoPractices"),
     start = Number(useSetting("week", "1"));
   const [piece, setPiece] = useState<Piece | null>(null),
     [draft, setDraft] = useState<Practice | null>(null),
+    [pendingFeedbackId, setPendingFeedbackId] = useState<string | null>(null),
+    [recordStopMetro, setRecordStopMetro] = useState(0),
+    [recordingBusy, setRecordingBusy] = useState(false),
     [message, setMessage] = useState("");
+  const draftAnchorRef = useRef<HTMLDivElement | null>(null);
   return (
     <>
       <p className="subtitle">매일 조금씩, 어제보다 한 마디 더.</p>
       <PracticeTimer
         startSignal={quick === "타이머" ? tick : 0}
         storageKey="pianoTimer"
-        onFinish={(minutes) =>
-          setDraft((d) => ({ ...(d ?? newPractice()), minutes }))
-        }
+        onFinish={(minutes) => {
+          setPendingFeedbackId(null);
+          setDraft((d) => ({ ...(d ?? newPractice()), minutes }));
+        }}
       />
-      <Metronome onState={onState} stopSignal={stopSignal} />
+      <Metronome
+        onState={onState}
+        stopSignal={stopSignal + recordStopMetro}
+        recordingLocked={recordingBusy}
+      />
+      <PianoAiFeedback
+        pieces={pieces}
+        practices={practices}
+        visible={visible}
+        onStopMetronome={() => setRecordStopMetro((n) => n + 1)}
+        onRecordingBusyChange={setRecordingBusy}
+        onOpenSettings={onOpenSettings}
+        onCreatePracticeForFeedback={(feedback: AiFeedback) => {
+          setPendingFeedbackId(feedback.id);
+          setDraft({
+            ...base(),
+            date: feedback.date,
+            pieceIds: feedback.pieceId ? [feedback.pieceId] : [],
+            minutes: Math.max(1, Math.ceil(feedback.durationSec / 60)),
+            bpm: feedback.targetBpm ?? 80,
+            focus: feedback.focus,
+            rating: 3,
+            memo: "",
+          });
+          setMessage(
+            "녹음 시간과 곡을 채운 연습 기록을 열었어요. 저장하면 AI 피드백에 연결됩니다.",
+          );
+          setTimeout(
+            () =>
+              draftAnchorRef.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              }),
+            0,
+          );
+        }}
+      />
       {message && (
         <p className="notice" role="status">
           {message}
@@ -164,9 +212,15 @@ export default function Piano({
           <Delete onClick={() => void remove("pianoPieces", p)} />
         </Card>
       ))}
-      <div className="section-head">
+      <div className="section-head" ref={draftAnchorRef}>
         <h2>연습의 조각들</h2>
-        <button className="text-button" onClick={() => setDraft(newPractice())}>
+        <button
+          className="text-button"
+          onClick={() => {
+            setPendingFeedbackId(null);
+            setDraft(newPractice());
+          }}
+        >
           ＋ 직접 기록
         </button>
       </div>
@@ -177,8 +231,22 @@ export default function Piano({
               e.preventDefault();
               try {
                 await save("pianoPractices", draft);
+                if (pendingFeedbackId) {
+                  const target = await db
+                    .records("aiFeedbacks")
+                    .get(pendingFeedbackId);
+                  if (target && !target.deletedAt) {
+                    await save("aiFeedbacks", {
+                      ...target,
+                      practiceId: draft.id,
+                    });
+                  }
+                  setPendingFeedbackId(null);
+                  setMessage("연습을 기록하고 AI 피드백에 연결했어요.");
+                } else {
+                  setMessage("연습을 기록했어요.");
+                }
                 setDraft(null);
-                setMessage("연습을 기록했어요.");
               } catch (err) {
                 setMessage(String(err));
               }
@@ -270,7 +338,10 @@ export default function Piano({
                 type="button"
                 className="text-button"
                 onClick={() => {
-                  if (confirm("저장하지 않고 나갈까요?")) setDraft(null);
+                  if (confirm("저장하지 않고 나갈까요?")) {
+                    setDraft(null);
+                    setPendingFeedbackId(null);
+                  }
                 }}
               >
                 취소
@@ -298,7 +369,13 @@ export default function Piano({
             </p>
             {p.focus && <p>{p.focus}</p>}
             {p.memo && <p>{p.memo}</p>}
-            <button className="text-button" onClick={() => setDraft({ ...p })}>
+            <button
+              className="text-button"
+              onClick={() => {
+                setPendingFeedbackId(null);
+                setDraft({ ...p });
+              }}
+            >
               편집
             </button>
             <Delete onClick={() => void remove("pianoPractices", p)} />

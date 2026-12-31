@@ -293,12 +293,41 @@ export function classifyHttpError(
   return new GeminiError("unknown", status);
 }
 
+const AUDIO_FORMAT_NOUN_PATTERN =
+  "(?:mime(?:\\s*type)?|media\\s*type|content[\\s-]*type|format|container|codec)";
+const AUDIO_FORMAT_REJECTION_WORD_PATTERN =
+  "(?:unsupported|not\\s+supported|invalid|unrecognized|unknown|rejected)";
+
+const DIRECT_AUDIO_FORMAT_REJECTION_PATTERNS = [
+  new RegExp(
+    `\\b${AUDIO_FORMAT_REJECTION_WORD_PATTERN}\\s+(?:input\\s+)?audio\\s+${AUDIO_FORMAT_NOUN_PATTERN}\\b`,
+  ),
+  new RegExp(
+    `\\baudio\\s+${AUDIO_FORMAT_NOUN_PATTERN}\\b[^.\\n]{0,32}\\b${AUDIO_FORMAT_REJECTION_WORD_PATTERN}\\b`,
+  ),
+  new RegExp(
+    `\\b${AUDIO_FORMAT_REJECTION_WORD_PATTERN}\\s+(?:input\\s+)?${AUDIO_FORMAT_NOUN_PATTERN}\\b[^.\\n]{0,24}\\b(?:for|in|of)\\s+(?:the\\s+)?audio\\b`,
+  ),
+];
+
+const EXPLICIT_FORMAT_REJECTION_PATTERNS = [
+  new RegExp(
+    `\\b${AUDIO_FORMAT_REJECTION_WORD_PATTERN}\\s+(?:input\\s+)?(?:audio(?:\\/[a-z0-9.+-]+)?\\s+)?${AUDIO_FORMAT_NOUN_PATTERN}\\b`,
+  ),
+  new RegExp(
+    `\\b${AUDIO_FORMAT_NOUN_PATTERN}\\b[^.\\n]{0,32}\\b${AUDIO_FORMAT_REJECTION_WORD_PATTERN}\\b`,
+  ),
+];
+
 export function isAudioFormatRejection(
   status: number,
   bodyText: string,
 ): boolean {
   const lower = bodyText.toLowerCase();
   if (
+    /(?:^|[^a-z])(?:output|response)[\s_-]*(?:audio|mime|format|codec|container|media)|\b(?:for|in|of) (?:the )?output\b/.test(
+      lower,
+    ) ||
     lower.includes("response_mime_type") ||
     lower.includes("responsemimetype") ||
     lower.includes("response_schema") ||
@@ -316,23 +345,13 @@ export function isAudioFormatRejection(
   if (status === 415) return true;
   if (status !== 400) return false;
   const mentionsAudioMime = /\baudio\/[a-z0-9.+-]+/.test(lower);
-  const hasFormatRejectionWord =
-    lower.includes("unsupported") ||
-    lower.includes("not supported") ||
-    lower.includes("invalid") ||
-    lower.includes("mime") ||
-    lower.includes("format") ||
-    lower.includes("codec") ||
-    lower.includes("decode");
-  if (mentionsAudioMime && hasFormatRejectionWord) return true;
-  return (
-    lower.includes("unsupported audio") ||
-    lower.includes("invalid audio") ||
-    lower.includes("audio format") ||
-    lower.includes("audio codec") ||
-    lower.includes("audio mime") ||
-    lower.includes("decode audio") ||
-    lower.includes("decoding audio")
+  if (
+    mentionsAudioMime &&
+    EXPLICIT_FORMAT_REJECTION_PATTERNS.some((pattern) => pattern.test(lower))
+  )
+    return true;
+  return DIRECT_AUDIO_FORMAT_REJECTION_PATTERNS.some((pattern) =>
+    pattern.test(lower),
   );
 }
 

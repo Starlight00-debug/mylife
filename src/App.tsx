@@ -214,8 +214,13 @@ export default function App() {
               key={revision}
               quick={quick}
               tick={tick}
+              visible={!settings && tab === "피아노"}
               onState={setMetro}
               stopSignal={stopMetro}
+              onOpenSettings={() => {
+                showSettings(true);
+                scroller.current?.scrollTo(0, 0);
+              }}
             />
           </div>
           {!settings && tab === "언어" && (

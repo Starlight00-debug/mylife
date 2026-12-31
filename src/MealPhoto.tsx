@@ -90,8 +90,10 @@ export default function MealPhoto({
       setBusy(false);
     }
   }
+  const analyzingRef = useRef(false);
   async function analyze() {
-    if (!photo || busy) return;
+    if (!photo || busy || analyzingRef.current) return;
+    analyzingRef.current = true;
     setBusy(true);
     try {
       const items = await analyzePhoto(photo.upload, memo);
@@ -108,6 +110,7 @@ export default function MealPhoto({
           : "분석할 수 없습니다. 다시 시도해 주세요.",
       );
     } finally {
+      analyzingRef.current = false;
       setBusy(false);
     }
   }

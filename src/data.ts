@@ -99,6 +99,53 @@ export interface Setting extends Base {
   key: string;
   value: string;
 }
+export type ConfidenceLevel = "high" | "medium" | "low";
+export interface AiImprovement {
+  startSec: number;
+  issue: string;
+  practiceTip: string;
+  confidence: ConfidenceLevel;
+}
+export interface AiFeedbackResult {
+  summary: string;
+  strengths: string[];
+  improvements: AiImprovement[];
+  nextPractice: string;
+}
+export interface AiChatMessage {
+  id: string;
+  role: "user" | "model";
+  text: string;
+  createdAt: string;
+  sentWithMedia?: boolean;
+}
+export interface AiFeedback extends Base {
+  date: string;
+  pieceId: string | null;
+  practiceId: string | null;
+  targetBpm: number | null;
+  focus: string;
+  mediaKind: "audio" | "video";
+  durationSec: number;
+  model: string;
+  result: AiFeedbackResult;
+  messages: AiChatMessage[];
+  recordingId: string | null;
+}
+export interface RecordingDraftMeta {
+  pieceId: string | null;
+  targetBpm: number | null;
+  focus: string;
+  mediaKind: "audio" | "video";
+}
+export interface Recording {
+  id: string;
+  blob: Blob;
+  mimeType: string;
+  durationSec: number;
+  createdAt: string;
+  draftMeta?: RecordingDraftMeta;
+}
 export interface LocalSecret {
   key: string;
   value: string;
@@ -121,8 +168,9 @@ export interface Records {
   pianoPractices: Practice;
   meals: Meal;
   settings: Setting;
+  aiFeedbacks: AiFeedback;
 }
-const names = [
+export const v3Names = [
   "exercises",
   "gymSessions",
   "gymSets",
@@ -134,9 +182,8 @@ const names = [
   "pianoPractices",
   "settings",
 ] as const;
-const currentNames = [...names, "meals", "langCards"] as const;
-export { currentNames as names };
-export type Name = (typeof currentNames)[number];
+export const names = [...v3Names, "meals", "langCards", "aiFeedbacks"] as const;
+export type Name = (typeof names)[number];
 export const localDate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const today = () => localDate(new Date());
@@ -149,11 +196,12 @@ export function base(): Base {
     deletedAt: null,
   };
 }
-export const schema = Object.fromEntries(
-  names.map((n) => [n, n === "settings" ? "id,&key" : "id,deletedAt"]),
+export const v3Schema = Object.fromEntries(
+  v3Names.map((n) => [n, n === "settings" ? "id,&key" : "id,deletedAt"]),
 );
+export const schema = v3Schema;
 // Retain released schema definitions so existing installations upgrade safely.
-const legacySchema = { ...schema, deviceButtons: "id,deletedAt" };
+const legacySchema = { ...v3Schema, deviceButtons: "id,deletedAt" };
 export class MyLifeDB extends Dexie {
   constructor(name = "mylife") {
     super(name);
@@ -161,7 +209,7 @@ export class MyLifeDB extends Dexie {
     this.version(2)
       .stores({ ...legacySchema, golfRounds: null })
       .upgrade(async (tx) => {
-        for (const name of [...names, "deviceButtons"])
+        for (const name of [...v3Names, "deviceButtons"])
           await tx
             .table(name)
             .toCollection()
@@ -185,6 +233,10 @@ export class MyLifeDB extends Dexie {
       langCards: "id,deletedAt,dueDate,&[lang+kind+itemKey]",
     });
     this.version(6).stores({ localSecrets: "key", mealPhotos: "id,createdAt" });
+    this.version(7).stores({
+      aiFeedbacks: "id,deletedAt",
+      recordings: "id,createdAt",
+    });
   }
   localSecretsTable(): Table<LocalSecret, string> {
     return this.table("localSecrets");
@@ -194,6 +246,9 @@ export class MyLifeDB extends Dexie {
   }
   records<N extends Name>(n: N): Table<Records[N], string> {
     return this.table(n);
+  }
+  recordingsTable(): Table<Recording, string> {
+    return this.table("recordings");
   }
 }
 export const db = new MyLifeDB();
@@ -252,6 +307,131 @@ export async function setting(key: string, fallback = "") {
 }
 export function useSetting(key: string, fallback = "") {
   return useRows("settings").find((s) => s.key === key)?.value ?? fallback;
+}
+export const MAX_RECORDINGS = 10;
+export const QUOTA_EXCEEDED_USER_MESSAGE = "이 녹음은 앱을 닫으면 사라져요";
+export class RecordingQuotaError extends Error {
+  constructor() {
+    super(
+      `${QUOTA_EXCEEDED_USER_MESSAGE} 기기 저장 공간이 부족해 기존 기록은 그대로 두고 메모리에만 임시 보관합니다.`,
+    );
+    this.name = "RecordingQuotaError";
+  }
+}
+export function isQuotaExceededError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const e = err as { name?: unknown; code?: unknown; inner?: unknown };
+  if (e.name === "QuotaExceededError" || e.code === 22) return true;
+  if (e.inner && e.inner !== err) return isQuotaExceededError(e.inner);
+  return false;
+}
+export async function saveRecording(
+  recording: Recording,
+  database: MyLifeDB = db,
+): Promise<Recording> {
+  try {
+    await database.transaction(
+      "rw",
+      [database.recordingsTable(), database.records("aiFeedbacks")],
+      async () => {
+        await database.recordingsTable().put(recording);
+        const all = await database
+          .recordingsTable()
+          .orderBy("createdAt")
+          .toArray();
+        if (all.length > MAX_RECORDINGS) {
+          const excess = all.length - MAX_RECORDINGS;
+          const feedbacks = await database.records("aiFeedbacks").toArray();
+          const analyzedIds = new Set(
+            feedbacks
+              .filter((f) => !f.deletedAt && f.recordingId)
+              .map((f) => f.recordingId as string),
+          );
+          const candidates = all.filter((r) => r.id !== recording.id);
+          // Delete oldest analyzed recordings first, then oldest unanalyzed drafts if still over cap.
+          const analyzedOldest = candidates.filter((r) =>
+            analyzedIds.has(r.id),
+          );
+          const unanalyzedOldest = candidates.filter(
+            (r) => !analyzedIds.has(r.id),
+          );
+          const toDelete = [...analyzedOldest, ...unanalyzedOldest]
+            .slice(0, excess)
+            .map((r) => r.id);
+          if (toDelete.length)
+            await database.recordingsTable().bulkDelete(toDelete);
+        }
+      },
+    );
+    if (database === db) refresh();
+    return recording;
+  } catch (err) {
+    if (isQuotaExceededError(err)) throw new RecordingQuotaError();
+    throw err;
+  }
+}
+export async function getUnanalyzedRecordings(
+  database: MyLifeDB = db,
+): Promise<Recording[]> {
+  const [recordings, feedbacks] = await Promise.all([
+    database.recordingsTable().orderBy("createdAt").reverse().toArray(),
+    database.records("aiFeedbacks").toArray(),
+  ]);
+  const linkedIds = new Set(
+    feedbacks
+      .filter((f) => Boolean(f.recordingId))
+      .map((f) => f.recordingId as string),
+  );
+  return recordings.filter((r) => Boolean(r.draftMeta) && !linkedIds.has(r.id));
+}
+export async function getPendingDraftRecording(
+  database: MyLifeDB = db,
+): Promise<Recording | undefined> {
+  return (await getUnanalyzedRecordings(database))[0];
+}
+export function useUnanalyzedRecordings(): Recording[] {
+  const [rows, setRows] = useState<Recording[]>([]);
+  useEffect(() => {
+    let mounted = true;
+    const load = () => {
+      void getUnanalyzedRecordings()
+        .then((list) => {
+          if (mounted) setRows(list);
+        })
+        .catch(() => {});
+    };
+    listeners.add(load);
+    load();
+    return () => {
+      mounted = false;
+      listeners.delete(load);
+    };
+  }, []);
+  return rows;
+}
+export async function markRecordingAnalyzed(
+  id: string,
+  database: MyLifeDB = db,
+): Promise<void> {
+  const existing = await database.recordingsTable().get(id);
+  if (!existing || !existing.draftMeta) return;
+  const { draftMeta: _removed, ...rest } = existing;
+  void _removed;
+  await database.recordingsTable().put(rest);
+  if (database === db) refresh();
+}
+export async function getRecording(
+  id: string,
+  database: MyLifeDB = db,
+): Promise<Recording | undefined> {
+  return database.recordingsTable().get(id);
+}
+export async function deleteRecording(
+  id: string,
+  database: MyLifeDB = db,
+): Promise<void> {
+  await database.recordingsTable().delete(id);
+  if (database === db) refresh();
 }
 export async function seed() {
   if (await setting("initialized")) return;

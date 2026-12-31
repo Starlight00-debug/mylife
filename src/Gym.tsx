@@ -1,5 +1,5 @@
 import NumberInput from "./NumberInput";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import {
   base,
   db,
@@ -13,6 +13,16 @@ import {
 } from "./data";
 import { Card, Chart, Empty, Field } from "./ui";
 import { completedSetNeedsReps } from "./number-input";
+import {
+  cardioMetrics,
+  cardioTotal,
+  completedCardioNeedsValue,
+  editCardio,
+  fillDistance,
+  isManualDistance,
+  reuseCardio,
+  type CardioMetric,
+} from "./cardio";
 import { oneRM } from "./logic";
 import GymHistory from "./GymHistory";
 import { bodyParts, groupByPart, sameExerciseName } from "./gym-history";
@@ -31,6 +41,11 @@ export default function Gym({
     unit = useSetting("unit", "kg"),
     defaultRest = Number(useSetting("rest", "90"));
   const [blankSets, setBlankSets] = useState<Set<string>>(() => new Set());
+  // Rows whose distance was typed by hand and must not be recalculated.
+  const [manualSets, setManualSets] = useState<Set<string>>(() => new Set());
+  const [metric, setMetric] = useState<CardioMetric>("distanceKm");
+  // The row that stopped the last save; its reason is shown right below it.
+  const [blockedId, setBlockedId] = useState("");
   const [draft, setDraft] = useState<Session | null>(null),
     [rows, setRows] = useState<GymSet[]>([]),
     [search, setSearch] = useState(""),
@@ -65,12 +80,13 @@ export default function Gym({
   const factor = unit === "lb" ? 2.2046226218 : 1;
   const edit = (s: Session) => {
     setDraft({ ...s });
-    setRows(
-      sets
-        .filter((r) => r.sessionId === s.id)
-        .sort((a, b) => a.order - b.order),
-    );
+    const saved = sets
+      .filter((r) => r.sessionId === s.id)
+      .sort((a, b) => a.order - b.order);
+    setRows(saved);
+    setManualSets(new Set(saved.filter(isManualDistance).map((r) => r.id)));
     setMessage("");
+    setBlockedId("");
   };
   const addSet = (exerciseId: string) => {
     if (!draft) return;
@@ -93,20 +109,37 @@ export default function Gym({
   };
   const update = (id: string, p: Partial<GymSet>) =>
     setRows((r) => r.map((s) => (s.id === id ? { ...s, ...p } : s)));
+  const updateCardio = (id: string, p: Partial<GymSet>) =>
+    setRows((r) =>
+      r.map((s) => (s.id === id ? editCardio(s, p, manualSets.has(id)) : s)),
+    );
+  const isCardio = (exerciseId: string) =>
+    allExercises.find((e) => e.id === exerciseId)?.kind === "cardio";
   const persist = async () => {
     if (!draft || !rows.length) {
       setMessage("종목을 한 개 이상 추가해 주세요.");
       return;
     }
-    const invalid = rows.find(
-      (row) =>
-        allExercises.find((e) => e.id === row.exerciseId)?.kind !== "cardio" &&
-        completedSetNeedsReps(row),
+    const ready = rows.map((row) => {
+      if (!isCardio(row.exerciseId)) return row;
+      const next = fillDistance(row, manualSets.has(row.id));
+      for (const key of ["inclinePct", "speedKmh", "calories"] as const)
+        if (next[key] === undefined) delete next[key];
+      return next;
+    });
+    const invalid = ready.find((row) =>
+      isCardio(row.exerciseId)
+        ? completedCardioNeedsValue(row)
+        : completedSetNeedsReps(row),
     );
     if (invalid) {
-      setMessage("횟수를 입력하세요");
+      const cardio = isCardio(invalid.exerciseId);
+      setMessage("");
+      setBlockedId(invalid.id);
       requestAnimationFrame(() => {
-        const input = document.getElementById(`gym-reps-${invalid.id}`);
+        const input = document.getElementById(
+          `gym-${cardio ? "time" : "reps"}-${invalid.id}`,
+        );
         input?.focus();
         input?.scrollIntoView({ block: "center" });
       });
@@ -125,7 +158,8 @@ export default function Gym({
           });
           const old = await db.records("gymSets").toArray();
           for (const s of old.filter(
-            (r) => r.sessionId === draft.id && !rows.some((n) => n.id === r.id),
+            (r) =>
+              r.sessionId === draft.id && !ready.some((n) => n.id === r.id),
           ))
             await db.records("gymSets").put({
               ...s,
@@ -133,7 +167,7 @@ export default function Gym({
               updatedAt: new Date().toISOString(),
             });
           await db.records("gymSets").bulkPut(
-            rows.map((r, order) => ({
+            ready.map((r, order) => ({
               ...r,
               sessionId: draft.id,
               order,
@@ -170,6 +204,22 @@ export default function Gym({
       return acc;
     }, {}),
   ).sort(([a], [b]) => a.localeCompare(b));
+  const cardioTrend = [
+    ...new Set(
+      filtered.map((s) => sessions.find((x) => x.id === s.sessionId)!.date),
+    ),
+  ]
+    .sort()
+    .map((date): [string, number] => [
+      date,
+      cardioTotal(
+        filtered.filter((s) =>
+          sessions.some((x) => x.id === s.sessionId && x.date === date),
+        ),
+        metric,
+      ),
+    ])
+    .filter(([, value]) => value);
   return (
     <>
       {message && (
@@ -269,29 +319,45 @@ export default function Gym({
           {exercise && (
             <Card>
               <h3>{exercise.name}</h3>
-              <div className="split">
-                <div>
-                  <p>최고 무게</p>
-                  <strong className="metric">
-                    {(
-                      Math.max(0, ...history.map((s) => s.weightKg)) * factor
-                    ).toFixed(1)}
-                  </strong>
-                  <small> {unit}</small>
+              {exercise.kind !== "cardio" && (
+                <div className="split">
+                  <div>
+                    <p>최고 무게</p>
+                    <strong className="metric">
+                      {(
+                        Math.max(0, ...history.map((s) => s.weightKg)) * factor
+                      ).toFixed(1)}
+                    </strong>
+                    <small> {unit}</small>
+                  </div>
+                  <div>
+                    <p>추정 1RM</p>
+                    <strong className="metric">
+                      {(
+                        Math.max(
+                          0,
+                          ...history.map((s) => oneRM(s.weightKg, s.reps)),
+                        ) * factor
+                      ).toFixed(1)}
+                    </strong>
+                    <small> {unit}</small>
+                  </div>
                 </div>
-                <div>
-                  <p>추정 1RM</p>
-                  <strong className="metric">
-                    {(
-                      Math.max(
-                        0,
-                        ...history.map((s) => oneRM(s.weightKg, s.reps)),
-                      ) * factor
-                    ).toFixed(1)}
-                  </strong>
-                  <small> {unit}</small>
-                </div>
-              </div>
+              )}
+              {exercise.kind === "cardio" && (
+                <Field label="그래프 항목">
+                  <select
+                    value={metric}
+                    onChange={(e) => setMetric(e.target.value as CardioMetric)}
+                  >
+                    {Object.entries(cardioMetrics).map(([key, text]) => (
+                      <option key={key} value={key}>
+                        {text}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
               <Field label="조회 기간">
                 <select
                   value={period}
@@ -302,8 +368,21 @@ export default function Gym({
                   <option value="36500">전체</option>
                 </select>
               </Field>
-              <Chart data={trend} label="날짜별 추정 1RM 추이" />
-              <p className="muted">Epley 추정치 · 완료한 세트 기준</p>
+              {exercise.kind === "cardio" ? (
+                <>
+                  <Chart
+                    data={cardioTrend}
+                    digits={2}
+                    label={`날짜별 ${cardioMetrics[metric]} 추이`}
+                  />
+                  <p className="muted">날짜별 합계 · 완료한 줄 기준</p>
+                </>
+              ) : (
+                <>
+                  <Chart data={trend} label="날짜별 추정 1RM 추이" />
+                  <p className="muted">Epley 추정치 · 완료한 세트 기준</p>
+                </>
+              )}
             </Card>
           )}
         </>
@@ -388,7 +467,7 @@ export default function Gym({
                           )
                           .sort((a, b) => a.order - b.order)
                           .map((s) => ({
-                            ...s,
+                            ...(ex.kind === "cardio" ? reuseCardio(s) : s),
                             ...base(),
                             sessionId: draft.id,
                             done: false,
@@ -399,57 +478,19 @@ export default function Gym({
                   >
                     이전 기록 불러오기
                   </button>
-                  <div className="set-row muted">
-                    <span>#</span>
-                    <span>
-                      {ex.kind === "cardio" ? "시간 (분)" : `무게 (${unit})`}
-                    </span>
-                    <span>{ex.kind === "cardio" ? "거리 (km)" : "횟수"}</span>
-                    <span>완료</span>
-                    <span />
-                  </div>
+                  {ex.kind !== "cardio" && (
+                    <div className="set-row muted">
+                      <span>#</span>
+                      <span>무게 ({unit})</span>
+                      <span>횟수</span>
+                      <span>완료</span>
+                      <span />
+                    </div>
+                  )}
                   {rows
                     .filter((s) => s.exerciseId === id)
-                    .map((s, i) => (
-                      <div className="set-row" key={s.id}>
-                        <small>{i + 1}</small>
-                        <NumberInput
-                          aria-label={`${ex.name} ${i + 1} ${ex.kind === "cardio" ? "시간" : "무게"}`}
-                          emptyZero={blankSets.has(s.id)}
-
-                          min="0"
-                          step="any"
-                          value={
-                            ex.kind === "cardio"
-                              ? s.durationMin
-                              : Number((s.weightKg * factor).toFixed(2))
-                          }
-                          onChange={(e) =>
-                            update(
-                              s.id,
-                              ex.kind === "cardio"
-                                ? { durationMin: Number(e.target.value) }
-                                : { weightKg: Number(e.target.value) / factor },
-                            )
-                          }
-                        />
-                        <NumberInput
-                          aria-label={`${ex.name} ${i + 1} ${ex.kind === "cardio" ? "거리" : "횟수"}`}
-                          id={`gym-reps-${s.id}`}
-                          emptyZero={blankSets.has(s.id)}
-
-                          min="0"
-                          step={ex.kind === "cardio" ? "any" : "1"}
-                          value={ex.kind === "cardio" ? s.distanceKm : s.reps}
-                          onChange={(e) =>
-                            update(
-                              s.id,
-                              ex.kind === "cardio"
-                                ? { distanceKm: Number(e.target.value) }
-                                : { reps: Number(e.target.value) },
-                            )
-                          }
-                        />
+                    .map((s, i) => {
+                      const done = (
                         <input
                           aria-label={`${ex.name} ${i + 1} 완료`}
                           type="checkbox"
@@ -458,6 +499,8 @@ export default function Gym({
                             update(s.id, { done: e.target.checked })
                           }
                         />
+                      );
+                      const removeRow = (
                         <button
                           aria-label="세트 삭제"
                           type="button"
@@ -467,8 +510,152 @@ export default function Gym({
                         >
                           ×
                         </button>
-                      </div>
-                    ))}
+                      );
+                      const blocked = s.id === blockedId &&
+                        (ex.kind === "cardio"
+                          ? completedCardioNeedsValue(s)
+                          : completedSetNeedsReps(s)) && (
+                          <p role="alert" className="notice">
+                            {ex.kind === "cardio"
+                              ? "시간, 거리, 칼로리 중 하나를 입력하세요"
+                              : "횟수를 입력하세요"}
+                          </p>
+                        );
+                      if (ex.kind !== "cardio")
+                        return (
+                          <Fragment key={s.id}>
+                            <div className="set-row">
+                              <small>{i + 1}</small>
+                              <NumberInput
+                                aria-label={`${ex.name} ${i + 1} 무게`}
+                                emptyZero={blankSets.has(s.id)}
+                                min="0"
+                                step="any"
+                                value={Number((s.weightKg * factor).toFixed(2))}
+                                onChange={(e) =>
+                                  update(s.id, {
+                                    weightKg: Number(e.target.value) / factor,
+                                  })
+                                }
+                              />
+                              <NumberInput
+                                aria-label={`${ex.name} ${i + 1} 횟수`}
+                                id={`gym-reps-${s.id}`}
+                                emptyZero={blankSets.has(s.id)}
+                                min="0"
+                                step="1"
+                                value={s.reps}
+                                onChange={(e) =>
+                                  update(s.id, { reps: Number(e.target.value) })
+                                }
+                              />
+                              {done}
+                              {removeRow}
+                            </div>
+                            {blocked}
+                          </Fragment>
+                        );
+                      const optional = (text: string) =>
+                        text === "" ? undefined : Number(text);
+                      return (
+                        <Fragment key={s.id}>
+                          <div className="cardio-row">
+                            <small>{i + 1}</small>
+                            <label>
+                              <span>경사도 %</span>
+                              <NumberInput
+                                aria-label={`${ex.name} ${i + 1} 경사도`}
+                                min="0"
+                                step="any"
+                                value={s.inclinePct ?? ""}
+                                onChange={(e) =>
+                                  updateCardio(s.id, {
+                                    inclinePct: optional(e.target.value),
+                                  })
+                                }
+                              />
+                            </label>
+                            <label>
+                              <span>속도 km/h</span>
+                              <NumberInput
+                                aria-label={`${ex.name} ${i + 1} 속도`}
+                                min="0"
+                                step="any"
+                                value={s.speedKmh ?? ""}
+                                onChange={(e) =>
+                                  updateCardio(s.id, {
+                                    speedKmh: optional(e.target.value),
+                                  })
+                                }
+                              />
+                            </label>
+                            <label>
+                              <span>시간 분</span>
+                              <NumberInput
+                                aria-label={`${ex.name} ${i + 1} 시간`}
+                                id={`gym-time-${s.id}`}
+                                min="0"
+                                step="any"
+                                value={s.durationMin || ""}
+                                onChange={(e) =>
+                                  updateCardio(s.id, {
+                                    durationMin: Number(e.target.value),
+                                  })
+                                }
+                              />
+                            </label>
+                            <label>
+                              <span>거리 km</span>
+                              <NumberInput
+                                aria-label={`${ex.name} ${i + 1} 거리`}
+                                min="0"
+                                step="any"
+                                value={s.distanceKm || ""}
+                                onChange={(e) => {
+                                  const distanceKm = Number(e.target.value);
+                                  setManualSets((ids) => {
+                                    const next = new Set(ids);
+                                    if (distanceKm) next.add(s.id);
+                                    else next.delete(s.id);
+                                    return next;
+                                  });
+                                  update(s.id, { distanceKm });
+                                }}
+                                onBlur={(e) => {
+                                  // Refill only after leaving, so typing "0.5"
+                                  // or clearing the field is not interrupted.
+                                  if (!Number(e.target.value))
+                                    setRows((r) =>
+                                      r.map((x) =>
+                                        x.id === s.id
+                                          ? fillDistance(x, false)
+                                          : x,
+                                      ),
+                                    );
+                                }}
+                              />
+                            </label>
+                            <label>
+                              <span>칼로리 kcal</span>
+                              <NumberInput
+                                aria-label={`${ex.name} ${i + 1} 칼로리`}
+                                min="0"
+                                step="1"
+                                value={s.calories ?? ""}
+                                onChange={(e) =>
+                                  updateCardio(s.id, {
+                                    calories: optional(e.target.value),
+                                  })
+                                }
+                              />
+                            </label>
+                            {done}
+                            {removeRow}
+                          </div>
+                          {blocked}
+                        </Fragment>
+                      );
+                    })}
                   <button
                     type="button"
                     className="text-button"

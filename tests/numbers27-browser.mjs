@@ -155,7 +155,9 @@ for (const [engine, type] of [
         .tap();
       await page.getByRole("button", { name: "＋ 러닝", exact: true }).tap();
       await page.getByRole("button", { name: "운동 저장", exact: true }).tap();
-      await page.getByText("0분 · 0km · 미완료", { exact: true }).waitFor();
+      await page
+        .getByText("입력한 값 없음 · 미완료", { exact: true })
+        .waitFor();
       await page
         .locator(".gym-history")
         .first()
@@ -163,13 +165,13 @@ for (const [engine, type] of [
         .tap();
       assert.equal(await label("벤치프레스 1 무게").inputValue(), "0");
       assert.equal(await label("벤치프레스 1 횟수").inputValue(), "0");
-      assert.equal(await label("러닝 1 시간").inputValue(), "0");
-      assert.equal(await label("러닝 1 거리").inputValue(), "0");
+      assert.equal(await label("러닝 1 시간").inputValue(), "");
+      assert.equal(await label("러닝 1 거리").inputValue(), "");
       await replace(label("러닝 1 거리"), "0.5");
       assert.equal(await label("러닝 1 거리").inputValue(), "0.5");
       await page.getByRole("button", { name: "운동 저장", exact: true }).tap();
       pass(
-        "incomplete blank reps and cardio time/distance save0; reopening saved zeros shows0; saved decimal edit works",
+        "incomplete blank reps and cardio time/distance save0; reopening shows saved strength0 and blank cardio; saved decimal edit works",
       );
       await page.getByRole("button", { name: "설정", exact: true }).tap();
       const rest = label("기본 휴식 (초)");

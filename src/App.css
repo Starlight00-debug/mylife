@@ -288,7 +288,7 @@ nav {
   max-width: 720px;
   z-index: 30;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   background: var(--paper);
   border-top: 1px solid var(--line);
   padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
@@ -452,6 +452,41 @@ input[type="file"] {
 .set-row input {
   padding: 10px 5px;
 }
+.cardio-row {
+  display: grid;
+  grid-template-columns: 20px repeat(6, minmax(0, 1fr)) 28px 28px;
+  align-items: end;
+  gap: 6px;
+  margin: 14px 0;
+}
+.cardio-row > small {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+.cardio-row label {
+  grid-column: span 2;
+  font-size: 11px;
+  color: var(--muted);
+}
+.cardio-row label:nth-of-type(n + 4) {
+  grid-row: 2;
+  grid-column: span 3;
+}
+.cardio-row label:nth-of-type(4) {
+  grid-column: 2 / span 3;
+}
+.cardio-row input {
+  padding: 10px 5px;
+}
+.cardio-row > input {
+  grid-area: 1 / 8;
+  align-self: center;
+}
+.cardio-row > button {
+  grid-area: 1 / 9;
+  align-self: center;
+}
+.cardio-row button,
 .set-row button {
   padding: 0;
   background: transparent;

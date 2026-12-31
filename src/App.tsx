@@ -5,11 +5,14 @@ import { todayWorkout } from "./gym-history";
 import { summary } from "./logic";
 import { Card } from "./ui";
 import Workout from "./Workout";
+import Meals from "./Meals";
 import Piano from "./Piano";
 import PwaUpdates from "./PwaUpdates";
 import Settings from "./Settings";
+import { formatHomeMealLine } from "./meals-logic";
 import "./App.css";
-const tabs = ["홈", "운동", "피아노"];
+import Language, { ReviewLink } from "./Language";
+const tabs = ["홈", "운동", "식단", "피아노", "언어"];
 export default function App() {
   const scroller = useRef<HTMLDivElement>(null);
   const [metro, setMetro] = useState<MetroView>({
@@ -28,10 +31,12 @@ export default function App() {
   const sessions = useRows("gymSessions"),
     golf = useRows("golfPractices"),
     piano = useRows("pianoPractices"),
+    meals = useRows("meals"),
     problems = useRows("golfProblems"),
     last = useSetting("lastBackup"),
     week = Number(useSetting("week", "1"));
   const stats = summary(sessions, golf, piano, today(), week),
+    mealLine = formatHomeMealLine(meals, today()),
     stale = !last || now - Date.parse(last) > 7 * 86400000;
   useEffect(() => {
     void seed().catch((e) => setError(String(e)));
@@ -49,10 +54,20 @@ export default function App() {
       setQuick("");
       setRevision((n) => n + 1);
     };
-    const clock = setInterval(() => setNow(Date.now()), 60000);
+    const refreshClock = () => setNow(Date.now());
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") refreshClock();
+    };
+    const clock = setInterval(refreshClock, 60000);
+    window.addEventListener("focus", refreshClock);
+    window.addEventListener("pageshow", refreshClock);
+    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("mylife-restored", restored);
     return () => {
       clearInterval(clock);
+      window.removeEventListener("focus", refreshClock);
+      window.removeEventListener("pageshow", refreshClock);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("mylife-restored", restored);
     };
   }, []);
@@ -164,6 +179,11 @@ export default function App() {
               </strong>
               <span>살펴보기 →</span>
             </button>
+            <button className="meal-home-link" onClick={() => go("식단")}>
+              <span className="meal-home-text">{mealLine.text}</span>
+              <span className="meal-home-action">{mealLine.action}</span>
+            </button>
+            <ReviewLink open={() => go("언어", "복습")} />
             <div
               className={`backup-note ${stale ? "backup-warning" : ""}`}
               role={stale ? "status" : undefined}
@@ -182,6 +202,9 @@ export default function App() {
           <div hidden={settings || tab !== "운동"}>
             <Workout key={revision} quick={quick} tick={tick} />
           </div>
+          <div hidden={settings || tab !== "식단"}>
+            <Meals key={revision} />
+          </div>
           <div hidden={settings || tab !== "피아노"}>
             <p className="eyebrow">FIND YOUR OWN RHYTHM</p>
             <h1>
@@ -195,6 +218,9 @@ export default function App() {
               stopSignal={stopMetro}
             />
           </div>
+          {!settings && tab === "언어" && (
+            <Language key={tick} review={quick === "복습"} />
+          )}
         </main>
       </div>
       {metro.playing && !metro.visible && (
@@ -214,7 +240,7 @@ export default function App() {
             aria-current={!settings && tab === t ? "page" : undefined}
             onClick={() => go(t)}
           >
-            <span aria-hidden="true">{["⌂", "↗", "♬"][i]}</span>
+            <span aria-hidden="true">{["⌂", "↗", "◎", "♬", "あ"][i]}</span>
             {t}
           </button>
         ))}

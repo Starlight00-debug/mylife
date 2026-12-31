@@ -117,13 +117,13 @@ describe("gym display without rewriting saved records", () => {
     const db = new MyLifeDB(name);
     try {
       const before = await exportBackup(db);
-      expect(db.verno).toBe(3);
+      expect(db.verno).toBe(5);
       const legacy = { ...before, schemaVersion: 1 };
       await importBackup(JSON.stringify(legacy), db);
       const after = await exportBackup(db);
       expect(after.tables).toEqual(before.tables);
       expect(after.tables.exercises[0]).toEqual(exercise);
-      expect(after.schemaVersion).toBe(3);
+      expect(after.schemaVersion).toBe(5);
     } finally {
       db.close();
       await Dexie.delete(name);

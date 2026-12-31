@@ -1,4 +1,5 @@
 import type { Exercise, GymSet, Session } from "./data";
+import { cardioDescription } from "./cardio";
 
 export const bodyParts = ["가슴", "등", "하체", "어깨", "팔", "코어", "유산소"];
 export const sameExerciseName = (a: string, b: string) => a.trim() === b.trim();
@@ -50,7 +51,7 @@ export function setDescription(
 ) {
   const value =
     kind === "cardio"
-      ? `${row.durationMin}분 · ${row.distanceKm}km`
+      ? cardioDescription(row) || "입력한 값 없음"
       : `${Number((row.weightKg * factor).toFixed(2))}${unit} × ${row.reps}회`;
   return `${value}${row.done ? "" : " · 미완료"}`;
 }

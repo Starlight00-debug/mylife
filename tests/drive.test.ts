@@ -131,7 +131,7 @@ describe("Google Drive adapter with mocked GIS and HTTP (no real authentication)
     ).toMatch(/^multipart\/related; boundary=mylife_/);
     const body = await (upload.options.body as Blob).text();
     expect(body).toContain('"parents":["appDataFolder"]');
-    expect(body).toContain('"schemaVersion":3');
+    expect(body).toContain('"schemaVersion":5');
     expect(body).not.toContain("memory-only-test-token");
     expect(
       calls

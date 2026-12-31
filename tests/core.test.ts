@@ -194,9 +194,9 @@ describe("JSON backup transactions", () => {
     const after = await exportBackup(d);
     expect(after.tables).toEqual(before.tables);
     expect(Object.keys(after.tables)).not.toContain("golfRounds");
-    expect(after.schemaVersion).toBe(3);
+    expect(after.schemaVersion).toBe(5);
   });
-  it.each([1, 2])(
+  it.each([1, 2, 3])(
     "imports version %i backup while ignoring removed data and related settings",
     async (version) => {
       const d = database();
@@ -207,6 +207,8 @@ describe("JSON backup transactions", () => {
         tables: Record<string, unknown>;
       };
       legacy.schemaVersion = version;
+      delete legacy.tables.meals;
+      delete legacy.tables.langCards;
       legacy.tables.deviceButtons = { obsolete: "ignored even when malformed" };
       legacy.tables.settings = [
         ...expected.tables.settings,
@@ -215,7 +217,7 @@ describe("JSON backup transactions", () => {
       await importBackup(JSON.stringify(legacy), d);
       const actual = await exportBackup(d);
       expect(actual.tables).toEqual(expected.tables);
-      expect(actual.schemaVersion).toBe(3);
+      expect(actual.schemaVersion).toBe(5);
       expect(JSON.stringify(actual)).not.toMatch(
         /deviceButtons|favoriteDeviceIds/,
       );
@@ -224,6 +226,22 @@ describe("JSON backup transactions", () => {
       );
     },
   );
+  it("preserves all workout, golf and piano records from a populated v3 database", async () => {
+    const source = database();
+    await fixture(source);
+    const expected = await exportBackup(source);
+    const name = "test-" + crypto.randomUUID();
+    const old = new Dexie(name);
+    old.version(3).stores(schema);
+    for (const n of names)
+      if (n in schema) await old.table(n).bulkAdd(expected.tables[n]);
+    old.close();
+    const upgraded = new MyLifeDB(name);
+    opened.push(upgraded);
+    await upgraded.open();
+    expect(upgraded.verno).toBe(5);
+    expect((await exportBackup(upgraded)).tables).toEqual(expected.tables);
+  });
   it("upgrades an installed v2 DB removing only the obsolete table and its preference", async () => {
     const source = database();
     await fixture(source);
@@ -231,7 +249,8 @@ describe("JSON backup transactions", () => {
     const name = "test-" + crypto.randomUUID(),
       old = new Dexie(name);
     old.version(2).stores({ ...schema, deviceButtons: "id,deletedAt" });
-    for (const n of names) await old.table(n).bulkAdd(expected.tables[n]);
+    for (const n of names)
+      if (n in schema) await old.table(n).bulkAdd(expected.tables[n]);
     await old
       .table("deviceButtons")
       .add({ ...base(), label: "legacy", shortcutName: "legacy" });
@@ -242,7 +261,7 @@ describe("JSON backup transactions", () => {
     const upgraded = new MyLifeDB(name);
     opened.push(upgraded);
     await upgraded.open();
-    expect(upgraded.verno).toBe(3);
+    expect(upgraded.verno).toBe(5);
     expect(upgraded.tables.map((t) => t.name)).not.toContain("deviceButtons");
     expect((await exportBackup(upgraded)).tables).toEqual(expected.tables);
     expect(
@@ -294,7 +313,7 @@ describe("JSON backup transactions", () => {
     const migrated = parseBackup(JSON.stringify(old));
     expect(migrated.tables.exercises[0].restSec).toBe(90);
     expect(migrated.tables.exercises[0].deletedAt).toBeNull();
-    expect(migrated.schemaVersion).toBe(3);
+    expect(migrated.schemaVersion).toBe(5);
   });
 });
 describe("Dexie schema upgrades", () => {
@@ -323,7 +342,7 @@ describe("Dexie schema upgrades", () => {
     const upgraded = new MyLifeDB(name);
     opened.push(upgraded);
     await upgraded.open();
-    expect(upgraded.verno).toBe(3);
+    expect(upgraded.verno).toBe(5);
     expect(await upgraded.records("exercises").get(r.id)).toMatchObject({
       restSec: 90,
       deletedAt: null,

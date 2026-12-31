@@ -98,14 +98,11 @@ export default function NumberInput({
         cancel();
         firstTap.current = false;
         replaceOnEdit.current = false;
-        const next = normalizeNumberText(
-          event.target.value,
-          step !== "any",
-          signed,
-        );
+        const integer = step !== "any";
+        const next = normalizeNumberText(event.target.value, integer, signed);
         if (next === null) return;
         setRaw(next);
-        event.target.value = next;
+        event.target.value = integer ? next.replace(/\.$/, "") : next;
         onChange?.(event);
       }}
       onKeyDown={(event) => {
@@ -127,6 +124,7 @@ export default function NumberInput({
         firstTap.current = false;
         replaceOnEdit.current = false;
         if (restoreEmpty && raw === "") setRaw(String(value));
+        else if (step !== "any") setRaw(raw.replace(/\.$/, ""));
         onBlur?.(event);
       }}
     />

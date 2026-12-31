@@ -1,4 +1,5 @@
 import Dexie, { type Table } from "dexie";
+import type { LangCard } from "./language-cards";
 import { useEffect, useState } from "react";
 export interface Base {
   id: string;
@@ -27,6 +28,10 @@ export interface GymSet extends Base {
   done: boolean;
   durationMin: number;
   distanceKm: number;
+  // Optional cardio inputs; absent on strength sets and older records.
+  inclinePct?: number;
+  speedKmh?: number;
+  calories?: number;
 }
 export interface GolfPractice extends Base {
   date: string;
@@ -71,11 +76,31 @@ export interface Practice extends Base {
   rating: number;
   memo: string;
 }
+export type MealType = "아침" | "점심" | "저녁" | "간식";
+export interface MealItem {
+  name: string;
+  amount: string;
+  kcal: number;
+  protein: number;
+  carbs?: number;
+  fat?: number;
+  confidence?: string;
+}
+export interface Meal extends Base {
+  date: string;
+  time: string;
+  mealType: MealType;
+  items: MealItem[];
+  memo: string;
+  source: "photo" | "manual";
+  photoId: string | null;
+}
 export interface Setting extends Base {
   key: string;
   value: string;
 }
 export interface Records {
+  langCards: LangCard;
   exercises: Exercise;
   gymSessions: Session;
   gymSets: GymSet;
@@ -85,9 +110,10 @@ export interface Records {
   golfPracticeItems: GolfItem;
   pianoPieces: Piece;
   pianoPractices: Practice;
+  meals: Meal;
   settings: Setting;
 }
-export const names = [
+const names = [
   "exercises",
   "gymSessions",
   "gymSets",
@@ -99,7 +125,9 @@ export const names = [
   "pianoPractices",
   "settings",
 ] as const;
-export type Name = (typeof names)[number];
+const currentNames = [...names, "meals", "langCards"] as const;
+export { currentNames as names };
+export type Name = (typeof currentNames)[number];
 export const localDate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const today = () => localDate(new Date());
@@ -143,6 +171,10 @@ export class MyLifeDB extends Dexie {
           .equals("favoriteDeviceIds")
           .delete();
       });
+    this.version(4).stores({ meals: "id,deletedAt" });
+    this.version(5).stores({
+      langCards: "id,deletedAt,dueDate,&[lang+kind+itemKey]",
+    });
   }
   records<N extends Name>(n: N): Table<Records[N], string> {
     return this.table(n);

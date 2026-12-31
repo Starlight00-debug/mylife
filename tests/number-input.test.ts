@@ -19,11 +19,19 @@ describe("numeric draft text", () => {
     },
   );
   it("retains integer and signed BPM rules without parsing incomplete text", () => {
-    expect(normalizeNumberText("2.5", true)).toBeNull();
     expect(normalizeNumberText("-020", true, true)).toBe("-20");
     expect(normalizeNumberText("-", true, true)).toBe("-");
     for (const value of ["1e3", "a", "1.2.3", "-1"])
       expect(normalizeNumberText(value)).toBeNull();
+  });
+  it.each([
+    ["280.", "280."],
+    ["280.5", "280."],
+    ["280..57", "280."],
+    ["00280.5", "280."],
+    [".5", "0."],
+  ])("drops the fraction of %s in integer fields", (raw, expected) => {
+    expect(normalizeNumberText(raw, true)).toBe(expected);
   });
   it("requires positive reps only for completed sets", () => {
     expect(completedSetNeedsReps({ done: true, reps: 0 })).toBe(true);

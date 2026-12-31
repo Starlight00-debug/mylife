@@ -7,6 +7,7 @@ import {
   type Session,
 } from "./data";
 import { Delete } from "./ui";
+import { cardioTotalDescription } from "./cardio";
 import {
   sessionExercises,
   setDescription,
@@ -95,6 +96,11 @@ export default function GymHistory({
                     </li>
                   ))}
                 </ol>
+                {exercise?.kind === "cardio" &&
+                  entries.length > 1 &&
+                  cardioTotalDescription(entries) && (
+                    <p>합계 {cardioTotalDescription(entries)}</p>
+                  )}
               </div>
             ))}
           </section>

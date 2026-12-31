@@ -29,9 +29,11 @@ export function Empty({ children }: { children: ReactNode }) {
 export function Chart({
   data,
   label,
+  digits = 1,
 }: {
   data: [string, number][];
   label: string;
+  digits?: number;
 }) {
   const max = Math.max(1, ...data.map((d) => d[1]));
   return (
@@ -43,7 +45,7 @@ export function Chart({
             <div>
               <i style={{ width: `${Math.max((y / max) * 100, 1)}%` }} />
             </div>
-            <b>{Math.round(y * 10) / 10}</b>
+            <b>{Math.round(y * 10 ** digits) / 10 ** digits}</b>
           </div>
         ))
       ) : (

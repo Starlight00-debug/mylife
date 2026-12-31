@@ -16,6 +16,7 @@ import {
   type DriveFile,
 } from "./drive";
 import { Card, Field } from "./ui";
+import MealGoalSettings from "./MealGoalSettings";
 export default function Settings() {
   const unit = useSetting("unit", "kg"),
     rest = useSetting("rest", "90"),
@@ -331,6 +332,7 @@ export default function Settings() {
           </select>
         </Field>
       </Card>
+      <MealGoalSettings />
       <Card>
         <h2>아이폰에 설치하기</h2>
         <p>

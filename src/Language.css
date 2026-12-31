@@ -1,0 +1,75 @@
+.language {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.language .segmented button {
+  padding: 9px 3px;
+  word-break: keep-all;
+}
+.language label.row {
+  font-size: 14px;
+  color: var(--muted);
+  min-height: 44px;
+}
+.language .card {
+  padding: 18px;
+  margin: 14px 0;
+}
+.language strong {
+  font-size: 19px;
+  font-weight: 600;
+}
+.language .pronunciation {
+  font-size: 24px;
+  font-weight: 750;
+  line-height: 1.45;
+  color: var(--green);
+  word-break: keep-all;
+}
+.language .quiet {
+  background: var(--soft);
+  color: var(--green);
+}
+.language .answer {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-top: 8px;
+}
+.language .answer:disabled {
+  opacity: 1;
+}
+.language .split {
+  margin-top: 14px;
+}
+.language .flashcard {
+  text-align: center;
+}
+.language .flashcard strong {
+  display: block;
+  font-size: 38px;
+  margin: 12px 0 24px;
+}
+.lang-pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.language summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 700;
+  padding: 14px 0;
+}
+.language details {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.language details div + div:not(.split) {
+  margin-top: 20px;
+}
+.language select {
+  min-height: 44px;
+}

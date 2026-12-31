@@ -7,7 +7,9 @@ import {
   type MyLifeDB,
   refresh,
 } from "./data";
-export const schemaVersion = 3;
+import { validateCard } from "./language-cards";
+import { validateMealRow } from "./meals-logic";
+export const schemaVersion = 5;
 export interface Backup {
   app: "mylife";
   schemaVersion: number;
@@ -31,6 +33,10 @@ export async function exportBackup(database: MyLifeDB = db): Promise<Backup> {
     ) as Backup["tables"],
   }));
 }
+// Optional fields: absent in older backups, validated only when present.
+const optionalNumbers: Partial<Record<Name, string[]>> = {
+  gymSets: ["inclinePct", "speedKmh", "calories"],
+};
 const required: Record<
   Name,
   Record<string, "string" | "number" | "boolean" | "object">
@@ -99,23 +105,44 @@ const required: Record<
     rating: "number",
     memo: "string",
   },
+  meals: {
+    date: "string",
+    time: "string",
+    mealType: "string",
+    items: "object",
+    memo: "string",
+    source: "string",
+  },
   settings: { key: "string", value: "string" },
+  langCards: {
+    lang: "string",
+    kind: "string",
+    itemKey: "string",
+    text: "string",
+    reading: "string",
+    koreanReading: "string",
+    meaning: "string",
+    step: "number",
+    dueDate: "string",
+  },
 };
 export function parseBackup(text: string): Backup {
   const b = JSON.parse(text);
   if (
     !b ||
     b.app !== "mylife" ||
-    ![1, 2, 3].includes(b.schemaVersion) ||
+    ![1, 2, 3, 4, 5].includes(b.schemaVersion) ||
     !b.tables ||
     !Number.isFinite(Date.parse(b.exportedAt))
   )
     throw new Error("지원하지 않는 mylife 백업입니다.");
+  if (b.schemaVersion < 5) b.tables.langCards ??= [];
   if (b.schemaVersion === 1) {
     for (const n of ["golfProblems", "golfSolutions", "golfPracticeItems"])
       b.tables[n] ??= [];
     delete b.tables.golfRounds;
   }
+  if (b.schemaVersion < 4) b.tables.meals ??= [];
   // Obsolete data is deliberately ignored even when an old field is malformed.
   delete b.tables.deviceButtons;
   if (Array.isArray(b.tables.settings))
@@ -137,6 +164,7 @@ export function parseBackup(text: string): Backup {
       )
         throw new Error(`${name}: 잘못된 레코드입니다.`);
       ids.add(row.id);
+      if (name === "langCards") validateCard(row);
       if (b.schemaVersion === 1) {
         row.deletedAt ??= null;
         row.updatedAt ??= row.createdAt;
@@ -155,12 +183,22 @@ export function parseBackup(text: string): Backup {
             (!Number.isFinite(row[field]) || row[field] < 0))
         )
           throw new Error(`${name}: ${field} 값이 올바르지 않습니다.`);
+      for (const field of optionalNumbers[name] ?? [])
+        if (
+          row[field] !== undefined &&
+          (!Number.isFinite(row[field]) || row[field] < 0)
+        )
+          throw new Error(`${name}: ${field} 값이 올바르지 않습니다.`);
       const enums: Partial<Record<Name, Record<string, string[]>>> = {
         exercises: { kind: ["strength", "cardio"] },
         golfProblems: { status: ["open", "solved", "hold"] },
         golfSolutions: { effect: ["good", "unknown", "bad"] },
         golfPracticeItems: { result: ["better", "same", "worse"] },
         pianoPieces: { status: ["연습 중", "완성", "보류"] },
+        meals: {
+          mealType: ["아침", "점심", "저녁", "간식"],
+          source: ["photo", "manual"],
+        },
       };
       for (const [field, values] of Object.entries(enums[name] ?? {}))
         if (!values.includes(row[field]))
@@ -197,6 +235,7 @@ export function parseBackup(text: string): Backup {
           ))
       )
         throw new Error("잘못된 클럽 목록입니다.");
+      if (name === "meals") validateMealRow(row);
     }
   }
   const tables = b.tables as Backup["tables"];
